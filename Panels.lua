@@ -16,7 +16,7 @@ local CELL = 42          -- a slot (37) and the gap to the next (5), as in the b
 local SMALL = 26         -- small slots for the items in a group
 local SMALL_CELL = SMALL + 4
 local ROW = 34           -- a group's line
-local JUNK_FOOT = 112    -- the input box, the explanation and the two checkboxes under the junk list
+local JUNK_FOOT = 122    -- the input box, the explanation and the two checkboxes under the junk list
 local SCROLLBAR = 18     -- room for the scroll bar on the right
 ns.PANEL_MIN_HEIGHT = HEAD + 2 * CELL + JUNK_FOOT
 
@@ -700,12 +700,13 @@ ns.OnLoad(function()
             L["When your bags are full and something can't be looted, a panel under the loot window suggests an item to delete: your junk list first, then your cheapest grey item if the new loot is worth more. Nothing is deleted until you press Delete."] },
     }) do
         local check = CreateFrame("CheckButton", nil, junkFoot, "UICheckButtonTemplate")
-        check:SetSize(22, 22)
+        check:SetSize(24, 24)
         -- The first under the heading, the next under the one before.
         check:SetPoint("TOPLEFT", previous, "BOTTOMLEFT", previous == label and -4 or 0, previous == label and -2 or 2)
         check.key = option[1]
         check.Text:SetText(option[2])
-        check.Text:SetFontObject(GameFontHighlightSmall)
+        -- The same size as the options (OptionsPanel.lua) and the group rows (the owner's wish 2026-11-17).
+        check.Text:SetFontObject(GameFontHighlight)
         check:SetScript("OnClick", function(self)
             ns.db[self.key] = self:GetChecked() and true or false
         end)

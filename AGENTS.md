@@ -173,8 +173,14 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
   icon or Done; the top buttons Junk List, Groups, Language (its own page; the button then says
   Options and goes back) and Show Tips Again stand at the top; the options in two columns (Show left,
   the rest right) or one when the texts don't fit (owner's wish 2026-11-17, sketch
-  `.design/sketch-options-panel-2.html`, B). D-pad down from the gear → Junk List, up → the gear,
-  only while the panel shows (`setGearDown` in `Gamepad.lua`). D-pad: Quests tab → right → gear, gear → left → Quests
+  `.design/sketch-options-panel-2.html`, B). The top buttons are centered. D-pad down from the gear →
+  Junk List, up → the gear, left/right along the top buttons, only while the panel shows
+  (`setPanelJumps` in `Gamepad.lua`). Text sizes: headings GameFontNormal, options GameFontHighlight
+  (as the group rows), small headings GameFontDisableSmall; the junk list's checkboxes match.
+- ⚠️ Selected button with a controller, in the bag window: a yellow frame (`updateSelectionMarker` in
+  `Gamepad.lua`) instead of the game's arrow (`SmartNavigation.Pointer` made invisible) and glow
+  (`SetHighlightLocked(false)`); outside the bag window the game's own look (owner's wish
+  2026-11-17, not tried). D-pad: Quests tab → right → gear, gear → left → Quests
   (`SmartNavigation_AddBidirectionalJumpNavigationOverride`, set outside combat, removed at
   `PLAYER_REGEN_DISABLED`). Tried 2026-11-17 except the language page and the jump.
 - ✅ Alt-click (Option-click on a Mac) an item for the same menu; "..." on every item while Alt is
@@ -467,7 +473,9 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
     (no game menu, nothing blocked); A ticks options, the list scrolls with the cursor, Done goes back,
     a language asks Reload Now/Cancel (does the cursor reach the question?), Forget asks too. Pick
     up an item, A on the gear: the panel starts with the item (favorite, junk list, groups). Down from
-    the gear: Junk List; down again: the first checkbox; right: the right column. Language opens its
+    the gear: Junk List; right along Groups, Language, Show Tips Again (not down into the columns);
+    down again: the first checkbox; right: the right column. Everywhere in the bag window a yellow
+    frame shows where the cursor is, with no arrow and no glow; outside the bags the game's arrow. Language opens its
     own page; the button then says Options and goes back. Close the bags or pick a tab to leave. D-pad right from Quests: the gear; left
     from the gear: Quests; down: the items. After that jump, disenchant an item – nothing blocked; in
     combat the jump is the game's normal one. Junk list and groups: A on Done, rows and checkboxes. Quests tab: A

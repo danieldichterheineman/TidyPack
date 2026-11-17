@@ -46,6 +46,7 @@ local wantFreeNavigation = false -- the game has turned on its grid for the bag 
 local jumpFrom, jumpStep         -- LB/RB: the button the cursor came from, and 1 (RB) or -1 (LB)
 local previousButton             -- the button the cursor was on before the last move
 local waitingForCombat = false   -- something had to wait until combat is over
+local updateSelectionMarker      -- further down: the yellow frame around the selected button
 
 -- Buttons the cursor may not click (locked items at a merchant).
 local blockedButtons = setmetatable({}, { __mode = "k" })
@@ -105,23 +106,48 @@ local function setTabJumps(on)
     jumpsSet = on
 end
 
--- In the options panel, D-pad down from the gear goes to Junk List and up from Junk List back to the
--- gear (the owner's wish 2026-11-17): Junk List is far to the left of the gear, outside the game's
--- 45 degrees, so the cursor went past it. Set only while the panel shows, and only outside combat.
-local gearDownTarget
-local function setGearDown(target)
+-- In the options panel (owner's wishes 2026-11-17): D-pad down from the gear goes to Junk List and up
+-- back to the gear, and left and right go along the buttons at the top (Junk List, Groups, Language,
+-- Show Tips Again). The game picks the nearest button within 45 degrees, so down from the gear went
+-- past Junk List, and right from Language went down to the right column. Set only while the panel
+-- shows, and only outside combat. Only Tidy Pack's own buttons are linked.
+local panelJumps -- the buttons that got jumps: { gear, top button 1, top button 2, ... }
+local function setPanelJumps(row)
     local gear = ns.gearButton
-    if not (gear and SMART_NAV_INPUT_DIRECTION) or gearDownTarget == target or not ns.CanUseNavigation() then
+    if not (gear and SMART_NAV_INPUT_DIRECTION) or not ns.CanUseNavigation() then
         return
     end
-    if gearDownTarget then
-        SmartNavigation_ClearJumpNavigationOverridesInDirection(gear, SMART_NAV_INPUT_DIRECTION.DOWN)
-        SmartNavigation_ClearJumpNavigationOverridesInDirection(gearDownTarget, SMART_NAV_INPUT_DIRECTION.UP)
+    local wanted = row and #row > 0 and row or nil
+    if panelJumps and wanted and #panelJumps == #wanted + 1 then
+        local same = true
+        for index, button in ipairs(wanted) do
+            same = same and panelJumps[index + 1] == button
+        end
+        if same then
+            return
+        end
     end
-    if target then
-        SmartNavigation_AddBidirectionalJumpNavigationOverride(gear, SMART_NAV_INPUT_DIRECTION.DOWN, target)
+    if panelJumps then
+        local directions = SMART_NAV_INPUT_DIRECTION
+        SmartNavigation_ClearJumpNavigationOverridesInDirection(panelJumps[1], directions.DOWN)
+        for index = 2, #panelJumps do
+            for _, direction in ipairs({ directions.UP, directions.LEFT, directions.RIGHT }) do
+                SmartNavigation_ClearJumpNavigationOverridesInDirection(panelJumps[index], direction)
+            end
+        end
+        panelJumps = nil
     end
-    gearDownTarget = target
+    if wanted then
+        SmartNavigation_AddBidirectionalJumpNavigationOverride(gear, SMART_NAV_INPUT_DIRECTION.DOWN, wanted[1])
+        for index = 1, #wanted - 1 do
+            SmartNavigation_AddBidirectionalJumpNavigationOverride(wanted[index], SMART_NAV_INPUT_DIRECTION.RIGHT,
+                wanted[index + 1])
+        end
+        panelJumps = { gear }
+        for _, button in ipairs(wanted) do
+            panelJumps[#panelJumps + 1] = button
+        end
+    end
 end
 
 -- True when addons may call the cursor's functions. The same check as the game's code does
@@ -193,10 +219,11 @@ local function fixCursor()
     jumpFrom, jumpStep = nil, nil
     if not (bagFrame:IsShown() and isGamepadMode()) then
         wantFreeNavigation = false
-        setGearDown(nil)
+        setPanelJumps(nil)
         return
     end
     markOwnButtons() -- fields on Tidy Pack's own buttons only, so also in combat
+    updateSelectionMarker(SmartNavigation:GetCurrentButton())
     if not canUseNavigation() then
         waitingForCombat = true
         return
@@ -204,7 +231,7 @@ local function fixCursor()
 
     setTabJumps(true)
     local inOptions = ns.GetView and ns.GetView() == "options"
-    setGearDown(inOptions and ns.GetOptionsFirstButton and ns.GetOptionsFirstButton() or nil)
+    setPanelJumps(inOptions and ns.GetOptionsTopButtons and ns.GetOptionsTopButtons() or nil)
 
     -- The game's free navigation instead of the grid.
     if wantFreeNavigation then
@@ -232,8 +259,47 @@ end
 
 -- Runs after every cursor move, in every window. Does something only when the cursor has landed on
 -- a hidden button in the bag window.
+-- In the bag window the selected button gets a yellow frame instead of the game's arrow and glow
+-- (the owner's wish 2026-11-17): the cursor locks the button's highlight (SetHighlightLocked in
+-- SmartNavigation:SelectButton), and its arrow is SmartNavigation.Pointer. Tidy Pack unlocks the
+-- highlight on the selected button, makes the arrow invisible while the cursor is in the bag window,
+-- and draws its own frame. Outside the bag window the game's arrow and glow are as usual.
+-- ⚠️ Changes only the look: the highlight and the arrow's alpha, never the cursor's data. [not tried]
+local selection
+local function isInBagWindow(frame)
+    while frame do
+        if frame == bagFrame then
+            return true
+        end
+        frame = frame:GetParent()
+    end
+    return false
+end
+
+updateSelectionMarker = function(current)
+    if not selection then
+        return
+    end
+    local inBags = current ~= nil and current:IsVisible() and bagFrame:IsShown() and isGamepadMode()
+        and isInBagWindow(current)
+    if inBags then
+        current:SetHighlightLocked(false)
+        selection:ClearAllPoints()
+        selection:SetPoint("TOPLEFT", current, "TOPLEFT", -2, 2)
+        selection:SetPoint("BOTTOMRIGHT", current, "BOTTOMRIGHT", 2, -2)
+        selection:Show()
+    else
+        selection:Hide()
+    end
+    local pointer = SmartNavigation and SmartNavigation.Pointer
+    if pointer and not (pointer:IsProtected() and InCombatLockdown()) then
+        pointer:SetAlpha(inBags and 0 or 1)
+    end
+end
+
 local function onButtonSelected(navigation)
     local current = navigation:GetCurrentButton()
+    updateSelectionMarker(current)
     local previous = previousButton
     previousButton = current
     if not current or current:IsVisible() or not isBagFrameButton(current) then
@@ -315,6 +381,29 @@ ns.OnLoad(function()
 
     hooksecurefunc(SmartNavigation, "SelectButton", onButtonSelected)
 
+    -- The yellow frame around the selected button (see updateSelectionMarker): the same color as the
+    -- border while you hold an item over the bags (BottomRow.lua).
+    selection = CreateFrame("Frame", nil, UIParent)
+    selection:SetFrameStrata("DIALOG")
+    selection:Hide()
+    for _, edge in ipairs({
+        { "TOPLEFT", "TOPRIGHT", nil, 2 }, { "BOTTOMLEFT", "BOTTOMRIGHT", nil, 2 },
+        { "TOPLEFT", "BOTTOMLEFT", 2, nil }, { "TOPRIGHT", "BOTTOMRIGHT", 2, nil },
+    }) do
+        local line = selection:CreateTexture(nil, "OVERLAY")
+        line:SetColorTexture(1, 0.82, 0, 0.95)
+        line:SetPoint(edge[1])
+        line:SetPoint(edge[2])
+        if edge[3] then
+            line:SetWidth(edge[3])
+        else
+            line:SetHeight(edge[4])
+        end
+    end
+    bagFrame:HookScript("OnHide", function()
+        updateSelectionMarker(nil)
+    end)
+
     ns.RegisterEvent("MERCHANT_CLOSED", unblockAll)
 
     -- Combat is over: do what had to wait. ADDON_RESTRICTION_STATE_CHANGED comes when the
@@ -336,7 +425,7 @@ ns.OnLoad(function()
     -- Combat starts: the jumps go before the game's restriction for addons applies.
     ns.RegisterEvent("PLAYER_REGEN_DISABLED", function()
         setTabJumps(false)
-        setGearDown(nil)
+        setPanelJumps(nil)
     end)
     ns.RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED", function(restrictionType)
         if restrictionType == Enum.AddOnRestrictionType.Combat then

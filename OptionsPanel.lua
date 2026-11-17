@@ -16,15 +16,18 @@
 local _, ns = ...
 local L = ns.L
 
-local ROW = 24             -- a checkbox or radio line
-local HEADING = 26         -- a section's heading with the line above
-local SUB = 18             -- a small heading inside a section
+-- The same text sizes as the rest of Tidy Pack (the owner's wish 2026-11-17): GameFontNormal for
+-- headings, as the groups' headings in the bags; GameFontHighlight for the options, as the group rows
+-- in Groups; GameFontDisableSmall only for the small headings inside a section.
+local ROW = 27             -- a checkbox or radio line
+local HEADING = 28         -- a section's heading
+local SUB = 20             -- a small heading inside a section
 
 local pools = {}           -- kind → frames, reused between layouts
 local used = {}            -- kind → how many are shown now
 local heldItemID           -- the item that was on the cursor when the gear was pressed (controller)
 local page = "main"        -- "main", or "language": the languages on their own page (the owner's wish 2026-11-17)
-local firstButton          -- Junk List, the first button at the top
+local topRow = {}          -- the buttons at the top (Junk List first), for the controller
 
 local function acquire(kind, parent, create)
     pools[kind] = pools[kind] or {}
@@ -101,8 +104,8 @@ end
 
 local function newCheck(parent)
     local check = CreateFrame("CheckButton", nil, parent, "UICheckButtonTemplate")
-    check:SetSize(22, 22)
-    check.Text:SetFontObject(GameFontHighlightSmall)
+    check:SetSize(24, 24)
+    check.Text:SetFontObject(GameFontHighlight)
     check:SetScript("OnClick", onCheckClick)
     check:SetScript("OnEnter", showTooltip)
     check:SetScript("OnLeave", GameTooltip_Hide)
@@ -111,7 +114,7 @@ end
 
 local function newRadio(parent)
     local radio = CreateFrame("CheckButton", nil, parent, "UIRadioButtonTemplate")
-    radio.text:SetFontObject(GameFontHighlightSmall)
+    radio.text:SetFontObject(GameFontHighlight)
     radio:SetScript("OnClick", onCheckClick)
     return radio
 end
@@ -124,7 +127,7 @@ end
 
 local function newButton(parent)
     local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-    button:SetHeight(22)
+    button:SetHeight(24)
     button:SetScript("OnClick", onButtonClick)
     button:SetScript("OnEnter", showTooltip)
     button:SetScript("OnLeave", GameTooltip_Hide)
@@ -134,7 +137,7 @@ end
 local function newCharacter(parent)
     local frame = CreateFrame("Frame", nil, parent)
     frame:SetHeight(ROW)
-    frame.text = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+    frame.text = frame:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     frame.text:SetPoint("LEFT", 6, 0)
     frame.forget = newButton(frame)
     frame.forget:SetPoint("RIGHT", -2, 0)
@@ -151,7 +154,7 @@ end
 -- buttons Junk List, Groups, Language and Show Tips Again stand at the top, and under them the options
 -- in two columns – Show on the left, the other sections on the right – or in one column when the texts
 -- don't fit side by side (a narrow window or long translations). Close the bags or pick a tab to leave.
-local COL_GAP = 16
+local COL_GAP = 24
 local measurer
 local function textWidth(text)
     measurer:SetText(text)
@@ -160,7 +163,7 @@ end
 
 function ns.BuildOptionsRows(child, width)
     if not measurer then
-        measurer = child:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        measurer = child:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
         measurer:SetAlpha(0)
     end
 
@@ -195,21 +198,26 @@ function ns.BuildOptionsRows(child, width)
         box.Text:SetTextColor((isEnabled and HIGHLIGHT_FONT_COLOR or GRAY_FONT_COLOR):GetRGB())
         place(col, box, 4, ROW)
     end
-    -- Buttons side by side on one line, across the whole width. Returns the first button.
+    -- Buttons side by side on one line, centered (the owner's wish 2026-11-17). Returns the buttons.
     local function buttons(list)
-        local x, first = 0, nil
+        local made, total = {}, 0
         for _, item in ipairs(list) do
             local button = acquire("button", child, newButton)
             button:SetText(item.text)
-            ns.FitButtonText(button, 80)
+            ns.FitButtonText(button, 90)
             button.onClick = item.onClick
             button.tooltipTitle, button.tooltipText = item.tooltipTitle, item.tooltipText
-            button:SetPoint("TOPLEFT", x, -full.y)
-            x = x + button:GetWidth() + 8
-            first = first or button
+            made[#made + 1] = button
+            total = total + button:GetWidth()
         end
-        full.y = full.y + ROW + 8
-        return first
+        total = total + 10 * (#made - 1)
+        local x = math.max(0, math.floor((width - total) / 2))
+        for _, button in ipairs(made) do
+            button:SetPoint("TOPLEFT", x, -(full.y + 2))
+            x = x + button:GetWidth() + 10
+        end
+        full.y = full.y + ROW + 12
+        return made
     end
 
     -- With an item on the cursor when the gear was pressed: the item's own options, as in the menu.
@@ -257,7 +265,7 @@ function ns.BuildOptionsRows(child, width)
             ns.Print(L["The tips show the next time you open your bags."])
         end
     end }
-    firstButton = buttons(topButtons)
+    topRow = buttons(topButtons)
 
     -- The languages on their own page (Marks.lua): Automatic and the game's eleven languages.
     if page == "language" then
@@ -286,12 +294,12 @@ function ns.BuildOptionsRows(child, width)
     for _, menu in ipairs(ns.optionMenus or {}) do
         widest = math.max(widest, textWidth(menu.title))
         for _, option in ipairs(menu.options) do
-            widest = math.max(widest, textWidth(option.section or option.name) + 34)
+            widest = math.max(widest, textWidth(option.section or option.name) + 36)
         end
     end
-    widest = math.max(widest, textWidth(L["Show the game's bank window"]) + 34)
+    widest = math.max(widest, textWidth(L["Show the game's bank window"]) + 36)
     for _, entry in ipairs(characters) do
-        widest = math.max(widest, textWidth(entry.label) + 80)
+        widest = math.max(widest, textWidth(entry.label) + 90)
     end
     local twoColumns = widest <= half
     local left = { x = 0, y = full.y, w = twoColumns and half or width }
@@ -344,10 +352,10 @@ function ns.BuildOptionsRows(child, width)
     return math.max(left.y, right.y) + 6
 end
 
--- The first button at the top (Junk List), for the controller: D-pad down from the gear goes there
--- (Gamepad.lua).
-function ns.GetOptionsFirstButton()
-    return firstButton
+-- The buttons at the top, Junk List first, for the controller: D-pad down from the gear goes to the
+-- first, and left and right go along the row (Gamepad.lua).
+function ns.GetOptionsTopButtons()
+    return topRow
 end
 
 -- The gear with a controller (Marks.lua): the panel, with the item on the cursor if there is one.
