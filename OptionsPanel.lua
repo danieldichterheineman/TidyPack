@@ -27,7 +27,6 @@ local pools = {}           -- kind → frames, reused between layouts
 local used = {}            -- kind → how many are shown now
 local heldItemID           -- the item that was on the cursor when the gear was pressed (controller)
 local page = "main"        -- "main", or "language": the languages on their own page (the owner's wish 2026-11-17)
-local topRow = {}          -- the buttons at the top (Junk List first), for the controller
 
 local function acquire(kind, parent, create)
     pools[kind] = pools[kind] or {}
@@ -265,7 +264,7 @@ function ns.BuildOptionsRows(child, width)
             ns.Print(L["The tips show the next time you open your bags."])
         end
     end }
-    topRow = buttons(topButtons)
+    buttons(topButtons)
 
     -- The languages on their own page (Marks.lua): Automatic and the game's eleven languages.
     if page == "language" then
@@ -350,12 +349,6 @@ function ns.BuildOptionsRows(child, width)
     end
 
     return math.max(left.y, right.y) + 6
-end
-
--- The buttons at the top, Junk List first, for the controller: D-pad down from the gear goes to the
--- first, and left and right go along the row (Gamepad.lua).
-function ns.GetOptionsTopButtons()
-    return topRow
 end
 
 -- The gear with a controller (Marks.lua): the panel, with the item on the cursor if there is one.

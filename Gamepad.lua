@@ -83,72 +83,12 @@ local function markOwnButtons()
     end
 end
 
--- The D-pad from the Quests tab to the right goes to the gear, and from the gear to the left back to
--- Quests (the owner's wish 2026-11-17). Without it the cursor went down into the items, which are
--- nearer than the gear. With the game's own jump function (SmartNavigation_AddBidirectionalJump-
--- NavigationOverride), set only outside combat: in combat the game refuses a jump an addon set, so
--- the jumps are removed when combat starts and set again afterwards. Up and down are the game's own.
--- ⚠️ A jump an addon set counts as the addon's (Utility.lua: "navOverride can (expectedly) cause
---    taint"). Only Tidy Pack's own buttons are linked, never the game's item buttons. [not tried]
-local jumpsSet = false
-local function setTabJumps(on)
-    local questsTab = ns.GetTabButton and ns.GetTabButton(3)
-    local gear = ns.gearButton
-    if not (questsTab and gear and SMART_NAV_INPUT_DIRECTION) or jumpsSet == on or not ns.CanUseNavigation() then
-        return
-    end
-    if on then
-        SmartNavigation_AddBidirectionalJumpNavigationOverride(questsTab, SMART_NAV_INPUT_DIRECTION.RIGHT, gear)
-    else
-        SmartNavigation_ClearJumpNavigationOverridesInDirection(questsTab, SMART_NAV_INPUT_DIRECTION.RIGHT)
-        SmartNavigation_ClearJumpNavigationOverridesInDirection(gear, SMART_NAV_INPUT_DIRECTION.LEFT)
-    end
-    jumpsSet = on
-end
-
--- In the options panel (owner's wishes 2026-11-17): D-pad down from the gear goes to Junk List and up
--- back to the gear, and left and right go along the buttons at the top (Junk List, Groups, Language,
--- Show Tips Again). The game picks the nearest button within 45 degrees, so down from the gear went
--- past Junk List, and right from Language went down to the right column. Set only while the panel
--- shows, and only outside combat. Only Tidy Pack's own buttons are linked.
-local panelJumps -- the buttons that got jumps: { gear, top button 1, top button 2, ... }
-local function setPanelJumps(row)
-    local gear = ns.gearButton
-    if not (gear and SMART_NAV_INPUT_DIRECTION) or not ns.CanUseNavigation() then
-        return
-    end
-    local wanted = row and #row > 0 and row or nil
-    if panelJumps and wanted and #panelJumps == #wanted + 1 then
-        local same = true
-        for index, button in ipairs(wanted) do
-            same = same and panelJumps[index + 1] == button
-        end
-        if same then
-            return
-        end
-    end
-    if panelJumps then
-        local directions = SMART_NAV_INPUT_DIRECTION
-        SmartNavigation_ClearJumpNavigationOverridesInDirection(panelJumps[1], directions.DOWN)
-        for index = 2, #panelJumps do
-            for _, direction in ipairs({ directions.UP, directions.LEFT, directions.RIGHT }) do
-                SmartNavigation_ClearJumpNavigationOverridesInDirection(panelJumps[index], direction)
-            end
-        end
-        panelJumps = nil
-    end
-    if wanted then
-        SmartNavigation_AddBidirectionalJumpNavigationOverride(gear, SMART_NAV_INPUT_DIRECTION.DOWN, wanted[1])
-        for index = 1, #wanted - 1 do
-            SmartNavigation_AddBidirectionalJumpNavigationOverride(wanted[index], SMART_NAV_INPUT_DIRECTION.RIGHT,
-                wanted[index + 1])
-        end
-        panelJumps = { gear }
-        for _, button in ipairs(wanted) do
-            panelJumps[#panelJumps + 1] = button
-        end
-    end
-end
+-- No own jumps for the D-pad (removed 2026-11-17). Tidy Pack tried SmartNavigation_Add(Bidirectional)-
+-- JumpNavigationOverride from the Quests tab to the gear, from the gear to Junk List and along the
+-- options' top buttons. A jump an addon sets counts as the addon's (Utility.lua: "navOverride can
+-- (expectedly) cause taint"), and the cursor stays the addon's when it goes on to an item: X (Use)
+-- on an item was then blocked by the game. Navigation is the game's own; Tidy Pack only places its
+-- buttons so that the game's 45-degree rule finds them.
 
 -- True when addons may call the cursor's functions. The same check as the game's code does
 -- (SecureHelper in Blizzard_GamepadSmartNavigation). In combat the game would block the call
@@ -219,7 +159,6 @@ local function fixCursor()
     jumpFrom, jumpStep = nil, nil
     if not (bagFrame:IsShown() and isGamepadMode()) then
         wantFreeNavigation = false
-        setPanelJumps(nil)
         return
     end
     markOwnButtons() -- fields on Tidy Pack's own buttons only, so also in combat
@@ -229,9 +168,6 @@ local function fixCursor()
         return
     end
 
-    setTabJumps(true)
-    local inOptions = ns.GetView and ns.GetView() == "options"
-    setPanelJumps(inOptions and ns.GetOptionsTopButtons and ns.GetOptionsTopButtons() or nil)
 
     -- The game's free navigation instead of the grid.
     if wantFreeNavigation then
@@ -422,11 +358,6 @@ ns.OnLoad(function()
         scheduleFix()
     end
     ns.RegisterEvent("PLAYER_REGEN_ENABLED", onCombatEnded)
-    -- Combat starts: the jumps go before the game's restriction for addons applies.
-    ns.RegisterEvent("PLAYER_REGEN_DISABLED", function()
-        setTabJumps(false)
-        setPanelJumps(nil)
-    end)
     ns.RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED", function(restrictionType)
         if restrictionType == Enum.AddOnRestrictionType.Combat then
             -- During the event itself the game always answers that no restriction applies, so the

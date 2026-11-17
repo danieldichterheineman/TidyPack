@@ -6,7 +6,6 @@
 - With a controller, the gear button opens Tidy Pack's options as a list in the bag window – all
   options in two columns, the junk list, your groups, Forget a Character and the language (on its
   own page).
-  The D-pad goes from the Quests tab right to the gear, and back.
 - With a controller, a yellow frame shows where the cursor is in the bag window, instead of the
   game's arrow and glow. Hold an item on the
   cursor when you press the gear to favorite it, mark it as junk or put it in your groups.
