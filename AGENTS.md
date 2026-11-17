@@ -238,8 +238,11 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
 - ✅ Tidy Pack's page in Esc → Options → AddOns: logo, version, author, short help, a link to copy,
   Show Tips Again.
 - ⚠️ Controller cursor (`Gamepad.lua`): starts on the newest loot, LB/RB jump between groups, the
-  D-pad goes to the nearest item, never stays on a hidden button. The panels (junk list, groups) and
-  the Bank tab aren't reachable with the cursor yet (issue #6).
+  D-pad goes to the nearest item, never stays on a hidden button. A clicks Tidy Pack's own buttons
+  (tabs, gear, panels, Quests tab, bottom row, headings): they get `buttonContext =
+  "ButtonContext_OpenBagDropdownSettings"` and `isBag = true` (`ns.AddGamepadRoot`), because the bag
+  window's A works only on items and bags (2026-11-17, not tried). The drop area is hidden from the
+  cursor (`SmartNavigation_MarkFrameIgnored`). The Bank tab at a banker uses the game's window (issue #6).
 - Removed: the Sets tab (2026-11-14, the game's Equipment Manager does the job; old "TP" macros print
   a line), Tidy Pack's own Sell Junk button (2026-11-09).
 
@@ -446,6 +449,11 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
     Split work; after selling, the cursor is on the item that took its place. Pick up an item with A
     and drop it on the gear (its tooltip shows A). At a merchant A and X do nothing on locked items.
     No "Interface action failed". Keys show in Keys.
+    Move the cursor up to the tabs and press A: the tab changes. The gear: A opens the menu, and the
+    menu works with the D-pad. Junk list and groups: A on Done, rows and checkboxes. Quests tab: A
+    opens headings and quests. The bottom row: the cursor shows the bags' tooltips. The cursor never
+    stops on the empty background. After switching tabs with A: disenchant and use items – nothing
+    blocked (`/console taintLog 1`, then `Logs/taint.log` has no lines about TidyPack).
 
 **Combat and performance**
 32. In combat (training dummy): use a potion from the bags; the window updates while looting; with a

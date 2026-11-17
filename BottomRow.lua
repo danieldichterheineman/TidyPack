@@ -94,6 +94,9 @@ ns.OnLoad(function()
     -- In an own frame in the layer HIGH, like the line "Drop anywhere": directly in the window the text was
     -- drawn under the money row and didn't show (screenshot 2026-11-11).
     local freeHolder = CreateFrame("Frame", nil, bagFrame)
+    if ns.AddGamepadRoot then
+        ns.AddGamepadRoot(freeHolder) -- A clicks the bag and bank rows with a controller (Gamepad.lua)
+    end
     freeHolder:SetFrameStrata("HIGH")
     freeHolder:SetAllPoints()
     freeText = freeHolder:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")

@@ -1384,6 +1384,9 @@ ns.OnLoad(function()
     ns.bagFrame = bagFrame
 
     overlay = CreateFrame("Frame", nil, bagFrame)
+    if ns.AddGamepadRoot then
+        ns.AddGamepadRoot(overlay) -- A clicks the quest line and headings with a controller (Gamepad.lua)
+    end
     overlay:SetAllPoints()
 
     -- The outer window's background (ContainerFrameCombinedBags.Bg) uses the game's half-transparent
@@ -1409,6 +1412,12 @@ ns.OnLoad(function()
     -- drop area above the background but under the headings and buttons catches the mouse instead.
     local dropArea = CreateFrame("Frame", nil, inset)
     dropArea:SetAllPoints()
+    -- The controller's cursor counts every frame with OnMouseUp as a button, so it could stop on this
+    -- invisible area behind the items, where A does nothing. The game's own function hides it from the
+    -- cursor (allowed for addons outside combat).
+    if SmartNavigation_MarkFrameIgnored and not InCombatLockdown() then
+        SmartNavigation_MarkFrameIgnored(dropArea)
+    end
     dropArea:SetFrameLevel(bagFrame:GetFrameLevel() + 1)
     overlay:SetFrameLevel(bagFrame:GetFrameLevel() + 2)
 

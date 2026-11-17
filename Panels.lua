@@ -599,6 +599,9 @@ ns.OnLoad(function()
         return
     end
     panel = CreateFrame("Frame", nil, bagFrame)
+    if ns.AddGamepadRoot then
+        ns.AddGamepadRoot(panel) -- A clicks the panels' buttons with a controller (Gamepad.lua)
+    end
     panel:SetFrameLevel(bagFrame:GetFrameLevel() + 15) -- above the background and the item buttons
     panel:EnableMouse(true)
     panel:Hide()

@@ -300,6 +300,9 @@ ns.OnLoad(function()
     -- with a controller like the game's own menus.
     gearButton = CreateFrame("DropdownButton", nil, bagFrame)
     ns.gearButton = gearButton -- the guide in Tour.lua points at it
+    if ns.AddGamepadRoot then
+        ns.AddGamepadRoot(gearButton) -- A opens the menu with a controller (Gamepad.lua)
+    end
     gearButton:SetSize(BUTTON_SIZE, BUTTON_SIZE)
     -- The window header (title bar) is its own frame on top of the window; the gear must be above it,
     -- otherwise it hides behind the title bar.

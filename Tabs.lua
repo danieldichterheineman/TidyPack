@@ -65,6 +65,9 @@ ns.OnLoad(function()
         return
     end
     tabSystem = CreateFrame("Frame", nil, bagFrame, "TabSystemTemplate")
+    if ns.AddGamepadRoot then
+        ns.AddGamepadRoot(tabSystem) -- A clicks the tabs with a controller (Gamepad.lua)
+    end
     tabSystem.tabTemplate = "TabSystemTopButtonTemplate"
     tabSystem.tabPool = CreateFramePool("BUTTON", tabSystem, tabSystem.tabTemplate)
     tabSystem.minTabWidth, tabSystem.maxTabWidth = TAB_WIDTH, TAB_WIDTH

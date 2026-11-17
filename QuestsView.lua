@@ -42,6 +42,9 @@ local usedTexts, usedGhosts, usedHeaders = 0, 0, 0
 local function ensureHost()
     if not host and ns.bagFrame then
         host = CreateFrame("Frame", nil, ns.bagFrame)
+        if ns.AddGamepadRoot then
+            ns.AddGamepadRoot(host) -- A opens headings and quests with a controller (Gamepad.lua)
+        end
         host:SetAllPoints()
         track = host:CreateTexture(nil, "ARTWORK")
         track:SetColorTexture(1, 1, 1, 0.08)
