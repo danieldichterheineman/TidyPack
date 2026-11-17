@@ -300,9 +300,9 @@ ns.OnLoad(function()
     -- with a controller like the game's own menus.
     gearButton = CreateFrame("DropdownButton", nil, bagFrame)
     ns.gearButton = gearButton -- the guide in Tour.lua points at it
-    if ns.AddGamepadRoot then
-        ns.AddGamepadRoot(gearButton) -- A opens the menu with a controller (Gamepad.lua)
-    end
+    -- Not marked for the controller's A (Gamepad.lua): opening the game's menu from that click made
+    -- the game block Tidy Pack (2026-11-17). The game hooks the controller cursor into a new menu, and
+    -- only the game's own code may do that; the click came through Tidy Pack's marks on the button.
     gearButton:SetSize(BUTTON_SIZE, BUTTON_SIZE)
     -- The window header (title bar) is its own frame on top of the window; the gear must be above it,
     -- otherwise it hides behind the title bar.

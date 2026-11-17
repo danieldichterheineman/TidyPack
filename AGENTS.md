@@ -239,7 +239,8 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
   Show Tips Again.
 - ⚠️ Controller cursor (`Gamepad.lua`): starts on the newest loot, LB/RB jump between groups, the
   D-pad goes to the nearest item, never stays on a hidden button. A clicks Tidy Pack's own buttons
-  (tabs, gear, panels, Quests tab, bottom row, headings): they get `buttonContext =
+  (tabs, panels, Quests tab, bottom row, headings; not the gear – its menu opened from that click was
+  blocked by the game 2026-11-17): they get `buttonContext =
   "ButtonContext_OpenBagDropdownSettings"` and `isBag = true` (`ns.AddGamepadRoot`), because the bag
   window's A works only on items and bags (2026-11-17, not tried). The drop area is hidden from the
   cursor (`SmartNavigation_MarkFrameIgnored`). The Bank tab at a banker uses the game's window (issue #6).
@@ -449,8 +450,7 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
     Split work; after selling, the cursor is on the item that took its place. Pick up an item with A
     and drop it on the gear (its tooltip shows A). At a merchant A and X do nothing on locked items.
     No "Interface action failed". Keys show in Keys.
-    Move the cursor up to the tabs and press A: the tab changes. The gear: A opens the menu, and the
-    menu works with the D-pad. Junk list and groups: A on Done, rows and checkboxes. Quests tab: A
+    Move the cursor up to the tabs and press A: the tab changes. Junk list and groups: A on Done, rows and checkboxes. Quests tab: A
     opens headings and quests. The bottom row: the cursor shows the bags' tooltips. The cursor never
     stops on the empty background. After switching tabs with A: disenchant and use items – nothing
     blocked (`/console taintLog 1`, then `Logs/taint.log` has no lines about TidyPack).

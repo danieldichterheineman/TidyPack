@@ -26,11 +26,14 @@
 -- ⚠️ A only clicks in the bag window where the game's own bindings allow it (ContainerFrame.lua,
 --    SetupGamepad): on items and bags (buttonContext "ButtonContext_ContainerFrameItemButton" or
 --    "ButtonContext_OpenBagDropdownSettings", and the condition hasItem or isBag). Tidy Pack's own
---    buttons – the tabs, the gear, the panels, the Quests tab and the bottom row – had neither, so A
+--    buttons – the tabs, the panels, the Quests tab and the bottom row – had neither, so A
 --    did nothing there (found by the owner 2026-11-17). They get buttonContext
 --    "ButtonContext_OpenBagDropdownSettings" and isBag = true: then A is the game's own "Select"
 --    (SmartNavigation.Click), and the other bindings for that context need HasBag, which they lack.
 --    Only fields on Tidy Pack's own buttons are set, never on the game's. [källkod 1.60.1, not tried]
+-- ⚠️ Not the gear: a menu opened through that click is blocked by the game ("TidyPack has been blocked
+--    from an action", seen 2026-11-17), because the game hooks the controller cursor into a new menu
+--    with functions only its own code may call (SmartNavigation, Blizzard_Menu).
 -- ⚠️ LB and RB build on the game's own bag counting. With the keyring on, LB does nothing
 --    on items in the backpack and RB nothing on keys – just as in the game's own window.
 
@@ -51,7 +54,7 @@ local CLICK_CONTEXT = "ButtonContext_OpenBagDropdownSettings"
 local gamepadRoots = {}
 local markedButtons = setmetatable({}, { __mode = "k" })
 
--- The files that build buttons in the bag window hand over their outer frame (Tabs.lua, Marks.lua,
+-- The files that build buttons in the bag window hand over their outer frame (Tabs.lua,
 -- BottomRow.lua, Layout.lua, Panels.lua, QuestsView.lua).
 function ns.AddGamepadRoot(frame)
     if frame then
