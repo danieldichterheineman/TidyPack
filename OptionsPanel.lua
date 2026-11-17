@@ -19,12 +19,12 @@ local L = ns.L
 local ROW = 24             -- a checkbox or radio line
 local HEADING = 26         -- a section's heading with the line above
 local SUB = 18             -- a small heading inside a section
-local GEAR_ATLAS = "questlog-icon-setting"
 
 local pools = {}           -- kind → frames, reused between layouts
 local used = {}            -- kind → how many are shown now
 local heldItemID           -- the item that was on the cursor when the gear was pressed (controller)
 local page = "main"        -- "main", or "language": the languages on their own page (the owner's wish 2026-11-17)
+local firstButton          -- Junk List, the first button at the top
 
 local function acquire(kind, parent, create)
     pools[kind] = pools[kind] or {}
@@ -145,32 +145,46 @@ end
 -- The panel's content
 ---------------------------------------------------------------------------
 
--- Builds the rows in child (the panel's scrolling list), as wide as width, and sets the panel's
--- heading. Returns the height of the content. Panels.lua calls it when the view is "options".
-function ns.BuildOptionsRows(child, width, head)
-    head.icon:SetAtlas(GEAR_ATLAS)
-    head.title:SetText(page == "language" and L["Language"] or L["Options"])
-    head.count:SetText("")
+-- Builds the rows in child (the panel's scrolling list), as wide as width, and returns the height of
+-- the content. Panels.lua calls it when the view is "options"; the panel then has no heading line of
+-- its own (the owner's wish 2026-11-17, sketch .design/sketch-options-panel-2.html, version B): the
+-- buttons Junk List, Groups, Language and Show Tips Again stand at the top, and under them the options
+-- in two columns – Show on the left, the other sections on the right – or in one column when the texts
+-- don't fit side by side (a narrow window or long translations). Close the bags or pick a tab to leave.
+local COL_GAP = 16
+local measurer
+local function textWidth(text)
+    measurer:SetText(text)
+    return measurer:GetStringWidth()
+end
 
-    local y = 4
-    local function place(frame, x, height)
-        frame:SetPoint("TOPLEFT", x or 0, -y)
-        if frame.SetWidth and not frame:IsObjectType("CheckButton") and not frame:IsObjectType("Button") then
-            frame:SetWidth(width - (x or 0))
-        end
-        y = y + (height or ROW)
+function ns.BuildOptionsRows(child, width)
+    if not measurer then
+        measurer = child:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
+        measurer:SetAlpha(0)
     end
-    local function heading(text)
+
+    -- A column: where it starts (x), how far down it has come (y) and how wide it is.
+    local full = { x = 0, y = 2, w = width }
+    local function place(col, frame, indent, height)
+        frame:SetPoint("TOPLEFT", col.x + (indent or 0), -col.y)
+        if not frame:IsObjectType("Button") then
+            frame:SetWidth(col.w - (indent or 0))
+        end
+        col.y = col.y + (height or ROW)
+    end
+    local function heading(col, text)
         local frame = acquire("heading", child, newHeading)
         frame.text:SetText(text)
-        place(frame, 0, HEADING)
+        frame.line:Hide()
+        place(col, frame, 0, HEADING - 4)
     end
-    local function sub(text)
+    local function sub(col, text)
         local frame = acquire("sub", child, newSub)
         frame.text:SetText(text)
-        place(frame, 0, SUB)
+        place(col, frame, 0, SUB)
     end
-    local function check(text, checked, onToggle, tooltipText, enabled)
+    local function check(col, text, checked, onToggle, tooltipText, enabled)
         local box = acquire("check", child, newCheck)
         box.Text:SetText(text)
         box:SetChecked(checked)
@@ -179,47 +193,29 @@ function ns.BuildOptionsRows(child, width, head)
         local isEnabled = enabled == nil or enabled
         box:SetEnabled(isEnabled)
         box.Text:SetTextColor((isEnabled and HIGHLIGHT_FONT_COLOR or GRAY_FONT_COLOR):GetRGB())
-        place(box, 4, ROW)
+        place(col, box, 4, ROW)
     end
-    -- Buttons side by side on one line.
+    -- Buttons side by side on one line, across the whole width. Returns the first button.
     local function buttons(list)
-        local x = 0
+        local x, first = 0, nil
         for _, item in ipairs(list) do
             local button = acquire("button", child, newButton)
             button:SetText(item.text)
             ns.FitButtonText(button, 80)
             button.onClick = item.onClick
             button.tooltipTitle, button.tooltipText = item.tooltipTitle, item.tooltipText
-            button:SetPoint("TOPLEFT", x, -y)
+            button:SetPoint("TOPLEFT", x, -full.y)
             x = x + button:GetWidth() + 8
+            first = first or button
         end
-        y = y + ROW + 6
-    end
-
-    -- The languages on their own page (Marks.lua): Automatic and the game's eleven languages. Done goes
-    -- back to the options (ns.OptionsPanelBack).
-    if page == "language" then
-        local current = ns.db.language or "auto"
-        local choices = { { code = "auto", name = L["Automatic (%s)"]:format(ns.LanguageName(ns.ResolveLanguage("auto"))) } }
-        for _, language in ipairs(ns.LANGUAGES or {}) do
-            choices[#choices + 1] = language
-        end
-        for _, language in ipairs(choices) do
-            local radio = acquire("radio", child, newRadio)
-            radio.text:SetText(language.name)
-            radio:SetChecked(current == language.code)
-            radio.onToggle = function()
-                ns.ChooseLanguage(language.code)
-            end
-            place(radio, 8, ROW - 2)
-        end
-        return y + 6
+        full.y = full.y + ROW + 8
+        return first
     end
 
     -- With an item on the cursor when the gear was pressed: the item's own options, as in the menu.
-    if heldItemID then
+    if heldItemID and page == "main" then
         local itemID = heldItemID
-        heading(C_Item.GetItemNameByID(itemID) or L["Item"])
+        heading(full, C_Item.GetItemNameByID(itemID) or L["Item"])
         buttons({
             { text = ns.IsFavorite(itemID) and L["Remove from Favorites"] or L["Add to Favorites"],
                 onClick = function()
@@ -233,15 +229,14 @@ function ns.BuildOptionsRows(child, width, head)
                 end },
         })
         for index, group in ipairs(ns.db.groups or {}) do
-            check(group.name or "", group.items and group.items[itemID] == true, function(inGroup)
+            check(full, group.name or "", group.items and group.items[itemID] == true, function(inGroup)
                 ns.SetItemInGroup(index, itemID, inGroup)
             end)
         end
-        y = y + 4
+        full.y = full.y + 6
     end
 
-    -- The junk list, the groups, the languages and the guide.
-    heading(L["Tidy Pack"])
+    -- The four buttons at the top. On the language page the third one goes back to the options.
     local topButtons = {
         { text = L["Junk List"], onClick = function()
             ns.OpenPanel("junk")
@@ -251,29 +246,71 @@ function ns.BuildOptionsRows(child, width, head)
         end },
     }
     if ns.LANGUAGES and ns.ChooseLanguage then
-        topButtons[#topButtons + 1] = { text = L["Language"], onClick = function()
-            page = "language"
+        topButtons[#topButtons + 1] = { text = page == "language" and L["Options"] or L["Language"], onClick = function()
+            page = page == "language" and "main" or "language"
             refresh()
         end }
     end
     topButtons[#topButtons + 1] = { text = L["Show Tips Again"], onClick = function()
-            if ns.ResetTour then
-                ns.ResetTour()
-                ns.Print(L["The tips show the next time you open your bags."])
-            end
-        end }
-    buttons(topButtons)
+        if ns.ResetTour then
+            ns.ResetTour()
+            ns.Print(L["The tips show the next time you open your bags."])
+        end
+    end }
+    firstButton = buttons(topButtons)
 
-    -- The options, as in the gear menu (Options.lua).
+    -- The languages on their own page (Marks.lua): Automatic and the game's eleven languages.
+    if page == "language" then
+        heading(full, L["Language"])
+        local current = ns.db.language or "auto"
+        local choices = { { code = "auto", name = L["Automatic (%s)"]:format(ns.LanguageName(ns.ResolveLanguage("auto"))) } }
+        for _, language in ipairs(ns.LANGUAGES or {}) do
+            choices[#choices + 1] = language
+        end
+        for _, language in ipairs(choices) do
+            local radio = acquire("radio", child, newRadio)
+            radio.text:SetText(language.name)
+            radio:SetChecked(current == language.code)
+            radio.onToggle = function()
+                ns.ChooseLanguage(language.code)
+            end
+            place(full, radio, 8, ROW - 2)
+        end
+        return full.y + 6
+    end
+
+    -- Two columns if every text fits in half the width, otherwise one.
+    local characters = ns.GetOtherCharacters and ns.GetOtherCharacters() or {}
+    local half = math.floor((width - COL_GAP) / 2)
+    local widest = 0
     for _, menu in ipairs(ns.optionMenus or {}) do
-        heading(menu.title)
+        widest = math.max(widest, textWidth(menu.title))
+        for _, option in ipairs(menu.options) do
+            widest = math.max(widest, textWidth(option.section or option.name) + 34)
+        end
+    end
+    widest = math.max(widest, textWidth(L["Show the game's bank window"]) + 34)
+    for _, entry in ipairs(characters) do
+        widest = math.max(widest, textWidth(entry.label) + 80)
+    end
+    local twoColumns = widest <= half
+    local left = { x = 0, y = full.y, w = twoColumns and half or width }
+    local right = twoColumns and { x = half + COL_GAP, y = full.y, w = half } or left
+
+    -- The options, as in the gear menu (Options.lua): the first menu (Show) on the left, the rest right.
+    for index, menu in ipairs(ns.optionMenus or {}) do
+        local col = index == 1 and left or right
+        if col.y > full.y then
+            col.y = col.y + 4
+        end
+        heading(col, menu.title)
         local hasBankTab = false
         for _, option in ipairs(menu.options) do
             if option.section then
-                sub(option.section)
+                sub(col, option.section)
             else
                 hasBankTab = hasBankTab or option.key == "bankTab"
-                check(option.name, ns.db[option.key] ~= false, function()
+                check(col, option.name, ns.db[option.key] ~= false, function()
                     ns.db[option.key] = ns.db[option.key] == false
                     if option.onChange then
                         option.onChange()
@@ -284,13 +321,12 @@ function ns.BuildOptionsRows(child, width, head)
         -- Bag and bank: the game's own bank window at a banker, and Forget a Character.
         if hasBankTab then
             if ns.IsAtBank and ns.IsAtBank() and ns.TakesOverBank and ns.TakesOverBank() then
-                check(L["Show the game's bank window"], ns.IsGameBankFrameShown(), function()
+                check(col, L["Show the game's bank window"], ns.IsGameBankFrameShown(), function()
                     ns.ToggleGameBankFrame()
                 end)
             end
-            local characters = ns.GetOtherCharacters and ns.GetOtherCharacters() or {}
             if #characters > 0 then
-                sub(L["Forget a Character"])
+                sub(col, L["Forget a Character"])
                 for _, entry in ipairs(characters) do
                     local row = acquire("character", child, newCharacter)
                     row.text:SetText(entry.label)
@@ -299,13 +335,19 @@ function ns.BuildOptionsRows(child, width, head)
                     row.forget.onClick = function()
                         ns.AskForgetCharacter(entry, refresh)
                     end
-                    place(row, 0, ROW)
+                    place(col, row, 0, ROW)
                 end
             end
         end
     end
 
-    return y + 6
+    return math.max(left.y, right.y) + 6
+end
+
+-- The first button at the top (Junk List), for the controller: D-pad down from the gear goes there
+-- (Gamepad.lua).
+function ns.GetOptionsFirstButton()
+    return firstButton
 end
 
 -- The gear with a controller (Marks.lua): the panel, with the item on the cursor if there is one.
@@ -326,12 +368,3 @@ function ns.ForgetOptionsItem()
     page = "main"
 end
 
--- Done on the language page goes back to the options (Panels.lua); true when it did.
-function ns.OptionsPanelBack()
-    if page ~= "main" then
-        page = "main"
-        refresh()
-        return true
-    end
-    return false
-end

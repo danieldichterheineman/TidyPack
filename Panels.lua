@@ -527,8 +527,10 @@ refresh = function()
     local width = panel:GetWidth() - SCROLLBAR
     child:SetWidth(width)
     junkFoot:SetShown(which == "junk")
+    -- The options have no heading line (OptionsPanel.lua): their buttons stand at the top.
+    head:SetShown(which ~= "options")
     scroll:ClearAllPoints()
-    scroll:SetPoint("TOPLEFT", 0, -HEAD)
+    scroll:SetPoint("TOPLEFT", 0, which == "options" and 0 or -HEAD)
     scroll:SetPoint("BOTTOMRIGHT", -SCROLLBAR, which == "junk" and JUNK_FOOT or 0)
     for _, cell in ipairs(junkCells) do
         cell:SetShown(false)
@@ -556,7 +558,7 @@ refresh = function()
         buildJunk(width)
     elseif which == "options" then
         -- The options for the controller (OptionsPanel.lua).
-        child:SetHeight(ns.BuildOptionsRows(child, width, head))
+        child:SetHeight(ns.BuildOptionsRows(child, width))
     else
         buildGroups(width)
     end
@@ -656,10 +658,6 @@ ns.OnLoad(function()
     head.done:SetText(L["Done"])
     ns.FitButtonText(head.done, 80)
     head.done:SetScript("OnClick", function()
-        -- In the options, Done on the language page goes back to the options (OptionsPanel.lua).
-        if which == "options" and ns.OptionsPanelBack and ns.OptionsPanelBack() then
-            return
-        end
         ns.SetView("bags")
     end)
     local line = head:CreateTexture(nil, "ARTWORK")

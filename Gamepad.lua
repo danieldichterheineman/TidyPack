@@ -105,6 +105,25 @@ local function setTabJumps(on)
     jumpsSet = on
 end
 
+-- In the options panel, D-pad down from the gear goes to Junk List and up from Junk List back to the
+-- gear (the owner's wish 2026-11-17): Junk List is far to the left of the gear, outside the game's
+-- 45 degrees, so the cursor went past it. Set only while the panel shows, and only outside combat.
+local gearDownTarget
+local function setGearDown(target)
+    local gear = ns.gearButton
+    if not (gear and SMART_NAV_INPUT_DIRECTION) or gearDownTarget == target or not ns.CanUseNavigation() then
+        return
+    end
+    if gearDownTarget then
+        SmartNavigation_ClearJumpNavigationOverridesInDirection(gear, SMART_NAV_INPUT_DIRECTION.DOWN)
+        SmartNavigation_ClearJumpNavigationOverridesInDirection(gearDownTarget, SMART_NAV_INPUT_DIRECTION.UP)
+    end
+    if target then
+        SmartNavigation_AddBidirectionalJumpNavigationOverride(gear, SMART_NAV_INPUT_DIRECTION.DOWN, target)
+    end
+    gearDownTarget = target
+end
+
 -- True when addons may call the cursor's functions. The same check as the game's code does
 -- (SecureHelper in Blizzard_GamepadSmartNavigation). In combat the game would block the call
 -- and show an error message.
@@ -174,6 +193,7 @@ local function fixCursor()
     jumpFrom, jumpStep = nil, nil
     if not (bagFrame:IsShown() and isGamepadMode()) then
         wantFreeNavigation = false
+        setGearDown(nil)
         return
     end
     markOwnButtons() -- fields on Tidy Pack's own buttons only, so also in combat
@@ -183,6 +203,8 @@ local function fixCursor()
     end
 
     setTabJumps(true)
+    local inOptions = ns.GetView and ns.GetView() == "options"
+    setGearDown(inOptions and ns.GetOptionsFirstButton and ns.GetOptionsFirstButton() or nil)
 
     -- The game's free navigation instead of the grid.
     if wantFreeNavigation then
@@ -314,6 +336,7 @@ ns.OnLoad(function()
     -- Combat starts: the jumps go before the game's restriction for addons applies.
     ns.RegisterEvent("PLAYER_REGEN_DISABLED", function()
         setTabJumps(false)
+        setGearDown(nil)
     end)
     ns.RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED", function(restrictionType)
         if restrictionType == Enum.AddOnRestrictionType.Combat then
