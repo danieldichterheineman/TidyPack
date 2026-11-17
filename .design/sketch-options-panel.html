@@ -1,0 +1,83 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Tidy Pack – sketch: options panel for the controller</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px;background:#0b0d12;color:#d8d8d8;font:14px/1.4 Arial,sans-serif;width:1500px}
+h1{font-size:20px;margin:0 0 4px;color:#fff}.n{color:#a8a8a8;margin:0 0 14px;max-width:1440px}
+.grid{display:grid;grid-template-columns:720px 720px;gap:22px 20px}.col h2{font-size:14px;color:#ffd100;margin:0 0 6px}
+.scr{position:relative;height:560px;background:radial-gradient(ellipse at 50% 40%,#3d4a3a,#161a16);border:1px solid #2a2f3a;overflow:hidden}
+.tabs{position:absolute;display:flex;gap:3px}
+.tab{width:78px;height:22px;background:linear-gradient(#3a3226,#201a12);border:1px solid #6e6252;border-bottom:none;border-radius:5px 5px 0 0;color:#ffd100;font:12px/21px Georgia;text-align:center}
+.bag{position:absolute;background:#1a1816;border:2px solid #6e6252;border-radius:5px}
+.bag .t{height:22px;background:linear-gradient(#3a3631,#24221f);color:#ffd100;font:12px/22px Georgia;text-align:center;border-bottom:1px solid #000}
+.x{position:absolute;top:2px;right:3px;width:18px;height:18px;border-radius:50%;background:#a01010;border:1px solid #d4af37}
+.g{position:absolute;top:2px;right:25px;width:18px;height:18px;color:#ffd100;text-align:center;font:14px/18px Arial}
+.inset{position:absolute;left:8px;right:8px;top:30px;bottom:52px;background:#0d0c0b;border:1px solid #3a342c;padding:0 10px;overflow:hidden}
+.head{display:flex;justify-content:space-between;align-items:center;height:34px;border-bottom:1px solid rgba(255,209,0,.18);color:#ffd100;font:14px Georgia}
+.btn{display:inline-block;min-width:80px;height:22px;padding:0 10px;background:linear-gradient(#a01818,#5a0808);border:1px solid #d4af37;border-radius:3px;color:#ffd100;font:12px/20px Arial;text-align:center}
+.row3{display:flex;gap:8px;margin:8px 0 4px}
+.sec{color:#ffd100;font:12px Arial;margin:10px 0 3px;border-top:1px solid rgba(255,209,0,.18);padding-top:6px}
+.sub{color:#999;font:11px Arial;margin:5px 0 1px}
+.c{display:flex;gap:8px;align-items:center;font:12px/22px Arial;color:#fff;padding-left:4px}
+.c::before{content:"";width:12px;height:12px;border:1px solid #aaa;background:#111;display:inline-block}
+.c.on::before{background:#ffd100;border-color:#ffd100}
+.r{display:flex;gap:8px;align-items:center;font:12px/22px Arial;color:#fff;padding-left:4px}
+.r::before{content:"";width:11px;height:11px;border-radius:50%;border:1px solid #aaa;display:inline-block}
+.r.sel::before{background:#ffd100;border-color:#ffd100}
+.cur{outline:2px solid #ffd100;outline-offset:1px;border-radius:2px;background:rgba(255,209,0,.08)}
+.char{display:flex;justify-content:space-between;align-items:center;font:12px/24px Arial;padding-left:4px}
+.small{min-width:60px;height:18px;font:11px/16px Arial}
+.foot{position:absolute;left:8px;right:8px;bottom:6px;height:38px;display:flex;align-items:center;gap:5px;font:11px Arial;color:#fff;background:#151210;border:1px solid #4a3a20;border-radius:4px;padding:0 8px}
+.money{margin-left:auto;color:#ddd}
+.hint{position:absolute;display:flex;gap:14px;background:rgba(0,0,0,.75);border:1px solid #555;border-radius:4px;padding:4px 10px;font:12px Arial;color:#fff}
+.hint b{display:inline-block;width:16px;height:16px;border-radius:50%;background:#ddd;color:#000;text-align:center;font:bold 11px/16px Arial;margin-right:4px}
+.tip{position:absolute;background:#0c0c18;border:1px solid #888;border-radius:4px;padding:6px 9px;font:12px/1.45 Arial;color:#fff;z-index:5;white-space:normal}
+.tip b{display:block;font-weight:normal}
+.call{position:absolute;background:#12263d;border:1px solid #4aa3ff;color:#bfe0ff;font:12px/1.3 Arial;padding:4px 8px;border-radius:4px;z-index:6}
+.mag{color:#3fc7eb}.pal{color:#f48cba}.gy{color:#999}
+</style></head><body>
+<h1>Options panel for the controller – proposal</h1>
+<p class="n">A sketch, not the game. With a controller, the gear opens this panel inside the bag window instead of the game's menu (which the game doesn't let Tidy Pack open with the controller). It is built like the junk list and groups: Tidy Pack's own buttons and checkboxes, a scrolling list, and Done. With the mouse the gear keeps its menu. Everything in the menu is here, in the same order and with the same words.</p>
+<div class="grid">
+
+<div class="col"><h2>1. Gear (with A) → the options, top of the list</h2><div class="scr">
+<div class="tabs" style="left:40px;top:18px"><div class="tab">Bags</div><div class="tab">Bank</div><div class="tab">Quests</div></div>
+<div class="bag" style="left:30px;top:40px;width:420px;height:500px"><div class="t">Tidy Pack</div><div class="g">⚙</div><div class="x"></div>
+<div class="inset">
+<div class="head"><span>Options</span><span class="btn">Done</span></div>
+<div class="row3"><span class="btn">Junk List</span><span class="btn">Groups</span><span class="btn">Show Tips Again</span></div>
+<div class="sec">Show</div>
+<div class="sub">On items</div>
+<div class="c on">Item level and BoE</div><div class="c on cur">Upgrade arrows</div><div class="c on">Marks for later quests</div>
+<div class="sub">In tooltips</div>
+<div class="c on">Bag and bank counts</div><div class="c on">Other characters</div><div class="c on">Group line</div>
+<div class="sub">In the window</div>
+<div class="c on">Quest items in Bags</div><div class="c on">Junk value in the header</div><div class="c">Search box</div><div class="c">Show by bag</div>
+</div>
+<div class="foot"><span>18 free</span><span class="money">2 ● 41 ● 37 ●</span></div></div>
+<div class="tip" style="left:300px;top:225px;width:250px"><b>Upgrade arrows</b>A green arrow on gear that is better than what you wear.</div>
+<div class="hint" style="left:60px;top:530px"><span><b>A</b>Select</span><span><b>B</b>Close</span></div>
+<div class="call" style="left:470px;top:60px;width:230px">The title says "Tidy Pack" like the junk list and groups. Done goes back to the tab you came from. B closes the bags, as everywhere in the bag window (the game decides that).</div>
+<div class="call" style="left:470px;top:300px;width:230px">The cursor shows each option's explanation, the same text as in the menu. A ticks or unticks it, and the bags change at once.</div>
+<div class="call" style="left:470px;top:400px;width:230px">The D-pad moves up and down; the list scrolls when the cursor reaches the edge.</div>
+</div></div>
+
+<div class="col"><h2>2. Further down: merchants, bag and bank, characters, language</h2><div class="scr">
+<div class="bag" style="left:30px;top:40px;width:420px;height:500px"><div class="t">Tidy Pack</div><div class="g">⚙</div><div class="x"></div>
+<div class="inset">
+<div class="sec" style="border-top:0">Merchants and loot</div>
+<div class="c on">Lock items at merchants</div><div class="c on">Ask to delete junk list loot</div><div class="c on">Suggest a deletion when full</div>
+<div class="sec">Bag and bank</div>
+<div class="c on">Replace the game's bag buttons</div><div class="c on">Use the Bank tab at bankers</div>
+<div class="sub">Forget a Character</div>
+<div class="char"><span class="mag">Mira <span class="gy">· 2 days ago</span></span><span class="btn small">Forget</span></div>
+<div class="char"><span class="pal">Torvald <span class="gy">· 3 weeks ago</span></span><span class="btn small cur">Forget</span></div>
+<div class="sec">Language</div>
+<div class="r sel">Automatic (English)</div><div class="r">English</div><div class="r">Deutsch</div><div class="r">Español (España)</div><div class="r gy">…</div>
+</div>
+<div class="foot"><span>18 free</span><span class="money">2 ● 41 ● 37 ●</span></div></div>
+<div class="call" style="left:470px;top:60px;width:230px">"Show the game's bank window" is in the list too while you are at a banker.</div>
+<div class="call" style="left:470px;top:190px;width:230px">Forget asks first, with Tidy Pack's own question (Forget / Cancel), as with the mouse.</div>
+<div class="call" style="left:470px;top:300px;width:230px">Pick a language: the same question as today, Reload Now or Cancel. Cancel keeps the language you had.</div>
+<div class="call" style="left:470px;top:400px;width:230px;border-color:#e8a33d;color:#ffe0b0">To try in the game: that the controller reaches Tidy Pack's own question box (it is outside the bag window).</div>
+</div></div>
+
+</div></body></html>
