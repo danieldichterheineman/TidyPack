@@ -380,7 +380,8 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
     With a controller: no logo at the bottom right; the round bag button among the shortcuts shows
     the logo and opens the bags; disenchant after opening with it, and in combat – nothing blocked.
     "Replace the game's bag buttons" off: the game's own bag picture comes back.
-    With a controller: "N free" and the bag icons show at the bottom (also with "Show by bag").
+    With a controller: "N free" and the bag icons show at the bottom (also with "Show by bag";
+    tried 2026-11-17).
 
 **Merchants and loot**
 19. At a merchant: quest items, items a quest needs and equipment-set items show a lock, can't be
