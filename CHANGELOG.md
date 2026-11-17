@@ -5,6 +5,8 @@
 ### Fixed
 - With a controller, the Tidy Pack logo no longer shows at the bottom right where the mouse's bag
   buttons are. It is on the controller's own bag button instead, which opens your bags as before.
+- With a controller, the free-slot count and your bags show at the bottom of the bag window too.
+  With "Show by bag" there was no count at all.
 
 ## 1.2.0 (2026-11-15)
 

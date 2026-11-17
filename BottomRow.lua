@@ -19,7 +19,7 @@ local NUM_BAGS, REAGENT_BAG, LAST_BAG = layout.NUM_BAGS, layout.REAGENT_BAG, lay
 -- replaced by a taller one with the same images; the money stays in the game's place, mid-row.
 local BAR_HEIGHT = 46       -- the taller row's height (38 was too low: the bags touched the edges)
 
-local freeText -- the free-slot count at the bottom left (with the mouse, instead of "Add to bag")
+local freeText -- the free-slot count at the bottom left
 local moneyRaised = false -- the money is moved (not when the game shows currencies under it)
 
 -- Layout.lua makes the window taller by MONEY_RAISE while the money is moved.
@@ -27,14 +27,11 @@ function ns.IsMoneyRaised()
     return moneyRaised
 end
 
--- "10 free" at the bottom left, red when few are left. With a controller the slot "Add to bag" shows
--- the same, so then the text isn't shown.
+-- "10 free" at the bottom left, red when few are left. Also with a controller (the owner's wish
+-- 2026-11-17): the slot "Add to bag" shows the same count, but "Show by bag" has no such slot, and the
+-- row was left empty. The controller's cursor can't reach the row; the count and bags still show.
 function ns.UpdateFreeText()
     if not freeText then
-        return
-    end
-    if InputUtil.IsGamepadUIEnabled() then
-        freeText:Hide()
         return
     end
     if ns.UpdateBagBar then
