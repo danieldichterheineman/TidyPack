@@ -7,7 +7,7 @@
 -- the junk list and groups (Panels.lua), so the cursor and A work as there.
 -- Everything in the gear menu is here, in the same order and with the same words: the junk list, the
 -- groups and Show Tips Again; the options in ns.optionMenus (Options.lua); the game's bank window at a
--- banker; Forget a Character (Characters.lua); and the language (Marks.lua). With an item on the cursor
+-- banker; Forget a Character (Characters.lua); and the language (Marks.lua) on its own page. With an item on the cursor
 -- when the gear is pressed, the panel starts with that item: favorite, junk list and own groups.
 -- With the mouse the gear keeps its menu.
 -- ⚠️ Not tried in the game. Tidy Pack's question (Groups.lua) is outside the bag window; whether the
@@ -24,6 +24,7 @@ local GEAR_ATLAS = "questlog-icon-setting"
 local pools = {}           -- kind → frames, reused between layouts
 local used = {}            -- kind → how many are shown now
 local heldItemID           -- the item that was on the cursor when the gear was pressed (controller)
+local page = "main"        -- "main", or "language": the languages on their own page (the owner's wish 2026-11-17)
 
 local function acquire(kind, parent, create)
     pools[kind] = pools[kind] or {}
@@ -148,7 +149,7 @@ end
 -- heading. Returns the height of the content. Panels.lua calls it when the view is "options".
 function ns.BuildOptionsRows(child, width, head)
     head.icon:SetAtlas(GEAR_ATLAS)
-    head.title:SetText(L["Options"])
+    head.title:SetText(page == "language" and L["Language"] or L["Options"])
     head.count:SetText("")
 
     local y = 4
@@ -195,6 +196,26 @@ function ns.BuildOptionsRows(child, width, head)
         y = y + ROW + 6
     end
 
+    -- The languages on their own page (Marks.lua): Automatic and the game's eleven languages. Done goes
+    -- back to the options (ns.OptionsPanelBack).
+    if page == "language" then
+        local current = ns.db.language or "auto"
+        local choices = { { code = "auto", name = L["Automatic (%s)"]:format(ns.LanguageName(ns.ResolveLanguage("auto"))) } }
+        for _, language in ipairs(ns.LANGUAGES or {}) do
+            choices[#choices + 1] = language
+        end
+        for _, language in ipairs(choices) do
+            local radio = acquire("radio", child, newRadio)
+            radio.text:SetText(language.name)
+            radio:SetChecked(current == language.code)
+            radio.onToggle = function()
+                ns.ChooseLanguage(language.code)
+            end
+            place(radio, 8, ROW - 2)
+        end
+        return y + 6
+    end
+
     -- With an item on the cursor when the gear was pressed: the item's own options, as in the menu.
     if heldItemID then
         local itemID = heldItemID
@@ -219,22 +240,29 @@ function ns.BuildOptionsRows(child, width, head)
         y = y + 4
     end
 
-    -- The junk list, the groups and the guide.
+    -- The junk list, the groups, the languages and the guide.
     heading(L["Tidy Pack"])
-    buttons({
+    local topButtons = {
         { text = L["Junk List"], onClick = function()
             ns.OpenPanel("junk")
         end },
         { text = L["Groups"], onClick = function()
             ns.OpenPanel("groups")
         end },
-        { text = L["Show Tips Again"], onClick = function()
+    }
+    if ns.LANGUAGES and ns.ChooseLanguage then
+        topButtons[#topButtons + 1] = { text = L["Language"], onClick = function()
+            page = "language"
+            refresh()
+        end }
+    end
+    topButtons[#topButtons + 1] = { text = L["Show Tips Again"], onClick = function()
             if ns.ResetTour then
                 ns.ResetTour()
                 ns.Print(L["The tips show the next time you open your bags."])
             end
-        end },
-    })
+        end }
+    buttons(topButtons)
 
     -- The options, as in the gear menu (Options.lua).
     for _, menu in ipairs(ns.optionMenus or {}) do
@@ -277,31 +305,13 @@ function ns.BuildOptionsRows(child, width, head)
         end
     end
 
-    -- The language (Marks.lua): Automatic and the game's eleven languages.
-    if ns.LANGUAGES and ns.ChooseLanguage then
-        heading(L["Language"])
-        local current = ns.db.language or "auto"
-        local choices = { { code = "auto", name = L["Automatic (%s)"]:format(ns.LanguageName(ns.ResolveLanguage("auto"))) } }
-        for _, language in ipairs(ns.LANGUAGES) do
-            choices[#choices + 1] = language
-        end
-        for _, language in ipairs(choices) do
-            local radio = acquire("radio", child, newRadio)
-            radio.text:SetText(language.name)
-            radio:SetChecked(current == language.code)
-            radio.onToggle = function()
-                ns.ChooseLanguage(language.code)
-            end
-            place(radio, 8, ROW - 2)
-        end
-    end
-
     return y + 6
 end
 
 -- The gear with a controller (Marks.lua): the panel, with the item on the cursor if there is one.
 -- The item goes back to its place; its options are at the top of the panel.
 function ns.OpenOptionsPanel()
+    page = "main"
     local kind, itemID = GetCursorInfo()
     heldItemID = kind == "item" and itemID or nil
     if heldItemID then
@@ -313,4 +323,15 @@ end
 -- Panels.lua: the panel closed, so the item no longer belongs to it.
 function ns.ForgetOptionsItem()
     heldItemID = nil
+    page = "main"
+end
+
+-- Done on the language page goes back to the options (Panels.lua); true when it did.
+function ns.OptionsPanelBack()
+    if page ~= "main" then
+        page = "main"
+        refresh()
+        return true
+    end
+    return false
 end

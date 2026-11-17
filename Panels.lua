@@ -656,6 +656,10 @@ ns.OnLoad(function()
     head.done:SetText(L["Done"])
     ns.FitButtonText(head.done, 80)
     head.done:SetScript("OnClick", function()
+        -- In the options, Done on the language page goes back to the options (OptionsPanel.lua).
+        if which == "options" and ns.OptionsPanelBack and ns.OptionsPanelBack() then
+            return
+        end
         ns.SetView("bags")
     end)
     local line = head:CreateTexture(nil, "ARTWORK")

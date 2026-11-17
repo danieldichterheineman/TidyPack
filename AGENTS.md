@@ -169,7 +169,11 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
   loot ▸, Bag and bank ▸, Language ▸, Show Tips Again. Checkboxes keep the menu open.
 - ⚠️ With a controller the gear opens the options panel instead (`OptionsPanel.lua`, owner's wish
   2026-11-17, sketch `.design/sketch-options-panel.html`): the same content as the menu in a scrolling
-  list (no "Add All type" for a held item – favorite, junk list and groups only). Not tried.
+  list (no "Add All type" for a held item – favorite, junk list and groups only). Top buttons: Junk
+  List, Groups, Language (its own page; Done goes back to the options), Show Tips Again (owner's
+  wish 2026-11-17). D-pad: Quests tab → right → gear, gear → left → Quests
+  (`SmartNavigation_AddBidirectionalJumpNavigationOverride`, set outside combat, removed at
+  `PLAYER_REGEN_DISABLED`). Tried 2026-11-17 except the language page and the jump.
 - ✅ Alt-click (Option-click on a Mac) an item for the same menu; "..." on every item while Alt is
   held; a tooltip line says so.
 - ✅ Favorites and the junk list (per account, by item id). Junk list items get the game's junk coin,
@@ -459,7 +463,10 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
     Move the cursor up to the tabs and press A: the tab changes. The gear: A opens the options panel
     (no game menu, nothing blocked); A ticks options, the list scrolls with the cursor, Done goes back,
     a language asks Reload Now/Cancel (does the cursor reach the question?), Forget asks too. Pick
-    up an item, A on the gear: the panel starts with the item (favorite, junk list, groups). Junk list and groups: A on Done, rows and checkboxes. Quests tab: A
+    up an item, A on the gear: the panel starts with the item (favorite, junk list, groups). Language
+    opens its own page; Done there goes back to the options. D-pad right from Quests: the gear; left
+    from the gear: Quests; down: the items. After that jump, disenchant an item – nothing blocked; in
+    combat the jump is the game's normal one. Junk list and groups: A on Done, rows and checkboxes. Quests tab: A
     opens headings and quests. The bottom row: the cursor shows the bags' tooltips. The cursor never
     stops on the empty background. After switching tabs with A: disenchant and use items – nothing
     blocked (`/console taintLog 1`, then `Logs/taint.log` has no lines about TidyPack).

@@ -82,6 +82,29 @@ local function markOwnButtons()
     end
 end
 
+-- The D-pad from the Quests tab to the right goes to the gear, and from the gear to the left back to
+-- Quests (the owner's wish 2026-11-17). Without it the cursor went down into the items, which are
+-- nearer than the gear. With the game's own jump function (SmartNavigation_AddBidirectionalJump-
+-- NavigationOverride), set only outside combat: in combat the game refuses a jump an addon set, so
+-- the jumps are removed when combat starts and set again afterwards. Up and down are the game's own.
+-- ⚠️ A jump an addon set counts as the addon's (Utility.lua: "navOverride can (expectedly) cause
+--    taint"). Only Tidy Pack's own buttons are linked, never the game's item buttons. [not tried]
+local jumpsSet = false
+local function setTabJumps(on)
+    local questsTab = ns.GetTabButton and ns.GetTabButton(3)
+    local gear = ns.gearButton
+    if not (questsTab and gear and SMART_NAV_INPUT_DIRECTION) or jumpsSet == on or not ns.CanUseNavigation() then
+        return
+    end
+    if on then
+        SmartNavigation_AddBidirectionalJumpNavigationOverride(questsTab, SMART_NAV_INPUT_DIRECTION.RIGHT, gear)
+    else
+        SmartNavigation_ClearJumpNavigationOverridesInDirection(questsTab, SMART_NAV_INPUT_DIRECTION.RIGHT)
+        SmartNavigation_ClearJumpNavigationOverridesInDirection(gear, SMART_NAV_INPUT_DIRECTION.LEFT)
+    end
+    jumpsSet = on
+end
+
 -- True when addons may call the cursor's functions. The same check as the game's code does
 -- (SecureHelper in Blizzard_GamepadSmartNavigation). In combat the game would block the call
 -- and show an error message.
@@ -158,6 +181,8 @@ local function fixCursor()
         waitingForCombat = true
         return
     end
+
+    setTabJumps(true)
 
     -- The game's free navigation instead of the grid.
     if wantFreeNavigation then
@@ -286,6 +311,10 @@ ns.OnLoad(function()
         scheduleFix()
     end
     ns.RegisterEvent("PLAYER_REGEN_ENABLED", onCombatEnded)
+    -- Combat starts: the jumps go before the game's restriction for addons applies.
+    ns.RegisterEvent("PLAYER_REGEN_DISABLED", function()
+        setTabJumps(false)
+    end)
     ns.RegisterEvent("ADDON_RESTRICTION_STATE_CHANGED", function(restrictionType)
         if restrictionType == Enum.AddOnRestrictionType.Combat then
             -- During the event itself the game always answers that no restriction applies, so the
