@@ -183,6 +183,7 @@ ns.AddTranslation("itIT", {
     ["Your groups"] = "I tuoi gruppi",
     ["%d of %d"] = "%d di %d",
     ["Done"] = "Fatto",
+    ["Options"] = "Opzioni",
     ["Drop an item here to add it to your junk list."] = "Rilascia qui un oggetto per aggiungerlo alla lista cianfrusaglie.",
     ["Your junk list is empty. Drop an item here, or Alt-click one in your bags."] = "La tua lista cianfrusaglie è vuota. Rilascia qui un oggetto o fai Alt-clic su uno nelle borse.",
     ["When you loot something on the list"] = "Quando raccogli qualcosa della lista",

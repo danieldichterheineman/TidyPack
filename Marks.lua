@@ -155,24 +155,35 @@ local function languageName(code)
     return code
 end
 
+ns.LanguageName = languageName -- also the options panel (OptionsPanel.lua)
+
+-- Picks a language: saved at once if it shows the same language, otherwise only after Reload Now.
+-- Returns true when the question was shown. Also used by the options panel (OptionsPanel.lua).
+function ns.ChooseLanguage(choice)
+    local newLanguage = ns.ResolveLanguage(choice)
+    if newLanguage == ns.language then
+        ns.db.language = choice -- nothing to reload: the same language shows
+        return false
+    end
+    -- The choice is saved only if the player says yes; Cancel leaves everything as it was.
+    ns.ShowDialog(L["Reload the interface now to show Tidy Pack in %s?"]:format(languageName(newLanguage)),
+        L["Reload Now"], false, nil, function()
+            ns.db.language = choice
+            C_UI.Reload()
+        end)
+    return true
+end
+
 local function addLanguageMenu(rootDescription)
     local menu = rootDescription:CreateButton(L["Language"])
     local function isSelected(choice)
         return (ns.db.language or "auto") == choice
     end
     local function setSelected(choice)
-        local newLanguage = ns.ResolveLanguage(choice)
-        if newLanguage == ns.language then
-            ns.db.language = choice -- nothing to reload: the same language shows
-            return MenuResponse.Refresh
+        if ns.ChooseLanguage(choice) then
+            return MenuResponse.CloseAll -- the menu closes, so the question shows
         end
-        -- The choice is saved only if the player says yes; Cancel leaves everything as it was.
-        ns.ShowDialog(L["Reload the interface now to show Tidy Pack in %s?"]:format(languageName(newLanguage)),
-            L["Reload Now"], false, nil, function()
-                ns.db.language = choice
-                C_UI.Reload()
-            end)
-        return MenuResponse.CloseAll -- the menu closes, so the question shows
+        return MenuResponse.Refresh
     end
     menu:CreateRadio(L["Automatic (%s)"]:format(languageName(ns.ResolveLanguage("auto"))),
         isSelected, setSelected, "auto")
@@ -300,9 +311,13 @@ ns.OnLoad(function()
     -- with a controller like the game's own menus.
     gearButton = CreateFrame("DropdownButton", nil, bagFrame)
     ns.gearButton = gearButton -- the guide in Tour.lua points at it
-    -- Not marked for the controller's A (Gamepad.lua): opening the game's menu from that click made
-    -- the game block Tidy Pack (2026-11-17). The game hooks the controller cursor into a new menu, and
-    -- only the game's own code may do that; the click came through Tidy Pack's marks on the button.
+    -- With a controller A clicks the gear (Gamepad.lua), and the gear then opens the options panel
+    -- (OptionsPanel.lua) instead of the game's menu: the menu opened from that click was blocked by the
+    -- game (2026-11-17), because the game hooks its cursor into a new menu with functions only its own
+    -- code may call. See SetMenuOpen below.
+    if ns.AddGamepadRoot then
+        ns.AddGamepadRoot(gearButton)
+    end
     gearButton:SetSize(BUTTON_SIZE, BUTTON_SIZE)
     -- The window header (title bar) is its own frame on top of the window; the gear must be above it,
     -- otherwise it hides behind the title bar.
@@ -341,6 +356,16 @@ ns.OnLoad(function()
     gearLabel:SetSize(gearLabel.text:GetStringWidth() + 14, 16)
     gearLabel:Hide()
     gearButton:SetupMenu(buildMenu)
+    -- The game's menu button opens its menu with SetMenuOpen (DropdownButtonMixin:OnMouseDown_Intrinsic).
+    -- With a controller the panel opens instead; with the mouse the menu as before.
+    local setMenuOpen = gearButton.SetMenuOpen
+    gearButton.SetMenuOpen = function(self, open)
+        if open and InputUtil.IsGamepadUIEnabled() and ns.OpenOptionsPanel then
+            ns.OpenOptionsPanel()
+            return
+        end
+        return setMenuOpen(self, open)
+    end
     gearButton:SetMenuAnchor(CreateAnchor("TOPRIGHT", gearButton, "BOTTOMRIGHT", 0, -2))
     -- An item dragged and dropped on the gear opens the menu (a click already does).
     gearButton:SetScript("OnReceiveDrag", function(self)

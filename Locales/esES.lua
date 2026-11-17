@@ -184,6 +184,7 @@ ns.translationEsES = {
     ["Your groups"] = "Tus grupos",
     ["%d of %d"] = "%d de %d",
     ["Done"] = "Hecho",
+    ["Options"] = "Opciones",
     ["Drop an item here to add it to your junk list."] = "Suelta un objeto aquí para añadirlo a tu lista de chatarra.",
     ["Your junk list is empty. Drop an item here, or Alt-click one in your bags."] = "Tu lista de chatarra está vacía. Suelta un objeto aquí o haz Alt-clic en uno de tus bolsas.",
     ["When you loot something on the list"] = "Cuando despojas algo de la lista",

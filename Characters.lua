@@ -289,36 +289,50 @@ end)
 
 -- Adds the submenu to the gear menu's Bag and bank (Options.lua): your other characters, the one
 -- played most recently first. A click asks before anything is removed.
-function ns.AddForgetCharacterMenu(submenu)
-    submenu:CreateDivider()
-    local forget = submenu:CreateButton(L["Forget a Character"])
+-- Your other characters, the one played most recently first: { key, name, label } where label has the
+-- class color and when you last played. Also the options panel (OptionsPanel.lua).
+function ns.GetOtherCharacters()
     local list = {}
     for key, character in pairs(ns.db.characters or {}) do
         if key ~= myKey then
-            list[#list + 1] = { key = key, character = character }
+            local name = character.name or key
+            -- A character on another realm gets the realm's name, so two with the same name can be told apart.
+            if character.realm and not sameRealm[character.realm] then
+                name = name .. " - " .. character.realm
+            end
+            local age = character.time and ns.AgeText and ns.AgeText(character.time)
+            list[#list + 1] = { key = key, name = name, time = character.time or 0,
+                label = classColored(name, character.class) .. (age and ("  |cff999999" .. age .. "|r") or "") }
         end
     end
+    table.sort(list, function(a, b)
+        return a.time > b.time
+    end)
+    return list
+end
+
+-- Asks before a character is forgotten; onForgotten runs after Forget.
+function ns.AskForgetCharacter(entry, onForgotten)
+    ns.ShowDialog(L["Forget %s? Tidy Pack stops showing the character's items until you log in with it again."]
+        :format(entry.name), L["Forget"], false, nil, function()
+            ns.db.characters[entry.key] = nil
+            if onForgotten then
+                onForgotten()
+            end
+        end)
+end
+
+function ns.AddForgetCharacterMenu(submenu)
+    submenu:CreateDivider()
+    local forget = submenu:CreateButton(L["Forget a Character"])
+    local list = ns.GetOtherCharacters()
     if #list == 0 then
         forget:SetEnabled(false)
         return
     end
-    table.sort(list, function(a, b)
-        return (a.character.time or 0) > (b.character.time or 0)
-    end)
     for _, entry in ipairs(list) do
-        local character = entry.character
-        local name = character.name or entry.key
-        -- A character on another realm gets the realm's name, so two with the same name can be told apart.
-        if character.realm and not sameRealm[character.realm] then
-            name = name .. " - " .. character.realm
-        end
-        local age = character.time and ns.AgeText and ns.AgeText(character.time)
-        local label = classColored(name, character.class) .. (age and ("  |cff999999" .. age .. "|r") or "")
-        forget:CreateButton(label, function()
-            ns.ShowDialog(L["Forget %s? Tidy Pack stops showing the character's items until you log in with it again."]
-                :format(name), L["Forget"], false, nil, function()
-                    ns.db.characters[entry.key] = nil
-                end)
+        forget:CreateButton(entry.label, function()
+            ns.AskForgetCharacter(entry)
             return MenuResponse.CloseAll -- the menu closes, so the question shows
         end)
     end

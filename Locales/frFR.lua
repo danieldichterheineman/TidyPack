@@ -183,6 +183,7 @@ ns.AddTranslation("frFR", {
     ["Your groups"] = "Vos groupes",
     ["%d of %d"] = "%d sur %d",
     ["Done"] = "Terminé",
+    ["Options"] = "Options",
     ["Drop an item here to add it to your junk list."] = "Déposez un objet ici pour l'ajouter à votre liste de camelote.",
     ["Your junk list is empty. Drop an item here, or Alt-click one in your bags."] = "Votre liste de camelote est vide. Déposez un objet ici, ou faites un Alt-clic sur un objet de vos sacs.",
     ["When you loot something on the list"] = "Quand vous ramassez un objet de la liste",

@@ -2,13 +2,18 @@
 
 ## Unreleased
 
+### New
+- With a controller, the gear button opens Tidy Pack's options as a list in the bag window – all
+  options, the junk list, your groups, Forget a Character and the language. Hold an item on the
+  cursor when you press the gear to favorite it, mark it as junk or put it in your groups.
+
 ### Fixed
 - With a controller, the Tidy Pack logo no longer shows at the bottom right where the mouse's bag
   buttons are. It is on the controller's own bag button instead, which opens your bags as before.
 - With a controller, the free-slot count and your bags show at the bottom of the bag window too.
   With "Show by bag" there was no count at all.
-- With a controller, A now works on the tabs, the junk list and groups, the Quests tab and the row
-  at the bottom, and the cursor no longer stops on the empty background.
+- With a controller, A now works on the tabs, the gear button, the junk list and groups, the Quests
+  tab and the row at the bottom, and the cursor no longer stops on the empty background.
 
 ## 1.2.0 (2026-11-15)
 

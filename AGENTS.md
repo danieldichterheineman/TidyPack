@@ -167,6 +167,9 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
   item on the cursor: Add to Favorites / Junk List / Group ▸ / Add All "type" Items to Group ▸.
   Without: Junk List…, Groups…, Show ▸ (headings On items, In tooltips, In the window), Merchants and
   loot ▸, Bag and bank ▸, Language ▸, Show Tips Again. Checkboxes keep the menu open.
+- ⚠️ With a controller the gear opens the options panel instead (`OptionsPanel.lua`, owner's wish
+  2026-11-17, sketch `.design/sketch-options-panel.html`): the same content as the menu in a scrolling
+  list (no "Add All type" for a held item – favorite, junk list and groups only). Not tried.
 - ✅ Alt-click (Option-click on a Mac) an item for the same menu; "..." on every item while Alt is
   held; a tooltip line says so.
 - ✅ Favorites and the junk list (per account, by item id). Junk list items get the game's junk coin,
@@ -239,8 +242,8 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
   Show Tips Again.
 - ⚠️ Controller cursor (`Gamepad.lua`): starts on the newest loot, LB/RB jump between groups, the
   D-pad goes to the nearest item, never stays on a hidden button. A clicks Tidy Pack's own buttons
-  (tabs, panels, Quests tab, bottom row, headings; not the gear – its menu opened from that click was
-  blocked by the game 2026-11-17): they get `buttonContext =
+  (tabs, gear, panels, Quests tab, bottom row, headings; no game menu may open from that click – the
+  gear menu opened so was blocked by the game 2026-11-17): they get `buttonContext =
   "ButtonContext_OpenBagDropdownSettings"` and `isBag = true` (`ns.AddGamepadRoot`), because the bag
   window's A works only on items and bags (2026-11-17, not tried). The drop area is hidden from the
   cursor (`SmartNavigation_MarkFrameIgnored`). The Bank tab at a banker uses the game's window (issue #6).
@@ -295,6 +298,9 @@ with a default need no migration; a key that is removed or changes meaning needs
 - `ItemMarks.lua` – marks on the item buttons: item level, BoE, upgrade arrow, locks, the Alt "..."
   and empty-slot counts (`ns.UpdateItemMarks`, `ns.SetButtonLocked`); the tables `extras`,
   `lockedButtons` and `disabledButtons` are created in `Layout.lua` and shared in `ns.layout`.
+- `OptionsPanel.lua` – the options as a panel for the controller (the view "options" in `Panels.lua`):
+  everything in the gear menu, and a held item's favorite, junk and groups. The gear's `SetMenuOpen`
+  opens it with a controller (`Marks.lua`).
 - `Search.lua` – the search box in the title bar (`ns.WantSearchBox`, `ns.SyncSearchBox`,
   `ns.PositionSearchBox`); the glow on matches stays in `Layout.lua`.
 - `Bank.lua` – the Bank tab, saved bank, the bank's slots and bags, the game's bank window.
@@ -450,7 +456,10 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
     Split work; after selling, the cursor is on the item that took its place. Pick up an item with A
     and drop it on the gear (its tooltip shows A). At a merchant A and X do nothing on locked items.
     No "Interface action failed". Keys show in Keys.
-    Move the cursor up to the tabs and press A: the tab changes. Junk list and groups: A on Done, rows and checkboxes. Quests tab: A
+    Move the cursor up to the tabs and press A: the tab changes. The gear: A opens the options panel
+    (no game menu, nothing blocked); A ticks options, the list scrolls with the cursor, Done goes back,
+    a language asks Reload Now/Cancel (does the cursor reach the question?), Forget asks too. Pick
+    up an item, A on the gear: the panel starts with the item (favorite, junk list, groups). Junk list and groups: A on Done, rows and checkboxes. Quests tab: A
     opens headings and quests. The bottom row: the cursor shows the bags' tooltips. The cursor never
     stops on the empty background. After switching tabs with A: disenchant and use items – nothing
     blocked (`/console taintLog 1`, then `Logs/taint.log` has no lines about TidyPack).

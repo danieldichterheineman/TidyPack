@@ -183,6 +183,7 @@ ns.AddTranslation("koKR", {
     ["Your groups"] = "나만의 그룹",
     ["%d of %d"] = "%d / %d",
     ["Done"] = "완료",
+    ["Options"] = "옵션",
     ["Drop an item here to add it to your junk list."] = "아이템을 여기에 놓으면 잡동사니 목록에 추가합니다.",
     ["Your junk list is empty. Drop an item here, or Alt-click one in your bags."] = "잡동사니 목록이 비어 있습니다. 아이템을 여기에 놓거나 가방에서 Alt-클릭하세요.",
     ["When you loot something on the list"] = "목록에 있는 것을 획득하면",

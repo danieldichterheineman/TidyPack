@@ -183,6 +183,7 @@ ns.AddTranslation("deDE", {
     ["Your groups"] = "Deine Gruppen",
     ["%d of %d"] = "%d von %d",
     ["Done"] = "Fertig",
+    ["Options"] = "Optionen",
     ["Drop an item here to add it to your junk list."] = "Leg einen Gegenstand hier ab, um ihn deiner Plunderliste hinzuzufügen.",
     ["Your junk list is empty. Drop an item here, or Alt-click one in your bags."] = "Deine Plunderliste ist leer. Leg einen Gegenstand hier ab oder Alt-Klicke einen in deinen Taschen.",
     ["When you loot something on the list"] = "Wenn du etwas von der Liste erbeutest",

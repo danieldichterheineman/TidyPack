@@ -3,7 +3,8 @@
 -- .design/sketch-settings-in-bag.html, 3a and 3b), instead of own pages in the game's options.
 -- The gear menu opens them (Marks.lua): the window then shows the panel instead of the items.
 -- Done, or a tab, goes back.
--- Layout.lua puts the panel in place (ns.LayoutPanel) when the view is "junk" or "groups".
+-- Layout.lua puts the panel in place (ns.LayoutPanel) when the view is "junk", "groups" or "options"
+-- (the options for the controller, OptionsPanel.lua).
 -- Long lists scroll with the mouse wheel (the game's ScrollFrameTemplate), so the window keeps its size.
 -- ⚠️ Not tried in the game. With a controller the panel's buttons aren't hooked into the cursor yet.
 
@@ -538,7 +539,10 @@ refresh = function()
         row:Hide()
     end
     newRow:Hide()
-    if which == "junk" then
+    if ns.HideOptionsRows then
+        ns.HideOptionsRows()
+    end
+    if which == "junk" or which == "options" then
         for _, chip in ipairs(chips) do
             chip:Hide()
         end
@@ -547,7 +551,12 @@ refresh = function()
         end
         groupPlus:Hide()
         groupInputHolder:Hide()
+    end
+    if which == "junk" then
         buildJunk(width)
+    elseif which == "options" then
+        -- The options for the controller (OptionsPanel.lua).
+        child:SetHeight(ns.BuildOptionsRows(child, width, head))
     else
         buildGroups(width)
     end
@@ -556,6 +565,7 @@ end
 -- Marks.lua and Groups.lua call these when the junk list or the groups change.
 ns.RefreshJunkListPage = refresh
 ns.RefreshGroupsPage = refresh
+ns.RefreshOptionsPanel = refresh
 
 -- Layout.lua: show the panel for the view ("junk" or "groups") with width and height. place(panel)
 -- puts it in place in the window.
@@ -575,6 +585,12 @@ end
 
 function ns.HidePanel()
     which = nil
+    if ns.ForgetOptionsItem then
+        ns.ForgetOptionsItem()
+    end
+    if ns.HideOptionsRows then
+        ns.HideOptionsRows()
+    end
     if panel then
         panel:Hide()
         junkInput:ClearFocus()
@@ -601,6 +617,11 @@ ns.OnLoad(function()
     panel = CreateFrame("Frame", nil, bagFrame)
     if ns.AddGamepadRoot then
         ns.AddGamepadRoot(panel) -- A clicks the panels' buttons with a controller (Gamepad.lua)
+    end
+    -- The panel itself takes dropped items (OnMouseUp), so the controller's cursor would count it as a
+    -- button and could stop on its background. Only the panel is hidden from the cursor, not its buttons.
+    if SmartNavigation_MarkFrameIgnored and not InCombatLockdown() then
+        SmartNavigation_MarkFrameIgnored(panel, true)
     end
     panel:SetFrameLevel(bagFrame:GetFrameLevel() + 15) -- above the background and the item buttons
     panel:EnableMouse(true)

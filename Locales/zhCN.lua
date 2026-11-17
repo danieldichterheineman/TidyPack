@@ -183,6 +183,7 @@ ns.AddTranslation("zhCN", {
     ["Your groups"] = "你的分组",
     ["%d of %d"] = "%d / %d",
     ["Done"] = "完成",
+    ["Options"] = "选项",
     ["Drop an item here to add it to your junk list."] = "把物品放到这里即可加入垃圾列表。",
     ["Your junk list is empty. Drop an item here, or Alt-click one in your bags."] = "垃圾列表是空的。把物品放到这里，或在背包中 Alt-点击物品。",
     ["When you loot something on the list"] = "拾取列表中的物品时",

@@ -184,6 +184,7 @@ ns.AddTranslation("ptBR", {
     ["Your groups"] = "Seus grupos",
     ["%d of %d"] = "%d de %d",
     ["Done"] = "Pronto",
+    ["Options"] = "Opções",
     ["Drop an item here to add it to your junk list."] = "Solte um item aqui para adicioná-lo à sua lista de sucata.",
     ["Your junk list is empty. Drop an item here, or Alt-click one in your bags."] = "Sua lista de sucata está vazia. Solte um item aqui ou dê Alt-clique em um nas suas bolsas.",
     ["When you loot something on the list"] = "Quando você saquear algo da lista",

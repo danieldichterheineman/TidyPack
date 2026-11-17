@@ -17,14 +17,14 @@ local tabSystem
 
 local TAB_OF = { bags = 1, bank = 2, quests = 3 }
 local VIEW_OF = { "bags", "bank", "quests" }
-local PANEL_VIEWS = { junk = true, groups = true }
+local PANEL_VIEWS = { junk = true, groups = true, options = true }
 
 -- The tab's button (1 Bags, 2 Bank, 3 Quests), for the guide in Tour.lua.
 function ns.GetTabButton(tabID)
     return tabSystem and tabSystem:GetTabButton(tabID)
 end
 
--- Which view shows: "bags", "bank", "quests", "junk" or "groups".
+-- Which view shows: "bags", "bank", "quests", "junk", "groups" or "options".
 function ns.GetView()
     return view
 end

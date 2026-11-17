@@ -184,6 +184,7 @@ ns.AddTranslation("ruRU", {
     ["Your groups"] = "Ваши группы",
     ["%d of %d"] = "%d из %d",
     ["Done"] = "Готово",
+    ["Options"] = "Настройки",
     ["Drop an item here to add it to your junk list."] = "Перетащите предмет сюда, чтобы добавить его в список хлама.",
     ["Your junk list is empty. Drop an item here, or Alt-click one in your bags."] = "Список хлама пуст. Перетащите предмет сюда или сделайте Alt-щелчок по предмету в сумках.",
     ["When you loot something on the list"] = "Когда вы получаете что-то из списка",

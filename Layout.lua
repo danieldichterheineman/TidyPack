@@ -1157,7 +1157,7 @@ local function updateTitle()
         return
     end
     local titles = {
-        junk = L["Junk List"], groups = L["Groups"],
+        junk = L["Junk List"], groups = L["Groups"], options = L["Tidy Pack"],
     }
     local view = ns.GetView and ns.GetView() or "bags"
     bagFrame:SetTitle(titles[view] or "")
@@ -1201,7 +1201,7 @@ local function relayout()
     if view ~= "bank" then
         bankNote:Hide()
     end
-    if view == "junk" or view == "groups" then
+    if view == "junk" or view == "groups" or view == "options" then
         if ns.HideQuestsView then
             ns.HideQuestsView()
         end
