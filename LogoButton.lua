@@ -11,6 +11,11 @@
 --    blocks everything only the game itself may do with them, e.g. disenchanting or using an item on
 --    another ("blocked from an action", found 2026-11-12). A secure button can't be shown or
 --    hidden in combat, so the option waits until combat is over.
+-- With a controller (InputUtil.IsGamepadUIEnabled) the logo isn't shown: the game has its own bag
+--    button among the controller's shortcuts (the round one right of the buffs arrow,
+--    GamepadMainActionBarFrame.PageUnit.ShortcutsActionBar.faceRightButton, which calls the game's
+--    ToggleAllBags). Tidy Pack only puts its logo in that button's picture (SpecialActionIcon) and
+--    leaves the button itself to the game (the owner's wish 2026-11-17). [källkod 1.60.1, not tried]
 -- ⚠️ The game's bag bar is hidden after every Show, also in Edit Mode. It can't be moved in Edit Mode
 --    while the logo replaces it; the logo sits next to the micro menu but is anchored to UIParent (not
 --    to MicroMenuContainer) so protected frames don't tie them together, and it moves after combat.
@@ -22,6 +27,30 @@ local LOGO = "Interface\\AddOns\\TidyPack\\Media\\Logo"
 local SIZE = 45
 local FRAME_ATLAS = "ui-hud-actionbar-iconframe-bags" -- the game's frame for the bag buttons in Forever
 local button
+local GAMEPAD_BAG_ATLAS = "gamepad-radial-icon-bags" -- the game's own picture on the controller's bag button
+
+-- The controller's bag button among the game's shortcuts, or nil (only in WoW Forever's controller UI).
+local function gamepadBagButton()
+    local pageUnit = GamepadMainActionBarFrame and GamepadMainActionBarFrame.PageUnit
+    local shortcuts = pageUnit and pageUnit.ShortcutsActionBar
+    return shortcuts and shortcuts.faceRightButton
+end
+
+-- Tidy Pack's logo in the controller's bag button while the logo replaces the bags, otherwise the
+-- game's own picture. Only the picture changes; the click is the game's.
+local function updateGamepadBagIcon()
+    local bagButton = gamepadBagButton()
+    local icon = bagButton and bagButton.SpecialActionIcon
+    if not icon then
+        return
+    end
+    if ns.db and ns.db.replaceBagBar then
+        icon:SetTexture(LOGO)
+        icon:SetTexCoord(0, 1, 0, 1) -- the game's atlas had set its own part of a larger image
+    else
+        icon:SetAtlas(GAMEPAD_BAG_ATLAS)
+    end
+end
 
 -- Shows the logo and hides the game's bag bar, or the other way round.
 local waitingForCombat = false
@@ -67,7 +96,11 @@ function ns.ApplyBagBarSetting()
         waitingForCombat = true -- done when combat is over (see the listener at the bottom)
         return
     end
-    if ns.db.replaceBagBar then
+    updateGamepadBagIcon()
+    if InputUtil.IsGamepadUIEnabled() then
+        -- With a controller the game's own bag button opens the bags; the logo sits in its picture.
+        button:Hide()
+    elseif ns.db.replaceBagBar then
         BagsBar:Hide()
         button:Show()
     else
@@ -201,6 +234,17 @@ ns.OnLoad(function()
         if waitingForPosition then
             waitingForPosition = false
             updatePosition()
+        end
+    end)
+    -- The game sets the controller button's picture again when it sets up its shortcuts.
+    local shortcuts = gamepadBagButton() and GamepadMainActionBarFrame.PageUnit.ShortcutsActionBar
+    if shortcuts and shortcuts.SetUpFaceRight then
+        hooksecurefunc(shortcuts, "SetUpFaceRight", updateGamepadBagIcon)
+    end
+    -- Switching between mouse and controller in the game's options.
+    ns.RegisterEvent("CVAR_UPDATE", function(name)
+        if name == "InputDeviceInterfaceStyle" then
+            C_Timer.After(0, ns.ApplyBagBarSetting)
         end
     end)
     ns.ApplyBagBarSetting()

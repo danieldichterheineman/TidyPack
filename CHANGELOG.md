@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- With a controller, the Tidy Pack logo no longer shows at the bottom right where the mouse's bag
+  buttons are. It is on the controller's own bag button instead, which opens your bags as before.
+
 ## 1.2.0 (2026-11-15)
 
 ### New

@@ -21,6 +21,9 @@ Blizzard_MainMenuBarBagButtons/ -- the logo's secure click goes to MainMenuBarBa
 Blizzard_UIPanels_Game/Mainline/BankFrameTemplates.lua -- BankFrameBaseMixin:OnShow opens the bags, OnHide closes the bank; GetActiveBankType decides where a right-click sends an item
 Blizzard_UIPanels_Game/Camelot/BankFrame.lua -- the bank frame Tidy Pack makes invisible at bankers
 
+# The controller's bag button among the game's shortcuts: Tidy Pack puts its logo in the picture.
+GamepadShortcutsActionBarMixin:SetUpFaceRight -- sets the bag button's picture and its ToggleAllBags; LogoButton.lua hooks it
+
 # Loot and merchant windows.
 Blizzard_UIPanels_Game/Mainline/LootFrame.lua -- the delete question hangs under the loot window and joins its controller cursor
 Blizzard_UIPanels_Game/Mainline/LootFrame.xml -- the loot window's template, which the question panel copies

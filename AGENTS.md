@@ -158,6 +158,9 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
 **Logo**
 - ✅ The Tidy Pack logo replaces the game's bag buttons (`replaceBagBar`). Click opens and closes the
   bags, right-click opens the gear menu, a dropped item goes into the bags. No count on the logo.
+- ⚠️ With a controller the logo is hidden and sits in the picture of the game's own bag button among
+  the controller's shortcuts (`ShortcutsActionBar.faceRightButton.SpecialActionIcon`, re-set after
+  `SetUpFaceRight`); the button and its click stay the game's (owner's wish 2026-11-17, not tried).
 
 **Marks and the gear button**
 - ✅ Gear button (`Marks.lua`, the game's `DropdownButton`) at the top right of the window. With an
@@ -374,6 +377,9 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
 18. Click the logo: bags open and close. Right-click: the gear menu (bags open first if closed). Drop
     an item on it: it goes into the bags. Disenchant and "use an item on another" after opening with
     the logo: no "blocked from an action". In combat: the logo still opens and closes the bags.
+    With a controller: no logo at the bottom right; the round bag button among the shortcuts shows
+    the logo and opens the bags; disenchant after opening with it, and in combat – nothing blocked.
+    "Replace the game's bag buttons" off: the game's own bag picture comes back.
 
 **Merchants and loot**
 19. At a merchant: quest items, items a quest needs and equipment-set items show a lock, can't be
