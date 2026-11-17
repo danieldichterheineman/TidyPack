@@ -555,6 +555,14 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
   browsing of other characters' bags); the money's tooltip for all characters; the game's bank window
   is made invisible as soon as it shows (it flashed for a frame).
 
+**In progress (2026-11-17, not pushed, under `## Unreleased`)**
+- Controller work: the logo in the controller's bag button, "N free" with a controller, A on Tidy
+  Pack's own buttons, the options panel (two columns, languages on their own page), a yellow frame
+  instead of the game's arrow and glow, larger text. The own D-pad jumps were removed after X (Use)
+  on an item was blocked. Next: with `/console taintLog 1`, check that X and disenchant work after
+  moving around and opening the panels; check that the arrow is gone in the bag window; then maybe a
+  sketch that places the buttons so the game's 45-degree rule reaches them (Quests → gear → Junk List).
+
 **Open ideas** (proposed, not decided)
 - Counts on other characters: mail, worn items and the account bank too.
 - The account (warband) bank in the Bank tab – Forever has it (`Enum.BankType.Account` in
