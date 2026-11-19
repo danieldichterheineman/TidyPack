@@ -5,10 +5,13 @@
 ### New
 - With a controller, the gear button opens Tidy Pack's options as a list in the bag window – all
   options in two columns, the junk list, your groups, Forget a Character and the language (on its
-  own page).
+  own page). Hold an item on the cursor when you press the gear to favorite it, mark it as junk
+  or put it in your groups.
 - With a controller, a yellow frame shows where the cursor is in the bag window, instead of the
-  game's arrow and glow. Hold an item on the
-  cursor when you press the gear to favorite it, mark it as junk or put it in your groups.
+  game's arrow and glow.
+
+### Changed
+- The junk list's checkboxes use the same text size as the rest of the panels.
 
 ### Fixed
 - With a controller, the Tidy Pack logo no longer shows at the bottom right where the mouse's bag
