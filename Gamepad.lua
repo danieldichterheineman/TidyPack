@@ -19,7 +19,8 @@
 --      below or above, to the slot nearest across. Right on the very last slot and left on the very
 --      first do nothing. Up from the top row and down from the bottom row are left to the game's free
 --      navigation, which reaches the tabs, the gear and the buttons at the bottom. Right from the Bank
---      tab goes to the gear. Tidy Pack tells the
+--      tab goes to the gear, and down from Bags or Bank to the first item. The group headings are hidden
+--      from the cursor (Layout.lua, acquireHeader). Tidy Pack tells the
 --      game each slot's neighbours with the game's own function for that
 --      (SmartNavigation_AddJumpNavigationOverride, also used by the game's quest tracker and mailbox),
 --      after every layout. If the button under the cursor is hidden, the cursor moves to the nearest
@@ -225,6 +226,16 @@ applyRowNavigation = function()
         local neighbours = table.remove(spareTables) or {}
         neighbours.right = ns.gearButton
         wantedNeighbours[bankTab] = neighbours
+    end
+    -- Down from a tab goes to the first item (the owner's wish 2026-11-28), not to the nearest below.
+    local first = rows[1] and rows[1][1]
+    for tabID = 1, 2 do
+        local tab = ns.GetTabButton and ns.GetTabButton(tabID)
+        if tab and first then
+            local neighbours = wantedNeighbours[tab] or table.remove(spareTables) or {}
+            neighbours.down = first
+            wantedNeighbours[tab] = neighbours
+        end
     end
     -- Buttons that had neighbours but aren't in the rows any more (hidden, or a panel shows) get theirs
     -- removed, so no old jump stays behind.

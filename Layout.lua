@@ -266,6 +266,9 @@ local function showHeaderTooltip(hover)
     GameTooltip:Show()
 end
 
+-- Headings the controller's cursor skips (see acquireHeader).
+local headingsHidden = setmetatable({}, { __mode = "k" })
+
 local function acquireHeader(group)
     headers.used = headers.used + 1
     local header = headers.objects[headers.used]
@@ -291,6 +294,14 @@ local function acquireHeader(group)
             end
         end)
         header.hover = hover
+    end
+    -- The controller's cursor counts every frame with OnMouseUp as a button, so down from a tab landed on
+    -- a heading instead of the first item (the owner's test 2026-11-28). The game's own function hides the
+    -- heading from the cursor (allowed for addons outside combat); the mouse still gets its tooltip. A
+    -- heading made in combat is hidden at a later pass.
+    if not headingsHidden[header.hover] and SmartNavigation_MarkFrameIgnored and not InCombatLockdown() then
+        SmartNavigation_MarkFrameIgnored(header.hover)
+        headingsHidden[header.hover] = true
     end
     header.hover.group = group
     header:Show()
