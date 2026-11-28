@@ -20,6 +20,9 @@
   With "Show by bag" there was no count at all.
 - With a controller, A now works on the tabs, the gear button, the junk list and groups, the Quests
   tab and the row at the bottom, and the cursor no longer stops on the empty background.
+- With a controller, Tidy Pack never opens a menu (the game then blocked its own controller
+  functions when the menu closed): the gear, /tidypack and an item dropped on the gear open the
+  options panel instead.
 
 ## 1.2.0 (2026-11-15)
 

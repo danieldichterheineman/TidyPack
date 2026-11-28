@@ -84,7 +84,8 @@ local showItemMenu -- defined further down, after the menu
 -- Runs after the game's own click on an item button (HookScript). Alt-click opens the item's menu
 -- (favorite, junk list, group). The game may have picked the item up; it is then put back.
 local function onItemButtonClick(button, mouseButton)
-    if not IsAltKeyDown() or mouseButton ~= "LeftButton" then
+    -- Not with a controller: a menu Tidy Pack opens then is blocked by the game (see the gear below).
+    if not IsAltKeyDown() or mouseButton ~= "LeftButton" or InputUtil.IsGamepadUIEnabled() then
         return
     end
     local info = C_Container.GetContainerItemInfo(button:GetBagID(), button:GetID())
@@ -356,15 +357,19 @@ ns.OnLoad(function()
     gearLabel:SetSize(gearLabel.text:GetStringWidth() + 14, 16)
     gearLabel:Hide()
     gearButton:SetupMenu(buildMenu)
-    -- The game's menu button opens its menu with SetMenuOpen (DropdownButtonMixin:OnMouseDown_Intrinsic).
-    -- With a controller the panel opens instead; with the mouse the menu as before.
-    local setMenuOpen = gearButton.SetMenuOpen
-    gearButton.SetMenuOpen = function(self, open)
-        if open and InputUtil.IsGamepadUIEnabled() and ns.OpenOptionsPanel then
+    -- Every way the gear's menu opens goes through OpenMenu: a click (DropdownButtonMixin:SetMenuOpen),
+    -- an item dropped on the gear, the logo's right-click, /tidypack and the addon menu
+    -- (ns.OpenGearMenu). With a controller the options panel opens instead: a menu Tidy Pack opened
+    -- with the controller made the game block its controller functions when the menu closed
+    -- (taint.log 2026-11-28: SetPreferredGamepadInteractTarget, from Menu.lua's close). With the
+    -- mouse the menu opens as before.
+    local openMenu = gearButton.OpenMenu
+    gearButton.OpenMenu = function(self, ...)
+        if InputUtil.IsGamepadUIEnabled() and ns.OpenOptionsPanel then
             ns.OpenOptionsPanel()
             return
         end
-        return setMenuOpen(self, open)
+        return openMenu(self, ...)
     end
     gearButton:SetMenuAnchor(CreateAnchor("TOPRIGHT", gearButton, "BOTTOMRIGHT", 0, -2))
     -- An item dragged and dropped on the gear opens the menu (a click already does).
