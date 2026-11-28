@@ -50,12 +50,42 @@ local function cursorOnTab()
         and tabViewOf(SmartNavigation:GetCurrentButton()) ~= nil
 end
 
+-- Draws the tab row as if tabID were selected: the raised art, the font and the text's place – the same
+-- as the game's TabSystemButtonArtMixin:SetTabSelected, but without SetEnabled. Used while the
+-- controller's cursor is on a tab, where Tidy Pack may not enable or disable buttons (see SetView), so
+-- the tab you moved to lights up at once (the owner's test 2026-11-28: Bags stayed gold on the Bank tab).
+-- The disabled font follows too, because the tab that was selected stays disabled until the cursor
+-- leaves the tabs. Changes only Tidy Pack's own tab buttons' textures and fonts, nothing the cursor reads.
+local function drawTabs(tabID)
+    for id = 1, #VIEW_OF do
+        local tab = tabSystem:GetTabButton(id)
+        local isSelected = id == tabID
+        tab.Left:SetShown(not isSelected)
+        tab.Middle:SetShown(not isSelected)
+        tab.Right:SetShown(not isSelected)
+        tab.LeftActive:SetShown(isSelected)
+        tab.MiddleActive:SetShown(isSelected)
+        tab.RightActive:SetShown(isSelected)
+        local font = isSelected and tab.selectedFontObject or tab.unselectedFontObject
+        tab:SetNormalFontObject(font)
+        tab:SetDisabledFontObject(font)
+        tab.Text:SetPoint("CENTER", tab, "CENTER", 0, tab:GetTextYOffset(isSelected))
+    end
+end
+
+-- Selects the tab in the game's tab system (which also enables and disables the tabs), and sets the
+-- fonts to match.
+local function selectTab(tabID)
+    tabSystem:SetTabVisuallySelected(tabID)
+    drawTabs(tabID)
+end
+
 -- Marks the tab that waited (see SetView).
 local function markPendingTab()
     if pendingTab then
         local tabID = pendingTab
         pendingTab = nil
-        tabSystem:SetTabVisuallySelected(tabID)
+        selectTab(tabID)
     end
 end
 
@@ -84,12 +114,14 @@ function ns.SetView(newView, instant)
     if tabSystem then
         -- The game disables the selected tab and enables the others (TabSystemButtonArtMixin:SetTabSelected),
         -- and Tidy Pack must never enable or disable the button under the controller's cursor
-        -- (Gamepad.lua). So while the cursor is on a tab, the tab row waits until the cursor leaves it.
+        -- (Gamepad.lua). So while the cursor is on a tab, only the art changes (drawTabs), and the game's
+        -- selection waits until the cursor leaves the tabs.
         if cursorOnTab() then
             pendingTab = TAB_OF[view] or 0
+            drawTabs(pendingTab)
         else
             pendingTab = nil
-            tabSystem:SetTabVisuallySelected(TAB_OF[view] or 0)
+            selectTab(TAB_OF[view] or 0)
         end
     end
     if ns.Refresh then
@@ -150,10 +182,9 @@ ns.OnLoad(function()
         local tabID = tabSystem:AddTab(label)
         local tab = tabSystem:GetTabButton(tabID)
         tab.selectedFontObject, tab.unselectedFontObject = GameFontHighlight, GameFontNormal
-        tab:SetDisabledFontObject(GameFontHighlight)
         tab:UpdateTabWidth()
     end
-    tabSystem:SetTabVisuallySelected(1)
+    selectTab(1)
     updateQuestsTab()
     -- Mouse or controller changes in the game's settings (the same event as LogoButton.lua).
     ns.RegisterEvent("CVAR_UPDATE", function(name)

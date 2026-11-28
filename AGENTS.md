@@ -280,7 +280,9 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
   (only what changed). ⚠️ Not in combat: after a layout in combat the old rows stay until it ends.
   Never stays on a hidden button. A works only on items and bags (the
   game's own bindings). A tab shows when the cursor moves onto it, one frame later, with the tab
-  sound; the tab row marks it when the cursor leaves the tabs (`Tabs.lua`, 2026-11-28, not tried).
+  sound, and lights up at once (`drawTabs`: only the art and fonts); the game's own selection, which
+  enables and disables the tabs, waits until the cursor leaves the tabs (`Tabs.lua`, 2026-11-28; the
+  owner's test: Bags stayed gold on the Bank tab, fixed the same day, not tried).
   The A-marks on Tidy Pack's own buttons (`buttonContext`, `isBag`, `ns.AddGamepadRoot`, 2026-11-17)
   are removed (rule 11). The drop area is hidden from the cursor (`SmartNavigation_MarkFrameIgnored`).
   The Bank tab at a banker uses the game's window (issue #6).
@@ -503,8 +505,8 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
     Split work; after selling, the cursor is on the item that took its place. At a merchant A and X
     do nothing on locked items. No "Interface action failed". Keys show in Keys. The selected button glows
     as under the mouse (the tabs in gold), with no arrow; outside the bags the game's arrow.
-    Tabs: move the cursor up onto Bank, then Quests: each shows at once with the tab sound, and the
-    tab row marks it when the cursor goes down into it. Back to Bags the same way.
+    Tabs: move the cursor up onto Bank, then Quests: each shows at once with the tab sound and lights up
+    gold at once, and the tab you left goes dark (also away from a banker). Back to Bags the same way.
     The gear: its tooltip says where the options are, and A does nothing. The game's menu → Options →
     AddOns → Tidy Pack: the cursor reaches the language list, Reload Now and every checkbox, and A
     changes them. `/tidypack` prints where the options are instead of opening anything.

@@ -6,7 +6,8 @@
 - Every option is now also on Tidy Pack's page in the game's options (Esc → Options → AddOns →
   Tidy Pack, the AddOns tab at the top): all checkboxes, grouped as in the gear button's menu, and the language. The page about
   Tidy Pack (version, guide, link and Show Tips Again) is right under it, as About.
-- With a controller, a tab opens as soon as you move the cursor onto it – no button needed.
+- With a controller, a tab opens and lights up as soon as you move the cursor onto it – no button
+  needed.
 - With a controller, the selected button in the bag window glows as under the mouse, without the
   game's arrow.
 
