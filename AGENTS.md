@@ -575,7 +575,8 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
   CurseForge and the GitHub release). Left for the owner on CurseForge: paste the new Summary
   (`.design/curseforge-page.md`) and Description (`README.md`), and add new images. CurseForge
   approved the file the same day.
-- **1.3.0** (2026-11-28) is prepared: the controller work from 2026-11-17 (logo on the controller's
+- **1.3.0** released 2026-11-28 (tag v1.3.0, GitHub Actions run 46199244101: "Success!" for the zip and
+  release.json, game version 1.60.1; CurseForge reviews the file). Before the release it was prepared: the controller work from 2026-11-17 (logo on the controller's
   bag button, "N free", larger text) and from 2026-11-28 (tabs that change under the cursor, the
   game's glow instead of a yellow frame, no Quests tab with a controller, every option on Tidy Pack's page in the game's options;
   no A-marks, no options panel and no menus with a controller). It waits for the owner's test with
