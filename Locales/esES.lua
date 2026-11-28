@@ -176,9 +176,6 @@ ns.translationEsES = {
     ["%d of %d"] = "%d de %d",
     ["Drop an item here to add it to your junk list."] = "Suelta un objeto aquí para añadirlo a tu lista de chatarra.",
     ["Your junk list is empty. Drop an item here, or Alt-click one in your bags."] = "Tu lista de chatarra está vacía. Suelta un objeto aquí o haz Alt-clic en uno de tus bolsas.",
-    ["When you loot something on the list"] = "Cuando despojas algo de la lista",
-    ["Ask to delete it"] = "Preguntar si se borra",
-    ["Suggest a deletion when your bags are full"] = "Sugerir un borrado cuando tus bolsas estén llenas",
     ["Drop an item here to add it to the group."] = "Suelta un objeto aquí para añadirlo al grupo.",
     ["%s (%s, level %d)"] = "%s (%s, nivel %d)",
     ["%s (level %d)"] = "%s (nivel %d)",
@@ -203,6 +200,15 @@ ns.translationEsES = {
     ["• The gear button at the top of the bag window opens these options, with your junk list and your groups."] = "• El engranaje de arriba en la ventana de bolsas abre estas opciones, con tu lista de basura y tus grupos.",
     ["The gear button opens Tidy Pack's options, with your junk list and your own groups."] = "El engranaje abre las opciones de Tidy Pack, con tu lista de basura y tus propios grupos.",
     ["The junk list and your groups are changed with the mouse."] = "La lista de basura y tus grupos se cambian con el ratón.",
+    ["General"] = "General",
+    ["Tips"] = "Consejos",
+    ["The first-time tips"] = "Los consejos iniciales",
+    ["Link"] = "Enlace",
+    ["On the list"] = "En la lista",
+    ["Add an item"] = "Añadir un objeto",
+    ["Name, link or number"] = "Nombre, enlace o número",
+    ["Tidy Pack asks to delete these when you loot them, and suggests them first when your bags are full."] = "Tidy Pack pregunta si quieres borrarlos cuando los despojas y los sugiere primero cuando tus bolsas están llenas.",
+    ["Your own groups show at the top of your bags, in this order."] = "Tus propios grupos aparecen arriba en tus bolsas, en este orden.",
 }
 
 ns.AddTranslation("esES", ns.translationEsES)

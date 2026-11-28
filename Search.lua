@@ -72,6 +72,13 @@ ns.OnLoad(function()
     end
     -- The search box is off by default but can be turned on under the gear → Show → Search box,
     -- and then shows only in the Bags and Bank tabs (in the title bar).
+    -- With a controller the game shows a button picture (the "View" button, which jumps to the search box)
+    -- to the left of the search box (SearchBoxIcon in ContainerFrame.xml). Tidy Pack hides or moves the
+    -- search box, so the picture stood alone above Favorites (the owner's screenshots 2026-11-28). It is
+    -- made invisible; the game still shows and hides it, and the button still works.
+    if bagFrame.SearchBoxIcon then
+        bagFrame.SearchBoxIcon:SetAlpha(0)
+    end
     if BagItemSearchBox then
         hooksecurefunc(bagFrame, "SetSearchBoxPoint", function(_, searchBox)
             positionSearchBox(searchBox)

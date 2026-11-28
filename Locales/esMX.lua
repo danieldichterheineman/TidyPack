@@ -33,9 +33,6 @@ local overrides = {
     ["Delete Group..."] = "Eliminar grupo...",
     ["Drop an item here to add it to your junk list."] = "Suelta un objeto aquí para agregarlo a tu lista de basura.",
     ["Your junk list is empty. Drop an item here, or Alt-click one in your bags."] = "Tu lista de basura está vacía. Suelta un objeto aquí o haz Alt-clic en uno de tus bolsas.",
-    ["When you loot something on the list"] = "Cuando saqueas algo de la lista",
-    ["Ask to delete it"] = "Preguntar si se elimina",
-    ["Suggest a deletion when your bags are full"] = "Sugerir eliminar algo cuando tus bolsas estén llenas",
     ["Drop an item here to add it to the group."] = "Suelta un objeto aquí para agregarlo al grupo.",
     ["Alt-click an item for its options: favorite, junk list and groups."] = "Haz Alt-clic en un objeto para ver sus opciones: favorito, lista de basura y grupos.",
 }

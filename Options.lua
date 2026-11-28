@@ -240,6 +240,8 @@ local function createSettingsPage()
     local category, layout = Settings.RegisterVerticalLayoutCategory(L["Tidy Pack"])
     settingsLayout = layout
     if ns.LANGUAGES then
+        -- A heading above the language too, like every other group on the page (2026-11-28).
+        layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(L["General"]))
         addLanguage(category, layout)
     end
     local checkboxes = {} -- key → the checkbox, for the lines that follow another (parent)
@@ -274,31 +276,54 @@ local function metadata(field)
     return get and get(addonName, field) or nil
 end
 
+-- The same layout as the game's pages and Tidy Pack's other pages (the owner's wish 2026-11-28, sketch
+-- .design/sketch-options-pages.html): the title 7 in and 22 down with the version and author in grey next to
+-- it, a line at 50, white headings 45 high, text and labels 37 in, controls in the middle column (80 left of
+-- the middle), buttons on their own row 200 wide.
 local function createAboutPage()
     local page = CreateFrame("Frame")
-
-    local logo = page:CreateTexture(nil, "ARTWORK")
-    logo:SetSize(56, 56)
-    logo:SetPoint("TOPLEFT", 14, -16)
-    logo:SetTexture("Interface\\AddOns\\" .. addonName .. "\\Media\\Logo")
+    local LEFT, CONTROL = 37, -80
+    local SECTION_GAP = 13 -- under a heading's text to the end of its 45 high row
 
     local title = page:CreateFontString(nil, "ARTWORK", "GameFontHighlightHuge")
-    title:SetPoint("TOPLEFT", logo, "TOPRIGHT", 12, -4)
+    title:SetPoint("TOPLEFT", 7, -22)
     title:SetText(L["Tidy Pack"])
-    local version = page:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    version:SetPoint("BOTTOMLEFT", title, "BOTTOMRIGHT", 8, 2)
-    version:SetTextColor(GRAY_FONT_COLOR:GetRGB())
-    version:SetText(metadata("Version") or "")
-    local author = page:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    author:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -6)
-    author:SetText(L["By %s"]:format(metadata("Author") or ""))
+    local byline = page:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    byline:SetPoint("BOTTOMLEFT", title, "BOTTOMRIGHT", 8, 2)
+    byline:SetTextColor(GRAY_FONT_COLOR:GetRGB())
+    byline:SetText(("%s · %s"):format(metadata("Version") or "", L["By %s"]:format(metadata("Author") or "")))
+    local line = page:CreateTexture(nil, "ARTWORK")
+    line:SetAtlas("Options_HorizontalDivider", true)
+    line:SetPoint("TOP", 0, -50)
+    local logo = page:CreateTexture(nil, "ARTWORK")
+    logo:SetSize(56, 56)
+    logo:SetPoint("TOPRIGHT", -36, -64)
+    logo:SetTexture("Interface\\AddOns\\" .. addonName .. "\\Media\\Logo")
 
-    local howTitle = page:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
-    howTitle:SetPoint("TOPLEFT", logo, "BOTTOMLEFT", 0, -20)
-    howTitle:SetText(L["How to use it"])
+    -- A heading in the game's style, 16 down in its 45 high row: under the line, or under a text or label
+    -- 37 in (above), with extra room for what stands beside or under that label.
+    local function heading(text, above, extra)
+        local fontString = page:CreateFontString(nil, "ARTWORK", "GameFontHighlightLarge")
+        if above then
+            fontString:SetPoint("TOPLEFT", above, "BOTTOMLEFT", -LEFT + 7, -(16 + (extra or 0)))
+        else
+            fontString:SetPoint("TOPLEFT", 7, -(56 + 16))
+        end
+        fontString:SetText(text)
+        return fontString
+    end
+    -- A row 26 high under the heading: the label in gold on the left, returned with the row's top.
+    local function label(text, headingAbove)
+        local fontString = page:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+        fontString:SetPoint("TOPLEFT", headingAbove, "BOTTOMLEFT", LEFT - 7, -(SECTION_GAP + 6))
+        fontString:SetText(text)
+        return fontString
+    end
+
+    local howTitle = heading(L["How to use it"])
     local how = page:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    how:SetPoint("TOPLEFT", howTitle, "BOTTOMLEFT", 0, -8)
-    how:SetPoint("RIGHT", page, "RIGHT", -20, 0)
+    how:SetPoint("TOPLEFT", howTitle, "BOTTOMLEFT", LEFT - 7, -(SECTION_GAP))
+    how:SetPoint("RIGHT", page, "RIGHT", -100, 0)
     how:SetJustifyH("LEFT")
     how:SetSpacing(4)
     how:SetText(ns.KeyText(table.concat({
@@ -308,15 +333,16 @@ local function createAboutPage()
         L["• The tabs above the bags: Bank (sorted at a banker) and Quests."],
     }, "\n")))
 
-    local linkTitle = page:CreateFontString(nil, "ARTWORK", "GameFontNormalLarge")
-    linkTitle:SetPoint("TOPLEFT", how, "BOTTOMLEFT", 0, -20)
-    linkTitle:SetText(L["Updates and feedback"])
+    local linkTitle = heading(L["Updates and feedback"], how)
+    local linkLabel = label(L["Link"], linkTitle)
     -- An addon can't open the browser, so the address stands highlighted in a box to copy.
     local website = metadata("X-Website") or WEBSITE_FALLBACK
     local link = CreateFrame("EditBox", nil, page, "InputBoxTemplate")
-    link:SetSize(380, 22)
+    link:SetSize(300, 22)
     link:SetAutoFocus(false)
-    link:SetPoint("TOPLEFT", linkTitle, "BOTTOMLEFT", 6, -8)
+    -- In the controls' column; the box's left edge texture is 5 left of the frame.
+    link:SetPoint("LEFT", page, "TOP", CONTROL + 5, 0)
+    link:SetPoint("TOP", linkLabel, "TOP", 0, 4)
     link:SetText(website)
     link:SetCursorPosition(0)
     -- The box can't be typed in: every change is put back.
@@ -333,7 +359,7 @@ local function createAboutPage()
     end)
     link:SetScript("OnEscapePressed", link.ClearFocus)
     local copyHint = page:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    copyHint:SetPoint("TOPLEFT", link, "BOTTOMLEFT", -6, -6)
+    copyHint:SetPoint("TOPLEFT", link, "BOTTOMLEFT", -5, -6)
     copyHint:SetTextColor(GRAY_FONT_COLOR:GetRGB())
     copyHint:SetText((IsMacClient and IsMacClient()) and L["Click the link and press Cmd+C to copy it."]
         or L["Click the link and press Ctrl+C to copy it."])
@@ -341,11 +367,14 @@ local function createAboutPage()
     -- No secure "Open Bags" button here: the game shows and moves this page in
     -- SettingsPanelMixin:DisplayLayout, and a secure button makes the whole page protected in combat
     -- (issue #2) and fails when anchored to text or to frames anchored to text.
+    local tipsTitle = heading(L["Tips"], linkLabel, 30) -- room for the link's grey line
+    local tipsLabel = label(L["The first-time tips"], tipsTitle)
     local tips = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
-    tips:SetSize(150, 22)
-    tips:SetPoint("TOPLEFT", copyHint, "BOTTOMLEFT", 0, -20)
+    tips:SetSize(200, 22)
+    tips:SetPoint("LEFT", page, "TOP", CONTROL, 0)
+    tips:SetPoint("TOP", tipsLabel, "TOP", 0, 4)
     tips:SetText(L["Show Tips Again"])
-    ns.FitButtonText(tips, 150)
+    ns.FitButtonText(tips, 200)
     tips:SetScript("OnClick", function()
         if ns.ResetTour then
             ns.ResetTour()

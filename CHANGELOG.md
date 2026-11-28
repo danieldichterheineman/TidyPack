@@ -5,8 +5,9 @@
 ### New
 - Every option is now on Tidy Pack's page in the game's options (Esc → Options → the AddOns tab at
   the top → Tidy Pack): all checkboxes under their headings, the language and Forget a Character.
-  Under it are the pages Junk List, Groups and About (version, guide, link and Show Tips Again). The
-  junk list and your own groups no longer open in the bag window.
+  Under it are the pages Junk List, Groups and About (version, guide, link and Show Tips Again), all
+  laid out like the game's own options pages. The junk list and your own groups no longer open in the
+  bag window.
 - With a controller, a tab opens and lights up as soon as you move the cursor onto it – no button
   needed.
 - With a controller, the selected button in the bag window glows as under the mouse, without the
@@ -41,6 +42,8 @@
 - With a controller, the gear button sits in the top right corner, as far in from the edge as the
   search box is on the left, and the search box is as wide as the two tabs.
 - With a controller, LB and RB in the Bank tab away from a banker no longer cause an error.
+- With a controller, a stray button picture no longer shows above Favorites (the game's hint for
+  the search box, left behind when Tidy Pack hides or moves the box).
 - With a controller, the gold glow around the bag window no longer shows a round corner beside the
   search box (it was shaped for the game's bag icon, which Tidy Pack removes).
 - With a controller, Tidy Pack no longer makes the game block its own controller functions

@@ -200,7 +200,7 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
 - ⚠️ Own groups (`Groups.lua`, up to 8 per account): single items or a whole type; managed in the
   page Groups under Tidy Pack in the game's options (`Panels.lua`, mouse only).
 - ⚠️ Junk list page under Tidy Pack in the game's options (`Panels.lua`, mouse only): drop, type a name, link or number,
-  remove with the red cross, and the two loot questions.
+  remove with the red cross. The two loot questions are only on the main page (2026-11-28).
 
 **Merchants and loot**
 - ✅ Locks at merchants (`lockAtMerchant`): quest items, items a quest needs, items in the game's
@@ -270,8 +270,10 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
   (`Settings.RegisterAddOnSetting`, saved straight in `TidyPackDB`) under their headings;
   "Other characters" is indented under "Bag and bank counts". At the bottom, Forget a Character (mouse
   only, added at `PLAYER_LOGIN`, one row per other character with Forget, which asks first). Under it the pages Junk List and Groups
-  (`ns.CreatePanelPage`, 2026-11-28; with a controller only a line that they are for the mouse) and About: logo,
-  version, author, short help, a link to copy, Show Tips Again. Works with a controller; Tidy Pack
+  (`ns.CreatePanelPage`, 2026-11-28; with a controller only a line that they are for the mouse) and About: title,
+  version and author, logo at the top right, How to use it, Link, Show Tips Again. All four pages have the
+  game's layout (sketch `.design/sketch-options-pages.html`, 2026-11-28): title 7 in and 22 down, line at 50,
+  white headings 45 high (the main page starts with General), labels 37 in, controls 80 left of the middle. Works with a controller; Tidy Pack
   never opens it with one (the game's menu does).
 - ⚠️ Controller cursor (`Gamepad.lua`): starts on the newest loot, LB/RB jump between groups, the
   D-pad goes by rows (2026-11-28, not tried; sketch `.design/sketch-dpad.html`): right/left to the

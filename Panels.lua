@@ -11,20 +11,56 @@
 local _, ns = ...
 local L = ns.L
 
-local HEAD = 40          -- the top line: icon, title and count
+-- The pages follow the game's own options pages (Blizzard_SettingsList.xml and SettingControls.xml), the owner's
+-- wish 2026-11-28 (sketch .design/sketch-options-pages.html): the title 7 in and 22 down, a line at 50, headings
+-- 45 high, labels and lists 37 in, controls in the middle column, rows 26 high.
+local TOP = 56           -- the page's title and line; the list starts under them
+local LEFT = 37          -- the labels' left edge on the game's pages
+local SECTION = 45       -- a heading's height
+local LINE = 26          -- a row's height
+local RIGHT = 20         -- space on the right, inside the room for the scroll bar
 local CELL = 42          -- a slot (37) and the gap to the next (5), as in the bags
 local SMALL = 26         -- small slots for the items in a group
 local SMALL_CELL = SMALL + 4
 local ROW = 34           -- a group's line
-local JUNK_FOOT = 122    -- the input box, the explanation and the two checkboxes under the junk list
 local SCROLLBAR = 18     -- room for the scroll bar on the right
-local INSET = 16         -- space around the panel on its page in the game's options
 
-local panel, head, scroll, child, junkFoot
+local panel, scroll, child
 local which              -- "junk", "groups" or nil
 local openGroup          -- the index of the opened group, or nil
 local junkInput, junkHint, groupInput, groupHint
-local junkChecks = {}
+local pages = {}         -- view → its page in the game's options (the count next to the title)
+local junkText, junkListHeading, junkAddHeading, junkLabel -- the junk list's texts
+local groupsText, groupsHeading                             -- the groups' texts
+
+-- The controls' column, as on the game's pages (the middle, 80 to the left).
+local function controlX(width)
+    return math.floor(width / 2) - 80
+end
+
+-- A heading in the game's style (white, a little larger), 16 down in its 45 high row.
+local function placeHeading(heading, y)
+    heading:ClearAllPoints()
+    heading:SetPoint("TOPLEFT", 7, -(y + 16))
+    heading:Show()
+    return y + SECTION
+end
+
+-- A text over the list's width, from the labels' edge. Returns the y under it.
+local function placeText(text, y, width)
+    text:ClearAllPoints()
+    text:SetPoint("TOPLEFT", LEFT, -y)
+    text:SetWidth(width - LEFT - RIGHT)
+    text:Show()
+    return y + text:GetStringHeight()
+end
+
+-- The input box, its Add button and the line under it.
+local function setInputShown(input, shown)
+    input:SetShown(shown)
+    input.button:SetShown(shown)
+    input.hint:SetShown(shown)
+end
 
 ---------------------------------------------------------------------------
 -- Shared parts
@@ -222,7 +258,9 @@ local function buildJunk(width)
         list[#list + 1] = itemID
     end
     sortByName(list)
-    local cols = math.max(1, math.floor((width + 5) / CELL))
+    local y = placeText(junkText, 8, width)
+    y = placeHeading(junkListHeading, y)
+    local cols = math.max(1, math.floor((width - LEFT - RIGHT + 5) / CELL))
     for index, itemID in ipairs(list) do
         local cell = junkCells[index]
         if not cell then
@@ -233,7 +271,7 @@ local function buildJunk(width)
         end
         setItemCell(cell, itemID)
         cell:ClearAllPoints()
-        cell:SetPoint("TOPLEFT", ((index - 1) % cols) * CELL, -math.floor((index - 1) / cols) * CELL)
+        cell:SetPoint("TOPLEFT", LEFT + ((index - 1) % cols) * CELL, -(y + math.floor((index - 1) / cols) * CELL))
         cell:Show()
     end
     for index = #list + 1, #junkCells do
@@ -241,18 +279,26 @@ local function buildJunk(width)
     end
     local plusIndex = #list
     junkPlus:ClearAllPoints()
-    junkPlus:SetPoint("TOPLEFT", (plusIndex % cols) * CELL, -math.floor(plusIndex / cols) * CELL)
+    junkPlus:SetPoint("TOPLEFT", LEFT + (plusIndex % cols) * CELL, -(y + math.floor(plusIndex / cols) * CELL))
     junkPlus:Show()
     junkEmpty:ClearAllPoints()
     junkEmpty:SetPoint("LEFT", junkPlus, "RIGHT", 10, 0)
     junkEmpty:SetShown(#list == 0)
-    child:SetHeight((math.floor(plusIndex / cols) + 1) * CELL)
+    y = y + (math.floor(plusIndex / cols) + 1) * CELL
 
-    head.icon:SetAtlas("bags-junkcoin")
-    head.title:SetText(L["Junk List"])
-    head.count:SetText(#list == 1 and L["1 item"] or L["%d items"]:format(#list))
-    for _, check in ipairs(junkChecks) do
-        check:SetChecked(ns.db[check.key] ~= false)
+    -- Add an item: the label on the left, the input box in the controls' column (its left edge texture is
+    -- 5 left of the frame), the line under it.
+    y = placeHeading(junkAddHeading, y)
+    junkLabel:ClearAllPoints()
+    junkLabel:SetPoint("LEFT", child, "TOPLEFT", LEFT, -(y + LINE / 2))
+    junkLabel:Show()
+    junkInput:ClearAllPoints()
+    junkInput:SetPoint("LEFT", child, "TOPLEFT", controlX(width) + 5, -(y + LINE / 2))
+    setInputShown(junkInput, true)
+    child:SetHeight(y + LINE + 30)
+
+    if pages.junk then
+        pages.junk.count:SetText(#list == 1 and L["1 item"] or L["%d items"]:format(#list))
     end
 end
 
@@ -396,7 +442,9 @@ local function buildGroups(width)
     if openGroup and not list[openGroup] then
         openGroup = nil
     end
-    local y = 0
+    local y = placeText(groupsText, 8, width)
+    y = placeHeading(groupsHeading, y)
+    local rowWidth = width - LEFT - RIGHT
     for _, chip in ipairs(chips) do
         chip:Hide()
     end
@@ -413,8 +461,8 @@ local function buildGroups(width)
         end
         row.index = index
         row:ClearAllPoints()
-        row:SetPoint("TOPLEFT", 0, -y)
-        row:SetWidth(width)
+        row:SetPoint("TOPLEFT", LEFT, -y)
+        row:SetWidth(rowWidth)
         row.name:SetText(group.name)
         local text, isEmpty = summary(group)
         row.meta:SetText(text)
@@ -427,7 +475,7 @@ local function buildGroups(width)
 
         -- The opened group: the rules, the items as small slots, "+" and an input box.
         if index == openGroup then
-            local x, top = 30, y + 6
+            local x, top = LEFT + 30, y + 6
             local keys = {}
             for key in pairs(group.types) do
                 keys[#keys + 1] = key
@@ -443,8 +491,8 @@ local function buildGroups(width)
                 chip.groupIndex, chip.classID, chip.subClassID = index, classID, subClassID
                 chip.text:SetText(L["All \"%s\" items"]:format(ns.GetTypeName(classID, subClassID)))
                 local chipWidth = chip.text:GetStringWidth() + 36
-                if x > 30 and x + chipWidth > width then
-                    x, top = 30, top + 24
+                if x > LEFT + 30 and x + chipWidth > LEFT + rowWidth then
+                    x, top = LEFT + 30, top + 24
                 end
                 chip:SetWidth(chipWidth)
                 chip:ClearAllPoints()
@@ -460,7 +508,7 @@ local function buildGroups(width)
                 ids[#ids + 1] = itemID
             end
             sortByName(ids)
-            local cols = math.max(1, math.floor((width - 30) / SMALL_CELL))
+            local cols = math.max(1, math.floor((rowWidth - 30) / SMALL_CELL))
             for cellIndex, itemID in ipairs(ids) do
                 local cell = groupCells[cellIndex]
                 if not cell then
@@ -480,18 +528,18 @@ local function buildGroups(width)
                 -- The slot is scaled, so its place is counted in its own units.
                 local scale = SMALL / 37
                 cell:ClearAllPoints()
-                cell:SetPoint("TOPLEFT", (30 + ((cellIndex - 1) % cols) * SMALL_CELL) / scale,
+                cell:SetPoint("TOPLEFT", (LEFT + 30 + ((cellIndex - 1) % cols) * SMALL_CELL) / scale,
                     -(top + math.floor((cellIndex - 1) / cols) * SMALL_CELL) / scale)
                 cell:Show()
             end
             local plusIndex = #ids
             groupPlus:ClearAllPoints()
-            groupPlus:SetPoint("TOPLEFT", 30 + (plusIndex % cols) * SMALL_CELL, -(top + math.floor(plusIndex / cols) * SMALL_CELL))
+            groupPlus:SetPoint("TOPLEFT", LEFT + 30 + (plusIndex % cols) * SMALL_CELL, -(top + math.floor(plusIndex / cols) * SMALL_CELL))
             groupPlus:Show()
             top = top + (math.floor(plusIndex / cols) + 1) * SMALL_CELL + 4
             groupInputHolder:ClearAllPoints()
-            groupInputHolder:SetPoint("TOPLEFT", 34, -top)
-            groupInputHolder:SetWidth(width - 40)
+            groupInputHolder:SetPoint("TOPLEFT", LEFT + 34, -top)
+            groupInputHolder:SetWidth(rowWidth - 40)
             groupInputHolder:Show()
             y = top + 44
         end
@@ -501,8 +549,8 @@ local function buildGroups(width)
     end
     -- "+ New Group": click, or drop an item (it goes into the new group).
     newRow:ClearAllPoints()
-    newRow:SetPoint("TOPLEFT", 0, -y)
-    newRow:SetWidth(width)
+    newRow:SetPoint("TOPLEFT", LEFT, -y)
+    newRow:SetWidth(rowWidth)
     local full = #list >= (ns.MAX_GROUPS or 8)
     newRow:SetEnabled(not full)
     newRow.text:SetText(full and L["You can have at most %d groups."]:format(ns.MAX_GROUPS or 8)
@@ -511,9 +559,9 @@ local function buildGroups(width)
     y = y + ROW
     child:SetHeight(y)
 
-    head.icon:SetAtlas("bags-icon-multiple")
-    head.title:SetText(L["Your groups"])
-    head.count:SetText(L["%d of %d"]:format(#list, ns.MAX_GROUPS or 8))
+    if pages.groups then
+        pages.groups.count:SetText(L["%d of %d"]:format(#list, ns.MAX_GROUPS or 8))
+    end
 end
 
 ---------------------------------------------------------------------------
@@ -526,10 +574,10 @@ refresh = function()
     end
     local width = panel:GetWidth() - SCROLLBAR
     child:SetWidth(width)
-    junkFoot:SetShown(which == "junk")
-    scroll:ClearAllPoints()
-    scroll:SetPoint("TOPLEFT", 0, -HEAD)
-    scroll:SetPoint("BOTTOMRIGHT", -SCROLLBAR, which == "junk" and JUNK_FOOT or 0)
+    for _, text in ipairs({ junkText, junkListHeading, junkAddHeading, junkLabel, groupsText, groupsHeading }) do
+        text:Hide()
+    end
+    setInputShown(junkInput, false)
     for _, cell in ipairs(junkCells) do
         cell:SetShown(false)
     end
@@ -562,15 +610,27 @@ ns.RefreshGroupsPage = refresh
 -- panel for view ("junk" or "groups"). The game sizes the page to its window; the panel fills it.
 function ns.CreatePanelPage(view)
     local page = CreateFrame("Frame")
+    -- The title and the line, as on the game's pages (also with a controller).
+    local title = page:CreateFontString(nil, "ARTWORK", "GameFontHighlightHuge")
+    title:SetPoint("TOPLEFT", 7, -22)
+    title:SetText(view == "junk" and L["Junk List"] or L["Groups"])
+    page.count = page:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    page.count:SetPoint("BOTTOMLEFT", title, "BOTTOMRIGHT", 8, 2)
+    page.count:SetTextColor(GRAY_FONT_COLOR:GetRGB())
+    local line = page:CreateTexture(nil, "ARTWORK")
+    line:SetAtlas("Options_HorizontalDivider", true)
+    line:SetPoint("TOP", 0, -50)
+    pages[view] = page
     -- With a controller: a line instead of the list (see the top of the file).
     local mouseOnly = page:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    mouseOnly:SetPoint("TOPLEFT", INSET, -INSET)
-    mouseOnly:SetPoint("RIGHT", -INSET, 0)
+    mouseOnly:SetPoint("TOPLEFT", LEFT, -(TOP + 8))
+    mouseOnly:SetPoint("RIGHT", -RIGHT, 0)
     mouseOnly:SetJustifyH("LEFT")
     mouseOnly:SetText(L["The junk list and your groups are changed with the mouse."])
     page:SetScript("OnShow", function(self)
         local gamepad = InputUtil.IsGamepadUIEnabled()
         mouseOnly:SetShown(gamepad)
+        self.count:SetShown(not gamepad)
         if gamepad or not panel then
             return
         end
@@ -580,8 +640,8 @@ function ns.CreatePanelPage(view)
         which = view
         panel:SetParent(self)
         panel:ClearAllPoints()
-        panel:SetPoint("TOPLEFT", INSET, -INSET)
-        panel:SetPoint("BOTTOMRIGHT", -INSET, INSET)
+        panel:SetPoint("TOPLEFT", 0, -TOP)
+        panel:SetPoint("BOTTOMRIGHT")
         panel:SetFrameLevel(self:GetFrameLevel() + 5)
         panel:Show()
         refresh()
@@ -617,83 +677,51 @@ ns.OnLoad(function()
     panel:SetScript("OnReceiveDrag", dropOnPanel)
     panel:SetScript("OnMouseUp", dropOnPanel)
 
-    -- The top line: icon, title and count. The width is known only once the page shows, so the list is
-    -- laid out again when the size changes.
+    -- The width is known only once the page shows, so the list is laid out again when the size changes.
     panel:SetScript("OnSizeChanged", function()
         refresh()
     end)
-    head = CreateFrame("Frame", nil, panel)
-    head:SetPoint("TOPLEFT")
-    head:SetPoint("TOPRIGHT")
-    head:SetHeight(HEAD)
-    head.icon = head:CreateTexture(nil, "ARTWORK")
-    head.icon:SetSize(28, 28)
-    head.icon:SetPoint("LEFT", 2, 0)
-    head.title = head:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    head.title:SetPoint("LEFT", head.icon, "RIGHT", 8, 0)
-    head.count = head:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    head.count:SetPoint("LEFT", head.title, "RIGHT", 8, 0)
-    head.count:SetTextColor(GRAY_FONT_COLOR:GetRGB())
-    local line = head:CreateTexture(nil, "ARTWORK")
-    line:SetColorTexture(1, 0.82, 0, 0.18)
-    line:SetHeight(1)
-    line:SetPoint("BOTTOMLEFT", 0, 2)
-    line:SetPoint("BOTTOMRIGHT", 0, 2)
 
     -- The list, which scrolls with the mouse wheel. The scroll bar shows only when needed.
     scroll = CreateFrame("ScrollFrame", nil, panel, "ScrollFrameTemplate")
     if scroll.ScrollBar and scroll.ScrollBar.SetHideIfUnscrollable then
         scroll.ScrollBar:SetHideIfUnscrollable(true)
     end
+    scroll:SetPoint("TOPLEFT")
+    scroll:SetPoint("BOTTOMRIGHT", -SCROLLBAR, 0)
     child = CreateFrame("Frame", nil, scroll)
     child:SetSize(1, 1)
     scroll:SetScrollChild(child)
+
+    -- The texts and headings of the two pages.
+    local function createText(font)
+        local text = child:CreateFontString(nil, "ARTWORK", font)
+        text:SetJustifyH("LEFT")
+        text:Hide()
+        return text
+    end
+    junkText = createText("GameFontHighlight")
+    junkText:SetText(L["Tidy Pack asks to delete these when you loot them, and suggests them first when your bags are full."])
+    junkListHeading = createText("GameFontHighlightLarge")
+    junkListHeading:SetText(L["On the list"])
+    junkAddHeading = createText("GameFontHighlightLarge")
+    junkAddHeading:SetText(L["Add an item"])
+    junkLabel = createText("GameFontNormal")
+    junkLabel:SetText(L["Name, link or number"])
+    groupsText = createText("GameFontHighlight")
+    groupsText:SetText(L["Your own groups show at the top of your bags, in this order."])
+    groupsHeading = createText("GameFontHighlightLarge")
+    groupsHeading:SetText(L["Your groups"])
 
     -- The junk list: "+" and the text when the list is empty.
     junkPlus = createPlusCell(37, L["Drop an item here to add it to your junk list."], addJunkFromCursor)
     junkEmpty = child:CreateFontString(nil, "ARTWORK", "GameFontDisable")
     junkEmpty:SetText(ns.KeyText(L["Your junk list is empty. Drop an item here, or Alt-click one in your bags."]))
 
-    -- Under the junk list: the input box and the two junk questions (the same options as before).
-    junkFoot = CreateFrame("Frame", nil, panel)
-    junkFoot:SetPoint("BOTTOMLEFT")
-    junkFoot:SetPoint("BOTTOMRIGHT")
-    junkFoot:SetHeight(JUNK_FOOT)
-    junkInput, junkHint = createInput(junkFoot, 220, function(itemID)
+    -- The junk list's input box (placed in buildJunk).
+    junkInput, junkHint = createInput(child, 230, function(itemID)
         ns.SetJunk(itemID, true)
     end)
-    junkInput:SetPoint("TOPLEFT", 6, -6)
-    local label = junkFoot:CreateFontString(nil, "ARTWORK", "GameFontNormalSmall")
-    label:SetPoint("TOPLEFT", junkHint, "BOTTOMLEFT", 0, -10)
-    label:SetText(L["When you loot something on the list"])
-    local previous = label
-    for _, option in ipairs({
-        { "suggestOnLoot", L["Ask to delete it"],
-            L["When you loot an item on your junk list, Tidy Pack asks right away whether to delete it. Nothing is deleted until you press Delete."] },
-        { "suggestWhenFull", L["Suggest a deletion when your bags are full"],
-            L["When your bags are full and something can't be looted, a panel under the loot window suggests an item to delete: your junk list first, then your cheapest grey item if the new loot is worth more. Nothing is deleted until you press Delete."] },
-    }) do
-        local check = CreateFrame("CheckButton", nil, junkFoot, "UICheckButtonTemplate")
-        check:SetSize(24, 24)
-        -- The first under the heading, the next under the one before.
-        check:SetPoint("TOPLEFT", previous, "BOTTOMLEFT", previous == label and -4 or 0, previous == label and -2 or 2)
-        check.key = option[1]
-        check.Text:SetText(option[2])
-        -- The same size as the group rows (the owner's wish 2026-11-17).
-        check.Text:SetFontObject(GameFontHighlight)
-        check:SetScript("OnClick", function(self)
-            ns.db[self.key] = self:GetChecked() and true or false
-        end)
-        check:SetScript("OnEnter", function(self)
-            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip_SetTitle(GameTooltip, option[2])
-            GameTooltip_AddNormalLine(GameTooltip, option[3])
-            GameTooltip:Show()
-        end)
-        check:SetScript("OnLeave", GameTooltip_Hide)
-        junkChecks[#junkChecks + 1] = check
-        previous = check
-    end
 
     -- The groups: "+" in the opened group, the input box under it and the line "+ New Group".
     groupPlus = createPlusCell(SMALL, L["Drop an item here to add it to the group."], function()
