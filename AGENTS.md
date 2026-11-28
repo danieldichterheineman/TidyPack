@@ -106,6 +106,11 @@ controller. The rules below each come from a real problem.
     Pack's name; selecting a tab disables it, so `Tabs.lua` waits until the cursor leaves the tabs).
     No menu and no game window opened from Tidy Pack's code (a menu's close was blocked, Menu.lua).
     Changes after the cursor's `SelectButton` wait a frame (`C_Timer.After(0)`).
+    Exception: values set through the game's own setters for addons (`SmartNavigation_*`,
+    `SetUseGridNavigation`, `SetTargetButtonForFrame`), which store them through `SecureHelper` as
+    the game's own, only out of combat (`Utility.lua`: "may be set without causing taint (only while out
+    of combat)"). The D-pad's rows use `SmartNavigation_AddJumpNavigationOverride` with buttons, never
+    with functions (a function would run in Tidy Pack's name).
 
 The hooks Tidy Pack uses:
 - `UpdateFrameSize`, `UpdateItemLayout`, `UpdateItems`, `UpdateName`, `UpdateCurrencyFrames` on the
@@ -267,7 +272,13 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
   version, author, short help, a link to copy, Show Tips Again. Works with a controller; Tidy Pack
   never opens it with one (the game's menu does).
 - ⚠️ Controller cursor (`Gamepad.lua`): starts on the newest loot, LB/RB jump between groups, the
-  D-pad goes to the nearest item, never stays on a hidden button. A works only on items and bags (the
+  D-pad goes by rows (2026-11-28, not tried; sketch `.design/sketch-dpad.html`): right/left to the
+  next/previous slot in the row and on to the next/previous row, nothing past the last/first slot;
+  down/up to the row below/above, the slot nearest across; up from the top row and down from the
+  bottom row are the game's free navigation (tabs, gear, bottom row). The rows come from
+  `ns.GetNavigationRows` (`Layout.lua`) after every layout and are sent to the game as jump overrides
+  (only what changed). ⚠️ Not in combat: after a layout in combat the old rows stay until it ends.
+  Never stays on a hidden button. A works only on items and bags (the
   game's own bindings). A tab shows when the cursor moves onto it, one frame later, with the tab
   sound; the tab row marks it when the cursor leaves the tabs (`Tabs.lua`, 2026-11-28, not tried).
   The A-marks on Tidy Pack's own buttons (`buttonContext`, `isBag`, `ns.AddGamepadRoot`, 2026-11-17)
@@ -484,7 +495,11 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
 
 **Controller**
 31. Loot and open the bags: the cursor is on the new item (else the first item), never on an empty or
-    hidden spot. LB/RB jump between groups; the D-pad goes to the nearest item. Use, Equip, Sell,
+    hidden spot. LB/RB jump between groups. D-pad (sketch `.design/sketch-dpad.html`): right walks
+    through every item row by row, also across groups on the same line, and stops on the last; left
+    the same backwards; down/up always land on the row right below/above, never skip one, never get
+    stuck; up from the top row reaches the tabs and the gear, down from the bottom row the bottom row.
+    The same in the Bank tab. Sell an item and loot one: the rows follow. Use, Equip, Sell,
     Split work; after selling, the cursor is on the item that took its place. At a merchant A and X
     do nothing on locked items. No "Interface action failed". Keys show in Keys. The selected button glows
     as under the mouse (the tabs in gold), with no arrow; outside the bags the game's arrow.
@@ -588,7 +603,10 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
   options are on Tidy Pack's page in the game's options (the game's menu opens it), and the Quests
   tab is hidden (an open list that scrolled with the cursor felt jumpy; the owner may replace it with
   professions later). The junk list and the groups are for the mouse for now;
-  the options panel in the bag window (2026-11-17) is removed. LB/RB for the tabs can't be done
+  the options panel in the bag window (2026-11-17) is removed.
+- 2026-11-28: The D-pad goes by rows (owner's choice, with wrap to the next row). The game's free
+  navigation (nearest button within 45°, `GetButtonInfoInDirection`) jumped diagonally, up a row,
+  over a row, or nowhere in Tidy Pack's groups (owner's test 2026-11-28, worked out in the sketch). LB/RB for the tabs can't be done
   safely (`EnableGamePadButton` is protected, own bindings are rejected, and the game's LB/RB work
   only on items).
 

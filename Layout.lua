@@ -1314,6 +1314,44 @@ function ns.GetGroupJumpTarget(button, step)
     return groupFirst[(index - 1 + step) % count + 1]
 end
 
+-- The rows of visible slots for the controller's D-pad (Gamepad.lua), top to bottom, each row left to
+-- right. A row is all slots at the same height, across the groups that share a line. Also returns each
+-- button's middle across (in the layout's units), so "down" can pick the nearest slot in the next row.
+-- Empty in the panels (junk list, groups), where no slots show.
+local navRows, navRowOfY, navCenterX = {}, {}, setmetatable({}, { __mode = "k" })
+
+local function byCenterX(a, b)
+    return navCenterX[a] < navCenterX[b]
+end
+
+local function byRowY(a, b)
+    return a.y < b.y
+end
+
+function ns.GetNavigationRows()
+    wipe(navRows)
+    wipe(navRowOfY)
+    wipe(navCenterX)
+    for i = 1, entryCount do
+        local entry = entries[i]
+        if entry.placed and shownButtons[entry.button] then
+            local row = navRowOfY[entry.y]
+            if not row then
+                row = { y = entry.y }
+                navRowOfY[entry.y] = row
+                navRows[#navRows + 1] = row
+            end
+            row[#row + 1] = entry.button
+            navCenterX[entry.button] = entry.x + BUTTON * (entry.scale or 1) / 2
+        end
+    end
+    table.sort(navRows, byRowY)
+    for _, row in ipairs(navRows) do
+        table.sort(row, byCenterX)
+    end
+    return navRows, navCenterX
+end
+
 -- The visible button nearest a point in the bag window.
 function ns.GetNearestShownButton(x, y)
     local nearest, nearestDistance

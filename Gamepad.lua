@@ -8,13 +8,21 @@
 --      there picks up a bag you are wearing.
 --   3. The D-pad follows a grid (columns by exact position, rows counted from the bottom) that
 --      doesn't fit groups side by side, and doesn't follow when Tidy Pack moves the
---      buttons. After selling, the cursor could stay on a hidden button.
+--      buttons. After selling, the cursor could stay on a hidden button. The game's free navigation
+--      (the nearest button within 45°) jumped too: diagonally, up a row, over a row, or nowhere.
 -- Tidy Pack fixes it like this:
 --   1. The cursor starts on what you just got (the group New), otherwise on the first button.
 --   2. LB and RB jump to the previous or next group.
---   3. The D-pad uses the game's free navigation: the nearest button in the direction you press,
---      from where the buttons are right now. If the button under the cursor is hidden, the cursor
---      moves to the nearest visible one.
+--   3. The D-pad goes by rows, like reading a page (the owner's wish 2026-11-28, sketch
+--      .design/sketch-dpad.html). Right and left go to the next or previous slot in the same row, and
+--      at the end of a row on to the next row (back to the previous). Down and up go to the row right
+--      below or above, to the slot nearest across. Right on the very last slot and left on the very
+--      first do nothing. Up from the top row and down from the bottom row are left to the game's free
+--      navigation, which reaches the tabs, the gear and the buttons at the bottom. Tidy Pack tells the
+--      game each slot's neighbours with the game's own function for that
+--      (SmartNavigation_AddJumpNavigationOverride, also used by the game's quest tracker and mailbox),
+--      after every layout. If the button under the cursor is hidden, the cursor moves to the nearest
+--      visible one.
 -- Also, locked items at a merchant are blocked for the cursor (see ns.SetGamepadClickBlocked), a tab
 -- shows when the cursor is on it (Tabs.lua), and the Quests tab is hidden (Tabs.lua).
 --
@@ -23,7 +31,8 @@
 -- changes the game's tables: it listens with hooksecurefunc, which runs our code after the game's,
 -- and makes the fix one frame later.
 -- ⚠️ In combat the game blocks the functions. Tidy Pack then waits until combat is over, and
---    meanwhile the cursor works as without Tidy Pack.
+--    meanwhile the cursor works as without Tidy Pack. If the bags are laid out again in combat (e.g. after
+--    looting), the D-pad follows the old rows until combat is over.
 -- ⚠️ A only clicks in the bag window where the game's own bindings allow it (ContainerFrame.lua,
 --    SetupGamepad): on items and bags. Tidy Pack's own buttons have no A, and Tidy Pack writes no
 --    fields for the cursor on them (removed 2026-11-28): the game's button hints and bindings read
@@ -51,9 +60,14 @@ local jumpFrom, jumpStep         -- LB/RB: the button the cursor came from, and 
 local previousButton             -- the button the cursor was on before the last move
 local waitingForCombat = false   -- something had to wait until combat is over
 local updateSelectionMarker      -- further down: hides the game's arrow in the bag window
+local applyRowNavigation         -- further down: the D-pad by rows
 
 -- Buttons the cursor may not click (locked items at a merchant).
 local blockedButtons = setmetatable({}, { __mode = "k" })
+
+-- The neighbours Tidy Pack has told the game, per button and direction: a button, or true for "do
+-- nothing". Kept here, so only what changed is sent again (each change is a call to the game).
+local sentNeighbours = setmetatable({}, { __mode = "k" })
 
 -- True when addons may call the cursor's functions. The same check as the game's code does
 -- (SecureHelper in Blizzard_GamepadSmartNavigation). In combat the game would block the call
@@ -125,6 +139,11 @@ local function fixCursor()
         SmartNavigation:SetUseGridNavigation(bagFrame, false)
     end
 
+    -- The D-pad by rows (see the top of the file).
+    if ns.GetNavigationRows then
+        applyRowNavigation()
+    end
+
     -- The cursor must never stand on a button that isn't shown.
     local current = SmartNavigation:GetCurrentButton()
     if current and isBagFrameButton(current) and not current:IsVisible() then
@@ -132,6 +151,84 @@ local function fixCursor()
         if target and target:IsVisible() then
             -- Selects the button directly, because the bag window has the cursor.
             SmartNavigation:SetTargetButtonForFrame(bagFrame, target)
+        end
+    end
+end
+
+---------------------------------------------------------------------------
+-- The D-pad by rows
+---------------------------------------------------------------------------
+
+local wantedNeighbours = {} -- reused each time: button → { up =, down =, left =, right = }
+local spareTables = {}
+
+-- The slot in the row nearest across to x.
+local function nearestInRow(row, centerX, x)
+    local best, bestDistance
+    for _, button in ipairs(row) do
+        local distance = math.abs(centerX[button] - x)
+        if not bestDistance or distance < bestDistance then
+            best, bestDistance = button, distance
+        end
+    end
+    return best
+end
+
+-- Sends one direction to the game if it changed. wanted is a button, true (do nothing) or nil (the
+-- game's free navigation decides).
+local function sendNeighbour(button, dirKey, wanted)
+    local sent = sentNeighbours[button]
+    if (sent and sent[dirKey]) == wanted then
+        return
+    end
+    local direction = SMART_NAV_INPUT_DIRECTION[dirKey:upper()]
+    if wanted == nil then
+        SmartNavigation_ClearJumpNavigationOverridesInDirection(button, direction)
+    else
+        SmartNavigation_AddJumpNavigationOverride(button, direction, wanted)
+    end
+    if not sent then
+        sent = {}
+        sentNeighbours[button] = sent
+    end
+    sent[dirKey] = wanted
+end
+
+local DIR_KEYS = { "up", "down", "left", "right" }
+
+-- Works out every slot's neighbours from the rows (Layout.lua) and tells the game what changed.
+-- Only out of combat (checked by the caller).
+applyRowNavigation = function()
+    local rows, centerX = ns.GetNavigationRows()
+    for button, neighbours in pairs(wantedNeighbours) do
+        wipe(neighbours)
+        spareTables[#spareTables + 1] = neighbours
+        wantedNeighbours[button] = nil
+    end
+    for r, row in ipairs(rows) do
+        local above, below = rows[r - 1], rows[r + 1]
+        for i, button in ipairs(row) do
+            local neighbours = table.remove(spareTables) or {}
+            neighbours.right = row[i + 1] or (below and below[1]) or true
+            neighbours.left = row[i - 1] or (above and above[#above]) or true
+            neighbours.down = below and nearestInRow(below, centerX, centerX[button]) or nil
+            neighbours.up = above and nearestInRow(above, centerX, centerX[button]) or nil
+            wantedNeighbours[button] = neighbours
+        end
+    end
+    -- Buttons that had neighbours but aren't in the rows any more (hidden, or a panel shows) get theirs
+    -- removed, so no old jump stays behind.
+    for button in pairs(sentNeighbours) do
+        if not wantedNeighbours[button] then
+            for _, dirKey in ipairs(DIR_KEYS) do
+                sendNeighbour(button, dirKey, nil)
+            end
+            sentNeighbours[button] = nil
+        end
+    end
+    for button, neighbours in pairs(wantedNeighbours) do
+        for _, dirKey in ipairs(DIR_KEYS) do
+            sendNeighbour(button, dirKey, neighbours[dirKey])
         end
     end
 end
@@ -225,6 +322,9 @@ function ns.SetGamepadClickBlocked(button, block)
         -- Tidy Pack and the game have set for the cursor on the button.
         SmartNavigation_ResetData(button)
         blockedButtons[button] = nil
+        -- ResetData also removed the button's neighbours: send them again at the next fix.
+        sentNeighbours[button] = nil
+        scheduleFix()
     end
     return true
 end

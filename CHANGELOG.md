@@ -11,6 +11,10 @@
   game's arrow.
 
 ### Changed
+- With a controller, the D-pad goes by rows, like reading a page: right and left go to the next or
+  previous item on the same row and on to the next row at the end, and down and up go to the row
+  right below or above, to the item nearest under or over you. It no longer jumps diagonally, skips
+  a row or gets stuck. LB and RB still jump between groups.
 - With a controller, the Quests tab is hidden, and quest items always show in Bags. Quest counts
   ("3/7") and locks at merchants work as before. With the mouse, nothing changes.
 - With a controller, the gear button doesn't open a menu. Its tooltip says where the options are,
