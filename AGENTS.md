@@ -11,7 +11,7 @@ what is true **now**. The full log of earlier decisions, old test items and what
 ## 1. Facts
 
 - Addon name and folder: `TidyPack` (must match `TidyPack.toc`).
-- Target: WoW Forever 1.60.1, Interface 16001, build 70938 (the patch-check baseline). Check the
+- Target: WoW Forever 1.60.1, Interface 16001, build 71139 (the patch-check baseline, 2026-11-28). Check the
   version in `.build.info` in the game folder (product `wowf`) or in the game:
   `/dump select(4, GetBuildInfo())`.
 - WoW Forever runs on the retail client (TOC family `_Mainline`, Blizzard code name "Camelot").
@@ -513,6 +513,12 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
   CurseForge and the GitHub release). Left for the owner on CurseForge: paste the new Summary
   (`.design/curseforge-page.md`) and Description (`README.md`), and add new images. CurseForge
   approved the file the same day.
+- **1.3.0** (2026-11-28) is prepared: the controller work from 2026-11-17 (logo on the controller's
+  bag button, "N free", A on own buttons, the options panel, the yellow frame, larger text; no own
+  D-pad jumps). The game's 1.60.1.71139 (checked 2026-11-28 with `check-game.mjs --fetch`) changed
+  `SmartNavigationMixin:SelectFirstButton` (now checks that the last or target button is valid) and
+  removed `ContainerFrameCombinedBagsMixin:ApplySmartNavOverrideForLeftmostButton`; Tidy Pack calls
+  neither, so nothing to change.
 - Steps for every release: set `## Version:`, rename `## Unreleased` to `## <version> (date)`, run
   `check-addon.mjs --release`, commit, ask, push, ask, then push the tag `v<version>`, and read the
   run's log for `Success!`.
@@ -554,14 +560,6 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
   on your other characters in item tooltips, with an option and Forget a Character (still no
   browsing of other characters' bags); the money's tooltip for all characters; the game's bank window
   is made invisible as soon as it shows (it flashed for a frame).
-
-**In progress (2026-11-17, not pushed, under `## Unreleased`)**
-- Controller work: the logo in the controller's bag button, "N free" with a controller, A on Tidy
-  Pack's own buttons, the options panel (two columns, languages on their own page), a yellow frame
-  instead of the game's arrow and glow, larger text. The own D-pad jumps were removed after X (Use)
-  on an item was blocked. Next: with `/console taintLog 1`, check that X and disenchant work after
-  moving around and opening the panels; check that the arrow is gone in the bag window; then maybe a
-  sketch that places the buttons so the game's 45-degree rule reaches them (Quests → gear → Junk List).
 
 **Open ideas** (proposed, not decided)
 - Counts on other characters: mail, worn items and the account bank too.

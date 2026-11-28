@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0 (2026-11-28)
 
 ### New
 - With a controller, the gear button opens Tidy Pack's options as a list in the bag window – all

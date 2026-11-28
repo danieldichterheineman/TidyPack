@@ -57,7 +57,9 @@ you do with an item – use, equip, sell, split, link – works as usual, also w
 - **Questie support** (optional): items that quests you haven't taken yet will need get a
   yellow exclamation mark and are never suggested for deletion.
 - **Controller**: the cursor starts on your newest loot, LB and RB jump between groups, and
-  the D-pad moves to the nearest item.
+  the D-pad moves to the nearest item. A yellow frame shows where you are, A works on Tidy Pack's
+  own buttons, and the gear opens all options as a list in the bag window. The Tidy Pack logo sits
+  on the controller's own bag button.
 - **Your language**: Tidy Pack follows the game's language – English, Deutsch, Español,
   Français, Italiano, Português, Русский, 한국어, 简体中文 or 繁體中文 – or the one you pick under
   the gear button → Language.
@@ -68,7 +70,8 @@ you do with an item – use, equip, sell, split, link – works as usual, also w
   Alt-click one for a menu: favorite, junk list and your own groups. With a controller, pick the
   item up and drop it on the gear button.
 - **Gear button** (next to the close button): all options, in three menus (Show, Merchants and
-  loot, Bag and bank), plus your junk list and your own groups, which open in the bag window.
+  loot, Bag and bank), plus your junk list and your own groups, which open in the bag window. With a
+  controller the gear opens the same options as a list in the bag window.
 - **Quests tab**: click a heading to open it, then a quest to see its items.
 - **Language**: gear button → Language. "Automatic" follows the game's language. Pick another, and
   Tidy Pack asks to reload the interface; "Reload Now" switches, "Cancel" keeps the language you had.
