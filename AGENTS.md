@@ -61,8 +61,8 @@ controller. The rules below each come from a real problem.
    addon's, and the game then blocks `C_Container.UseContainerItem` – disenchanting showed "TidyPack
    has been blocked from an action" (2026-11-12). The logo is therefore a secure button
    (`SecureActionButtonTemplate`, `type1 = "click"`, `useOnKeyDown = false`) that clicks the game's
-   hidden `MainMenuBarBackpackButton`. `/tidypack` and the addon menu open the gear menu only when
-   the bags are open; otherwise they open Tidy Pack's page in the game's options. At a banker the
+   hidden `MainMenuBarBackpackButton`. `/tidypack`, the addon menu and the gear open Tidy Pack's page
+   in the game's options. At a banker the
    game opens the bags itself. Closing the bags from addon code is harmless.
 2. **Never write values into the game's frames or tables.** Not even through the template's own
    methods: `SetMatchesSearch` is called only on Tidy Pack's own buttons (`isOwnLiveButton` in
@@ -172,16 +172,16 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
 
 **Logo**
 - ✅ The Tidy Pack logo replaces the game's bag buttons (`replaceBagBar`). Click opens and closes the
-  bags, right-click opens the gear menu, a dropped item goes into the bags. No count on the logo.
+  bags, right-click opens Tidy Pack's page in the game's options, a dropped item goes into the bags. No count on the logo.
 - ⚠️ With a controller the logo is hidden and sits in the picture of the game's own bag button among
   the controller's shortcuts (`ShortcutsActionBar.faceRightButton.SpecialActionIcon`, re-set after
   `SetUpFaceRight`); the button and its click stay the game's (owner's wish 2026-11-17, not tried).
 
 **Marks and the gear button**
-- ✅ Gear button (`Marks.lua`, the game's `DropdownButton`) at the top right of the window. With an
-  item on the cursor: Add to Favorites / Junk List / Group ▸ / Add All "type" Items to Group ▸.
-  Without: Junk List…, Groups…, Show ▸ (headings On items, In tooltips, In the window), Merchants and
-  loot ▸, Bag and bank ▸, Language ▸, Show Tips Again. Checkboxes keep the menu open.
+- ✅ Gear button (`Marks.lua`, the game's `DropdownButton`) at the top right of the window. A click
+  opens Tidy Pack's page in the game's options (owner's wish 2026-11-28: no options in the bag window,
+  not tried). With an item on the cursor (dropped on the gear): Add to Favorites / Junk List / Group ▸ /
+  Add All "type" Items to Group ▸.
 - ⚠️ With a controller the gear opens nothing: A only clicks items in the bag window, and a menu
   Tidy Pack opens with a controller is blocked by the game. Its tooltip and a chat line say where the
   options are: the game's menu → Options → AddOns → Tidy Pack (`ns.OptionsHintText`, with the game's
@@ -193,13 +193,13 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
   and no arrow (`SmartNavigation.Pointer` made invisible, `updateSelectionMarker` in `Gamepad.lua`);
   outside the bag window the game's own look (owner's wish 2026-11-28). The yellow frame of
   2026-11-17 is removed: it turned off the glow, so the tabs didn't light up (owner's test 2026-11-28).
-- ✅ Alt-click (Option-click on a Mac) an item for the same menu; "..." on every item while Alt is
+- ✅ Alt-click (Option-click on a Mac) an item for the item's menu; "..." on every item while Alt is
   held; a tooltip line says so.
 - ✅ Favorites and the junk list (per account, by item id). Junk list items get the game's junk coin,
   sort last in Junk and are suggested first when the bags are full.
 - ⚠️ Own groups (`Groups.lua`, up to 8 per account): single items or a whole type; managed in the
-  bag window (gear → Groups…).
-- ⚠️ Junk list panel in the bag window (gear → Junk List…): drop, type a name, link or number,
+  bag window (options page → Groups…).
+- ⚠️ Junk list panel in the bag window (options page → Junk List…): drop, type a name, link or number,
   remove with the red cross, and the two loot questions.
 
 **Merchants and loot**
@@ -214,7 +214,8 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
 **Bank tab** (issue #4: test in the game)
 - ⚠️ At a banker: the bank sorted in the same groups, with own buttons; right-click and drag between
   bank and bags; drop on empty space to put an item in the bank. The game's bank window is invisible;
-  gear → Bag and bank → "Show the game's bank window" brings it back (buying a bank slot). Closing
+  the "+" slot in the bottom row brings it back to buy a slot ("Show the game's bank window" in the gear
+  menu is removed, 2026-11-28). Closing
   the bags closes the bank. Setting `bankTab`.
 - ⚠️ Away from the bank: what the bank held last time (per character), with tooltips.
 - ⚠️ Bottom row in Bank (`ns.UpdateBottomRow` in `Layout.lua`, `ns.GetBankSlots` in `Bank.lua`; owner's
@@ -237,7 +238,7 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
   slots, so a logout without bags never wipes the counts). When another character on this realm or a
   connected one (`GetAutoCompleteRealms`) has the item, the tooltip lists: you first, then the
   others with the most first, names in class color (`C_ClassColor.GetClassColor`), at most 8 lines,
-  "+N more characters", Total. Gear → Bag and bank → Forget a Character (newest first, other realms
+  "+N more characters", Total. Forget a Character at the bottom of the options page (mouse only) (newest first, other realms
   with " - Realm") asks with `ns.ShowDialog`. Not counted: mail, worn items, the account bank.
 - ⚠️ Money's tooltip (`Characters.lua`, sketch `.design/sketch-money.html`): each character also saves
   `GetMoney()` (and at `PLAYER_MONEY`). Pointing at the coins in the bag window (`HookScript` on
@@ -263,12 +264,14 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
 **Other**
 - ⚠️ Languages (section 7).
 - ✅ First-time guide (`Tour.lua`): four tips – Alt-click, the gear, the Bank tab, the Quests tab.
-  Not shown with a controller or with the game's tips turned off. Gear → Show Tips Again.
-- ⚠️ Tidy Pack's page in Esc → Options → AddOns (2026-11-28, not tried): the language list with
+  Not shown with a controller or with the game's tips turned off. About → Show Tips Again.
+- ⚠️ Tidy Pack's page in Esc → Options → AddOns (2026-11-28, not tried): Junk List… and Groups… at the
+  top (mouse only, `AddShownPredicate`; they set the view and a chat line says to close the options –
+  Tidy Pack doesn't close them itself, `SettingsPanelMixin:Close` commits all settings), the language list with
   Reload Now right under the list (name " ", the controls' column, 2026-11-28), then every option in `ns.optionMenus` as the game's own checkboxes
-  (`Settings.RegisterAddOnSetting`, saved straight in `TidyPackDB`) under the gear menu's headings;
-  "Other characters" is indented under "Bag and bank counts". Not on the page: the junk list, the
-  groups, the game's bank window and Forget a Character (gear menu only). Under it, About: logo,
+  (`Settings.RegisterAddOnSetting`, saved straight in `TidyPackDB`) under their headings;
+  "Other characters" is indented under "Bag and bank counts". At the bottom, Forget a Character (mouse
+  only, added at `PLAYER_LOGIN`, one row per other character with Forget, which asks first). Under it, About: logo,
   version, author, short help, a link to copy, Show Tips Again. Works with a controller; Tidy Pack
   never opens it with one (the game's menu does).
 - ⚠️ Controller cursor (`Gamepad.lua`): starts on the newest loot, LB/RB jump between groups, the
@@ -347,14 +350,14 @@ with a default need no migration; a key that is removed or changes meaning needs
 - `Characters.lua` – counts in item tooltips, for this character and your other characters; the
   money's tooltip; Forget a Character.
 - `QuestsView.lua` – the Quests tab (mouse only; hidden with a controller).
-- `Marks.lua` – favorites, junk list marks, Alt-click, the gear button and its menu, Language ▸.
+- `Marks.lua` – favorites, junk list marks, Alt-click and the item's menu, the gear button.
 - `Panels.lua` – the junk list and own groups in the bag window.
 - `Tour.lua` – the first-time guide.
 - `LogoButton.lua` – the logo instead of the game's bag bar.
 - `Junk.lua` – what counts as junk (`ns.GetJunkKind`).
 - `MakeRoom.lua` – the delete questions (junk list loot, full bags).
-- `Options.lua` – the options (`ns.optionMenus`) for the gear menu and for Tidy Pack's page in the
-  game's options, the About page under it, `/tidypack`, the addon menu.
+- `Options.lua` – the options (`ns.optionMenus`) and Tidy Pack's page in the game's options (lists,
+  language, checkboxes, Forget a Character), the About page under it, `/tidypack`, the addon menu.
 - `Gamepad.lua` – the controller cursor and cursor locks; after every cursor move it calls
   `Tabs.lua` and `QuestsView.lua`.
 - `Media/Logo.tga` – the logo in the game (made from `.design/logo.png`).
@@ -364,7 +367,7 @@ with a default need no migration; a key that is removed or changes meaning needs
 
 ## 7. Languages
 
-- Tidy Pack follows the game's language (`GetLocale`) or the one picked under gear → Language ▸, any
+- Tidy Pack follows the game's language (`GetLocale`) or the one picked on the options page, any
   of the game's eleven: enUS, deDE, esES, esMX, frFR, itIT, ptBR, ruRU, koKR, zhCN, zhTW (`enGB` shows
   as enUS, `ptPT` as ptBR). No Swedish – the game has no Swedish client. A change needs a reload of
   the interface, so choosing a language asks first (Tidy Pack's own dialog, `ns.ShowDialog`): "Reload
@@ -403,13 +406,13 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
 **Marks and menus**
 6. Hold Alt: "..." on items; Alt-click the Hearthstone → Add to Favorites (top) → again → Remove.
    On a Mac the tooltip says "Option-click".
-7. Junk list: Alt-click a white item → Add to Junk List (last in Junk, junk coin); gear → Junk List…:
+7. Junk list: Alt-click a white item → Add to Junk List (last in Junk, junk coin); options page → Junk List…, close the options:
    add by dropping, name or shift-clicked link; remove with the cross; scroll a long list.
 8. Own groups: drop a potion on the gear → Add to Group ▸ New Group… "Potions"; drop another →
-   Add All "Potion" Items to Group ▸ Potions; tooltip "Tidy Pack group: Potions"; gear → Groups…:
+   Add All "Potion" Items to Group ▸ Potions; tooltip "Tidy Pack group: Potions"; options page → Groups…:
    ▲▼, Rename, ✕, rules; 8 groups disables "New Group"; still there after `/reload`.
-9. Gear menu: Show ▸ has the headings On items, In tooltips, In the window; each line explains
-   itself; a checkbox keeps the menu open and the window changes behind it.
+9. Gear (mouse): a click opens Tidy Pack's page in the game's options; with an item on the cursor,
+   the item's menu. Its tooltip says "Opens Tidy Pack's options."
 10. Group headings: point at one – items, slots, value; drop an item on one – it goes into the bags.
 
 **Bags window**
@@ -420,14 +423,14 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
 13. Special bags (quiver, profession bag) at the bottom under a line, also right after `/reload`;
     the reagent bag's items in their own part; its separate window never shows.
 14. Show by bag: each bag on its own rows with empty slots; Favorites and own groups stay on top.
-15. Search box (gear → Show → In the window): matches glow, the rest dims, also in Bank away from the
+15. Search box (options page → In the window): matches glow, the rest dims, also in Bank away from the
     banker; disenchant an item after a search – no "blocked from an action".
 16. Large bags: the window gets wider (up to 20 columns) instead of taller than the screen; tabs,
     gear and money stay reachable; the window doesn't change size when switching tabs.
 17. Upgrade arrow on wearable gear better than what you wear; none on items you can't use.
 
 **Logo**
-18. Click the logo: bags open and close. Right-click: the gear menu (bags open first if closed). Drop
+18. Click the logo: bags open and close. Right-click: Tidy Pack's page in the game's options. Drop
     an item on it: it goes into the bags. Disenchant and "use an item on another" after opening with
     the logo: no "blocked from an action". In combat: the logo still opens and closes the bags.
     With a controller: no logo at the bottom right; the round bag button among the shortcuts shows
@@ -450,8 +453,7 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
     Bags tab doesn't flash first. The bag window has the same size whether the bags were open or
     closed when you spoke to the banker.
     Right-click an item in Bank → bags, and in Bags → bank; drag between the tabs; drop on empty
-    space in Bank → bank; "N free" shows the bank's free slots. Gear → "Show the game's bank window"
-    and back. Closing the bags closes the bank. Open the character window (C) at the banker.
+    space in Bank → bank; "N free" shows the bank's free slots. "+" in the bottom row opens the game's bank window. Closing the bags closes the bank. Open the character window (C) at the banker.
     Bottom row: the chest with its size, your bank bags with their size, an empty bought slot, "+"
     (tooltip with the price; a click shows the game's bank window) and locks. Point at the chest or a
     bag – its items light up. Drop a bag on an empty bag slot – it goes in; on a bag – they swap;
@@ -464,9 +466,9 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
     bags; counts follow changes at the banker. Other characters: log in with a second character on
     the same realm (visit a banker with it), then back – the tooltip of an item both have lists the
     two, names in class colors, the most first, and Total; an item only the other one has shows only
-    that line. Gear → Show → Other characters off: only this character's line; "Bag and bank counts"
-    off greys it out. Gear → Bag and bank → Forget a Character → the other one with "today" → the
-    question; Cancel keeps it, Forget removes its line.
+    that line. Options page → Other characters off: only this character's line; "Bag and bank counts"
+    off greys it out. Options page → Forget a Character → Forget on the other one → the
+    question; Cancel keeps it, Forget removes its line (the row goes when the page is shown again).
     Money: point at the coins with two characters – Money, "Total" in gold, both with their money; with
     the other one forgotten (and an empty account bank) – no tooltip; click a coin – the game's box
     for picking up money opens as before.
@@ -480,23 +482,22 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
 27. With Questie: yellow exclamation marks and "Needed later for: …". Without: one chat line, once.
 
 **Languages**
-28. Gear → Language ▸ → Deutsch: the menu closes and a question asks to reload. Cancel: nothing
-    reloads, and Language ▸ still has the old language ticked. Again → Reload Now: tabs, menus,
+28. Options page → Language → Deutsch: a chat line, and Reload Now under the list. Reload Now: tabs, menus,
     headings, tooltips and panels in German, and the question's text and buttons fit. Try Русский,
     한국어 and 简体中文: characters show (no boxes); long buttons (Rename, Add, Delete, Not now, Show Tips
     Again) don't clip. Back to Automatic → Reload Now: the game's language again.
 
 **Guide and options page**
-29. Gear → Show Tips Again, reopen the bags: four tips – an item, the gear, the Bank tab, the Quests
+29. About → Show Tips Again, reopen the bags: four tips – an item, the gear, the Bank tab, the Quests
     tab; Next goes on, Got it ends.
-30. Esc → Options → the AddOns tab at the top (not the AddOn list) → Tidy Pack: the language list and every option under the gear menu's
-    headings. Tick and untick a few (Item level and BoE, Search box, Show by bag): the bags change at
-    once, and the gear menu shows the same. "Other characters" greys out with "Bag and bank counts"
+30. Esc → Options → the AddOns tab at the top (not the AddOn list) → Tidy Pack: Junk List… and Groups… at the top, the language list and every
+    option under its heading, Forget a Character at the bottom. Tick and untick a few (Item level and BoE, Search box, Show by bag): the bags change at
+    once. "Other characters" greys out with "Bag and bank counts"
     off; "Marks for later quests" is grey without Questie. Pick another language: a chat line, and
     Reload Now under the list can be pressed and switches. Defaults resets everything. About (under
     Tidy Pack): logo, version, help, link (click, Cmd+C), Show Tips Again; opens in combat without
-    "Interface action failed". `/tidypack` with bags closed opens the page; with bags open, the gear
-    menu. An old "TP" set macro prints the Equipment Manager line.
+    "Interface action failed". The gear, `/tidypack` and the logo's right-click open the page.
+    With a controller the lists and Forget a Character don't show. An old "TP" set macro prints the Equipment Manager line.
 
 **Controller**
 31. Loot and open the bags: the cursor is on the new item (else the first item), never on an empty or
@@ -515,6 +516,7 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
     changes them. `/tidypack` prints where the options are instead of opening anything.
     No Quests tab with a controller; quest items show in Bags, also with "Quest items in Bags" off.
     Switch to the mouse in the game's settings: the Quests tab is back.
+    The gold glow around the bag window follows its edge, with no round corner beside the search box.
     The bottom row: the cursor shows the bags' tooltips. The cursor never stops on the empty
     background. With `/console taintLog 1`: move around, switch tabs, X (Use), Y (More), disenchant,
     and use the options page; then `/reload` – `Logs/taint.log` has no lines about TidyPack.
@@ -596,7 +598,8 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
   window's top edge, all the same size; all tabs share one height (`sharedHeight`), set by Bags.
 - 2026-11-11: The logo replaces the game's bag bar; bags are swapped in the bag row.
 - 2026-11-12: All options in the gear menu; the game's options page only informs (changed
-  2026-11-28: the page has every option too).
+  2026-11-28: the page has every option, and the gear opens it – no options menu in the bag window,
+  the owner's wish: cleaner).
 - 2026-11-14: Solid window background; the Sets tab removed; the window opens on Bags.
 - 2026-11-15: Languages (section 7); Show ▸ with headings; the guide shows the Bank tab; the Bank
   tab's bottom row shows the bank's slots, and "+" sends you to the game's bank window to buy; counts

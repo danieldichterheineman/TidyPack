@@ -1612,6 +1612,19 @@ ns.OnLoad(function()
             NineSliceUtil.ApplyLayout(bagFrame.NineSlice, layout)
         end
     end
+    -- With a controller the game draws a glow around the window that has the cursor (FrameGlowMixin in
+    -- FocusEffects.lua), shaped after the window's frame (layoutType). The bag window's (HeldBagLayout) has
+    -- the round icon at the top left, which Tidy Pack removed, so its edge showed beside the search box (the
+    -- owner's screenshot 2026-11-28). Instead the glow of the game's frames without an icon
+    -- (ButtonFrameTemplateNoPortrait: gamepad-uiframemetal-focus, x -10 for corners at -8), moved 5 units
+    -- left like the corners above. Only the glow's picture and place change; the game still shows and hides it.
+    local glow = bagFrame.FrameGlow
+    if glow and glow.GlowTexture and bagFrame.NineSlice then
+        glow.GlowTexture:SetAtlas("gamepad-uiframemetal-focus")
+        glow:ClearAllPoints()
+        glow:SetPoint("TOPLEFT", bagFrame.NineSlice, "TOPLEFT", -15, 14)
+        glow:SetPoint("BOTTOMRIGHT", bagFrame.NineSlice, "BOTTOMRIGHT", 14, -14)
+    end
 
     -- While Alt is held, the mark "..." shows on every item (and disappears when Alt is released).
     ns.RegisterEvent("MODIFIER_STATE_CHANGED", function(key)

@@ -17,8 +17,9 @@
 -- The same choice again removes the mark. An item can't be both a favorite and on the junk
 -- list.
 -- The gear is the only button Tidy Pack puts in the bag window. It sits where the game's
--- sort button was. Without an item on the cursor it opens the junk list, the own groups and
--- the options.
+-- sort button was. With the mouse a click opens Tidy Pack's page in the game's options (Options.lua),
+-- with the junk list and the groups at the top (the owner's wish 2026-11-28: no options in the bags).
+-- With an item on the cursor it opens the item's menu instead.
 
 local _, ns = ...
 local L = ns.L
@@ -99,13 +100,6 @@ local function onItemButtonClick(button, mouseButton)
 end
 
 -- Layout.lua calls this for every button it shows. Each button gets the Alt-click once.
--- Opens the gear menu (Options.lua: /tidypack, the addon menu and the logo).
-function ns.OpenGearMenu()
-    if gearButton and gearButton:IsVisible() then
-        gearButton:OpenMenu()
-    end
-end
-
 function ns.HookItemButton(button)
     if not hookedButtons[button] then
         hookedButtons[button] = true
@@ -143,12 +137,7 @@ local function updateGearButton()
     end
 end
 
--- The Language submenu (Locales.lua): Automatic follows the game's language, and each language has
--- its own name. A new language needs a reload of the interface, because tabs and buttons already have
--- their texts. So choosing one asks first (Tidy Pack's own dialog, ns.ShowDialog in Groups.lua):
--- Reload Now saves the choice and reloads (C_UI.Reload); Cancel changes nothing (the owner's wish
--- 2026-11-15). A choice that shows the same language (e.g. Automatic → English on an English client)
--- is saved without asking.
+-- A language's own name (Locales.lua), e.g. Deutsch.
 local function languageName(code)
     for _, language in ipairs(ns.LANGUAGES) do
         if language.code == code then
@@ -158,114 +147,27 @@ local function languageName(code)
     return code
 end
 
-ns.LanguageName = languageName -- also the page in the game's options (Options.lua)
+ns.LanguageName = languageName -- the page in the game's options (Options.lua)
 
--- Picks a language: saved at once if it shows the same language, otherwise only after Reload Now.
--- Returns true when the question was shown.
-local function chooseLanguage(choice)
-    local newLanguage = ns.ResolveLanguage(choice)
-    if newLanguage == ns.language then
-        ns.db.language = choice -- nothing to reload: the same language shows
-        return false
-    end
-    -- The choice is saved only if the player says yes; Cancel leaves everything as it was.
-    ns.ShowDialog(L["Reload the interface now to show Tidy Pack in %s?"]:format(languageName(newLanguage)),
-        L["Reload Now"], false, nil, function()
-            ns.db.language = choice
-            C_UI.Reload()
-        end)
-    return true
-end
-
-local function addLanguageMenu(rootDescription)
-    local menu = rootDescription:CreateButton(L["Language"])
-    local function isSelected(choice)
-        return (ns.db.language or "auto") == choice
-    end
-    local function setSelected(choice)
-        if chooseLanguage(choice) then
-            return MenuResponse.CloseAll -- the menu closes, so the question shows
-        end
-        return MenuResponse.Refresh
-    end
-    menu:CreateRadio(L["Automatic (%s)"]:format(languageName(ns.ResolveLanguage("auto"))),
-        isSelected, setSelected, "auto")
-    for _, language in ipairs(ns.LANGUAGES) do
-        menu:CreateRadio(language.name, isSelected, setSelected, language.code)
-    end
-end
-
--- The menu under the gear, built with the game's own menu system. With an item on the cursor:
--- favorite, junk list or own group. Otherwise: the junk list, the groups and the options.
+-- The item's menu, built with the game's own menu system: favorite, junk list or own group. It opens
+-- when an item is dropped on the gear or Alt-clicked (with the mouse).
 local function buildMenu(_, rootDescription, itemOverride)
     local itemID = itemOverride or cursorItemID()
-    if itemID then
-        rootDescription:CreateTitle(C_Item.GetItemNameByID(itemID) or L["Item"])
-        rootDescription:CreateButton(ns.IsFavorite(itemID) and L["Remove from Favorites"] or L["Add to Favorites"], function()
-            ClearCursor() -- the item goes back to its place
-            ns.ToggleFavorite(itemID)
-        end)
-        rootDescription:CreateButton(ns.IsJunkMarked(itemID) and L["Remove from Junk List"] or L["Add to Junk List"], function()
-            ClearCursor()
-            ns.ToggleJunk(itemID)
-        end)
-        -- Own groups (Groups.lua): this item, or the whole type.
-        if ns.AddGroupMenus then
-            ns.AddGroupMenus(rootDescription, itemID)
-        end
-    else
-        rootDescription:CreateTitle(L["Tidy Pack"])
-        -- The junk list and the groups open in the bags (Panels.lua).
-        rootDescription:CreateButton(L["Junk List..."], function()
-            ns.OpenPanel("junk")
-        end)
-        rootDescription:CreateButton(L["Groups..."], function()
-            ns.OpenPanel("groups")
-        end)
-        -- All options, in three submenus (ns.optionMenus in Options.lua). The menu stays open when
-        -- a checkbox is clicked (the game's MenuResponse.Refresh), so the change shows in the bags at once.
-        rootDescription:CreateDivider()
-        for _, menu in ipairs(ns.optionMenus or {}) do
-            local submenu = rootDescription:CreateButton(menu.title)
-            for index, option in ipairs(menu.options) do
-                if option.section then
-                    -- A small heading, with a line above except at the top.
-                    if index > 1 then
-                        submenu:CreateDivider()
-                    end
-                    submenu:CreateTitle(option.section)
-                else
-                    local checkbox = submenu:CreateCheckbox(option.name, function()
-                        return ns.db[option.key] ~= false
-                    end, function()
-                        ns.db[option.key] = ns.db[option.key] == false
-                        if option.onChange then
-                            option.onChange()
-                        end
-                    end)
-                    checkbox:SetTooltip(function(tooltip, elementDescription)
-                        GameTooltip_SetTitle(tooltip, MenuUtil.GetElementText(elementDescription))
-                        GameTooltip_AddNormalLine(tooltip, option.tooltip)
-                    end)
-                    if option.enabled then
-                        checkbox:SetEnabled(option.enabled)
-                    end
-                end
-            end
-            if menu.extra then
-                menu.extra(submenu)
-            end
-        end
-        if ns.LANGUAGES then
-            addLanguageMenu(rootDescription)
-        end
-        rootDescription:CreateDivider()
-        rootDescription:CreateButton(L["Show Tips Again"], function()
-            if ns.ResetTour then
-                ns.ResetTour()
-                ns.Print(L["The tips show the next time you open your bags."])
-            end
-        end)
+    if not itemID then
+        return
+    end
+    rootDescription:CreateTitle(C_Item.GetItemNameByID(itemID) or L["Item"])
+    rootDescription:CreateButton(ns.IsFavorite(itemID) and L["Remove from Favorites"] or L["Add to Favorites"], function()
+        ClearCursor() -- the item goes back to its place
+        ns.ToggleFavorite(itemID)
+    end)
+    rootDescription:CreateButton(ns.IsJunkMarked(itemID) and L["Remove from Junk List"] or L["Add to Junk List"], function()
+        ClearCursor()
+        ns.ToggleJunk(itemID)
+    end)
+    -- Own groups (Groups.lua): this item, or the whole type.
+    if ns.AddGroupMenus then
+        ns.AddGroupMenus(rootDescription, itemID)
     end
 end
 
@@ -276,8 +178,8 @@ showItemMenu = function(button, itemID)
     end)
 end
 
--- The tooltip follows how you play: with a controller the gear opens nothing (see OpenMenu below), so
--- the tooltip tells where the options are.
+-- The tooltip follows how you play: with the mouse the gear opens the options, with a controller it opens
+-- nothing (see OpenMenu below), so the tooltip tells where the options are.
 local function showTooltip(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     -- The same style as Tidy Pack's other buttons: a title, a line about what it is, a line about how.
@@ -285,7 +187,7 @@ local function showTooltip(self)
     if InputUtil.IsGamepadUIEnabled() then
         GameTooltip_AddNormalLine(GameTooltip, ns.OptionsHintText())
     else
-        GameTooltip_AddNormalLine(GameTooltip, L["Options, your junk list and your own groups."])
+        GameTooltip_AddNormalLine(GameTooltip, L["Opens Tidy Pack's options."])
         GameTooltip_AddInstructionLine(GameTooltip, ns.KeyText(L["Drop an item here, or Alt-click one, for its options."]))
     end
     GameTooltip:Show()
@@ -352,16 +254,22 @@ ns.OnLoad(function()
     gearLabel:SetSize(gearLabel.text:GetStringWidth() + 14, 16)
     gearLabel:Hide()
     gearButton:SetupMenu(buildMenu)
-    -- Every way the gear's menu opens goes through OpenMenu: a click (DropdownButtonMixin:SetMenuOpen),
-    -- an item dropped on the gear, the logo's right-click, /tidypack and the addon menu
-    -- (ns.OpenGearMenu). With a controller no menu opens, only a line in the chat about where the
-    -- options are: a menu Tidy Pack opened with the controller made the game block its controller
+    -- A click (DropdownButtonMixin:SetMenuOpen) and an item dropped on the gear go through OpenMenu.
+    -- With the mouse: an item on the cursor opens the item's menu, otherwise Tidy Pack's page in the game's
+    -- options opens (Options.lua). With a controller nothing opens, only a line in the chat about where
+    -- the options are: a menu Tidy Pack opened with the controller made the game block its controller
     -- functions when the menu closed (taint.log 2026-11-28: SetPreferredGamepadInteractTarget, from
-    -- Menu.lua's close). With the mouse the menu opens as before.
+    -- Menu.lua's close), and the game's options hook the cursor in when they open (SettingsPanelMixin:OnShow).
     local openMenu = gearButton.OpenMenu
     gearButton.OpenMenu = function(self, ...)
         if InputUtil.IsGamepadUIEnabled() then
             ns.Print(ns.OptionsHintText())
+            return
+        end
+        if not cursorItemID() then
+            if ns.OpenSettings then
+                ns.OpenSettings()
+            end
             return
         end
         return openMenu(self, ...)

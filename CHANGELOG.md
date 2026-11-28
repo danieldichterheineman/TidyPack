@@ -3,15 +3,22 @@
 ## 1.3.0 (2026-11-28)
 
 ### New
-- Every option is now also on Tidy Pack's page in the game's options (Esc → Options → AddOns →
-  Tidy Pack, the AddOns tab at the top): all checkboxes, grouped as in the gear button's menu, and the language. The page about
-  Tidy Pack (version, guide, link and Show Tips Again) is right under it, as About.
+- Every option is now on Tidy Pack's page in the game's options (Esc → Options → the AddOns tab at
+  the top → Tidy Pack): all checkboxes under their headings, the language, buttons for your junk list
+  and your own groups, and Forget a Character. The page about Tidy Pack (version, guide, link and
+  Show Tips Again) is right under it, as About.
 - With a controller, a tab opens and lights up as soon as you move the cursor onto it – no button
   needed.
 - With a controller, the selected button in the bag window glows as under the mouse, without the
   game's arrow.
 
 ### Changed
+- The gear button now opens Tidy Pack's page in the game's options, and the bag window has no
+  options menu of its own. A right-click on the logo and /tidypack open the page too. Dropping an
+  item on the gear, or Alt-clicking one, still opens its menu (favorite, junk list, groups).
+- "Show the game's bank window" is gone: the "+" slot in the bank's bottom row still opens the
+  game's bank window to buy a slot, and "Use the Bank tab at bankers" on the options page turns
+  Tidy Pack's bank off.
 - With a controller, the D-pad goes by rows, like reading a page: right and left go to the next or
   previous item on the same row and on to the next row at the end, and down and up go to the row
   right below or above, to the item nearest under or over you. It no longer jumps diagonally, skips
@@ -29,6 +36,8 @@
 - With a controller, the free-slot count and your bags show at the bottom of the bag window too.
   With "Show by bag" there was no count at all.
 - With a controller, the cursor no longer stops on the empty background.
+- With a controller, the gold glow around the bag window no longer shows a round corner beside the
+  search box (it was shaped for the game's bag icon, which Tidy Pack removes).
 - With a controller, Tidy Pack no longer makes the game block its own controller functions
   ("TidyPack has been blocked from an action").
 

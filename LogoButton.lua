@@ -150,29 +150,23 @@ ns.OnLoad(function()
     -- ActionButtonUseKeyDown, SecureActionButton_OnClick), but this button listens only for release.
     -- useOnKeyDown = false: the job is done on release, once per click.
     -- Left-click (type1) always clicks the game's backpack button, also in combat. Right-click
-    -- (type2) has no secure click by default, so in combat it never closes open bags but only
-    -- opens the gear menu; outside combat the bags open first if they are closed.
+    -- (type2) has no secure click: it opens Tidy Pack's page in the game's options (Options.lua).
     button:SetAttribute("useOnKeyDown", false)
     button:SetAttribute("type1", "click")
     button:SetAttribute("type2", nil)
     button:SetAttribute("clickbutton", MainMenuBarBackpackButton)
-    -- Before the click: with an item on the cursor Tidy Pack puts it in the bags, and a right-click
-    -- with closed bags outside combat turns on type2 for a moment so the backpack opens before
-    -- the menu. Attributes can't change in combat.
+    -- Before the click: with an item on the cursor Tidy Pack puts it in the bags. Attributes can't
+    -- change in combat.
     local putItem = false
-    button:SetScript("PreClick", function(self, mouseButton)
+    button:SetScript("PreClick", function(self)
         putItem = false
         if InCombatLockdown() then
             return
         end
         putItem = GetCursorInfo() == "item" and ns.PutCursorItemInBags ~= nil
-        local bagOpen = ns.bagFrame and ns.bagFrame:IsShown()
         if putItem then
             self:SetAttribute("type1", nil)
             self:SetAttribute("type2", nil)
-        elseif mouseButton == "RightButton" and not bagOpen then
-            self:SetAttribute("type1", "click")
-            self:SetAttribute("type2", "click")
         else
             self:SetAttribute("type1", "click")
             self:SetAttribute("type2", nil)
@@ -188,10 +182,7 @@ ns.OnLoad(function()
             putItem = false
             ns.PutCursorItemInBags()
         elseif mouseButton == "RightButton" then
-            -- One frame later, when the bags the backpack button opened are shown.
-            C_Timer.After(0, function()
-                ns.OpenSettings()
-            end)
+            ns.OpenSettings()
         end
     end)
     button:SetScript("OnReceiveDrag", function()

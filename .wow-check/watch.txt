@@ -36,6 +36,7 @@ GamepadFrameControlsManagerMixin:HandlePopupHide -- gives the cursor back
 TabSystemButtonArtMixin:SetTabSelected -- the game disables the selected tab; with a controller Tabs.lua waits until the cursor has left the tabs
 
 # Secure clicks.
+FrameGlowMixin:OnLoad -- the controller's glow around the bag window; Layout.lua gives it the shape without the round icon
 SecureActionButton_OnClick -- the logo is a secure button of type "click"
 SECURE_ACTIONS.click -- how a secure "click" action reaches the game's backpack button
 

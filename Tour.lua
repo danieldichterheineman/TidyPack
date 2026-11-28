@@ -30,7 +30,7 @@ local function steps()
         },
         {
             target = function() return ns.gearButton end,
-            text = L["The gear button has your junk list, your own groups and the settings."],
+            text = L["The gear button opens Tidy Pack's options, with your junk list and your own groups."],
             point = HelpTip.Point.BottomEdgeCenter, alignment = HelpTip.Alignment.Right,
         },
         {

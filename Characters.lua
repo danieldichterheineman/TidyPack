@@ -317,20 +317,7 @@ local function askForgetCharacter(entry)
         end)
 end
 
--- Adds the submenu to the gear menu's Bag and bank (Options.lua): your other characters, the one
--- played most recently first. A click asks before anything is removed.
-function ns.AddForgetCharacterMenu(submenu)
-    submenu:CreateDivider()
-    local forget = submenu:CreateButton(L["Forget a Character"])
-    local list = getOtherCharacters()
-    if #list == 0 then
-        forget:SetEnabled(false)
-        return
-    end
-    for _, entry in ipairs(list) do
-        forget:CreateButton(entry.label, function()
-            askForgetCharacter(entry)
-            return MenuResponse.CloseAll -- the menu closes, so the question shows
-        end)
-    end
-end
+-- For Forget a Character on the options page (Options.lua): the list, and the question before anything
+-- is removed.
+ns.GetOtherCharacters = getOtherCharacters
+ns.AskForgetCharacter = askForgetCharacter

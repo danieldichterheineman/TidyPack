@@ -16,7 +16,7 @@ you do with an item – use, equip, sell, split, link – works as usual, also w
   slots are shown at the bottom left.
 - **Your own groups**: make groups like "Potions" or "Food & Drink" – Alt-click an item to put it
   in one, or add a whole type at once ("Add All "Potion" Items to Group"). Manage them from the
-  gear button, right in the bag window.
+  options page (the gear button opens it).
 - **Quests**: quest items show how many you have and need ("3/7") and which quest wants them. The
   Quests tab lists your quests with ready ones first – open a quest to see its items and what is
   still missing. Extra stacks of an item that a quest only needs some of can be sold.
@@ -27,7 +27,7 @@ you do with an item – use, equip, sell, split, link – works as usual, also w
   the next slot to buy (with its price), and how much room is left – point at "N free" for each bag.
 - **Bag and bank counts**: item tooltips show how many you have in your bags and in your bank
   ("Bags 12 · Bank 40 · Total 52"), and what your other characters on the same realm have – each
-  name in its class color. Gear button → Bag and bank → Forget a Character removes one you no
+  name in its class color. Forget a Character on the options page removes one you no
   longer play.
 - **Money on all characters**: point at your money in the bag window to see what each of your
   characters on the same realm has, the account bank and the total.
@@ -46,7 +46,7 @@ you do with an item – use, equip, sell, split, link – works as usual, also w
 - **Favorites**: keep items like your Hearthstone at the top.
 - **Locked items**: quest items, items your active quests ask for and items in the game's
   equipment sets can't be sold by mistake at a merchant. Their tooltip tells you why. You can
-  turn the locks off in the gear button's menu.
+  turn the locks off on the options page.
 - **Junk list**: whenever you loot an item on the list, Tidy Pack asks whether to delete it.
 - **Bags full**: when something can't be looted, Tidy Pack suggests an item to delete.
   Nothing is ever deleted until you press Delete.
@@ -57,37 +57,36 @@ you do with an item – use, equip, sell, split, link – works as usual, also w
 - **Questie support** (optional): items that quests you haven't taken yet will need get a
   yellow exclamation mark and are never suggested for deletion.
 - **Controller**: the cursor starts on your newest loot, LB and RB jump between groups, and
-  the D-pad moves to the nearest item. Move the cursor onto a tab to open it. The selected button
+  the D-pad moves row by row, like reading a page. Move the cursor onto a tab to open it. The selected button
   glows as under the mouse, and the Tidy Pack logo sits on the controller's own bag button. The
   Quests tab is hidden with a controller; quest items show in Bags.
 - **Your language**: Tidy Pack follows the game's language – English, Deutsch, Español,
-  Français, Italiano, Português, Русский, 한국어, 简体中文 or 繁體中文 – or the one you pick under
-  the gear button → Language or on the options page.
+  Français, Italiano, Português, Русский, 한국어, 简体中文 or 繁體中文 – or the one you pick on the
+  options page.
 
 ## How to use
 
 - **Item options**: hold Alt (Option on a Mac) to see a small "..." on every item, then
   Alt-click one for a menu: favorite, junk list and your own groups, or drop the item on the gear
   button.
-- **Gear button** (next to the close button): all options, in three menus (Show, Merchants and
-  loot, Bag and bank), plus your junk list and your own groups, which open in the bag window.
-- **Options page**: Esc → Options → the AddOns tab at the top → Tidy Pack has the same options and the language, also
-  with a controller, and under it About with a short guide and a link to updates.
+- **Options page**: click the gear button (next to the close button), or Esc → Options → the AddOns
+  tab at the top → Tidy Pack. It has every option and the language, buttons for your junk list and
+  your own groups (they open in the bag window), and Forget a Character. Under it, About has a short
+  guide and a link to updates. With a controller, open it from the game's menu.
 - **Quests tab**: click a heading to open it, then a quest to see its items. Not with a controller.
-- **Language**: gear button → Language. "Automatic" follows the game's language. Pick another, and
-  Tidy Pack asks to reload the interface; "Reload Now" switches, "Cancel" keeps the language you had.
-  On the options page, pick it in the Language list and press Reload Now under it.
-- **Settings**: right-click the Tidy Pack logo, or use `/tidypack` or the minimap's addon menu
-  with your bags open, for the gear button's menu. With your bags closed, `/tidypack` opens the
-  options page. With a controller, open it from the game's menu: Options → AddOns → Tidy Pack.
+- **Language**: on the options page, pick it in the Language list and press Reload Now under it.
+  "Automatic" follows the game's language.
+- **Settings**: the gear button, a right-click on the Tidy Pack logo, `/tidypack` and the minimap's
+  addon menu all open the options page. With a controller, open it from the game's menu: Options →
+  AddOns → Tidy Pack.
 
 ## Known limitations
 
 - Locks and the controller cursor can't change during combat. They catch up as soon as combat
   ends.
 - With a controller, A works on items, not on Tidy Pack's own buttons (the game allows it only on
-  items in the bag window): the gear button opens nothing, and the junk list and your own groups are
-  changed with the mouse.
+  items in the bag window): the gear button opens nothing, and the junk list, your own groups and
+  Forget a Character are for the mouse.
 - Quest locks match item names in the game's language.
 - The merchant's own "Sell All Junk" button sells every grey item. It doesn't know about
   Tidy Pack's locks or your junk list.

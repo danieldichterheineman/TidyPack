@@ -583,10 +583,10 @@ function ns.HidePanel()
     end
 end
 
--- The gear menu: open the junk list or the groups in the bags.
+-- The options page (Options.lua): open the junk list or the groups in the bags. The bags are never opened
+-- from addon code (see LogoButton.lua); if they are closed, the list shows when you open them.
 function ns.OpenPanel(view)
-    -- Only when the bags are open: they are never opened from addon code (see LogoButton.lua).
-    if not ns.bagFrame or not ns.bagFrame:IsShown() then
+    if not ns.bagFrame then
         return
     end
     if ns.SetView then

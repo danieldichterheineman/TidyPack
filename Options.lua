@@ -1,14 +1,14 @@
 -- TidyPack – Options.lua
--- The options are in two places, with the same words: under the gear button in the bag window (the
--- owner's wish 2026-11-12, sketch .design/sketch-settings-in-bag.html), and on Tidy Pack's page in the
--- game's options (Esc → Options → AddOns → Tidy Pack, 2026-11-28), which also works with a controller.
--- ns.optionMenus below becomes the gear's submenus Show, Merchants and loot and Bag and bank (Marks.lua)
--- and the page's checkboxes. The junk list and the groups open in the bag window (Panels.lua). Under the
--- page is a page about Tidy Pack: who made it, how to use it and where to find it (CurseForge).
--- Right-click on the logo opens the gear menu; /tidypack and the addon menu do so when the bags are
--- open, otherwise they open the page.
--- ⚠️ With a controller Tidy Pack opens neither the gear menu nor the game's options (Gamepad.lua): a line
---    in the chat and the gear's tooltip tell where the options are.
+-- The options are on Tidy Pack's page in the game's options (Esc → Options → AddOns → Tidy Pack), which
+-- also works with a controller. Since 2026-11-28 the bag window has no options of its own (the owner's
+-- wish: cleaner); with the mouse the gear opens this page (Marks.lua), as do a right-click on the logo,
+-- /tidypack and the addon menu. ns.optionMenus below becomes the page's checkboxes under its headings.
+-- At the top of the page: the junk list and the groups, which open in the bag window (Panels.lua); at the
+-- bottom: Forget a Character. Under the page is a page about Tidy Pack: who made it, how to use it and
+-- where to find it (CurseForge).
+-- ⚠️ With a controller Tidy Pack doesn't open the game's options (Gamepad.lua): a line in the chat and the
+--    gear's tooltip tell where they are. The junk list, the groups and Forget a Character don't show on the
+--    page then: the lists are for the mouse, and Forget asks with Tidy Pack's own question.
 
 local addonName, ns = ...
 local L = ns.L
@@ -22,11 +22,11 @@ local function refresh()
 end
 
 ---------------------------------------------------------------------------
--- The options in the gear menu
+-- The options
 ---------------------------------------------------------------------------
 -- key is the key in ns.db (Core.lua has the defaults). onChange runs after a change.
 -- enabled (a function) greys out the line when it can't be changed. A line with only section is a
--- small heading in the submenu (Show ▸ has eight options in three groups; review 2026-11-15).
+-- small heading (Show has eight options in three groups; review 2026-11-15).
 -- parent: on the page in the game's options the line is indented under that option and follows it.
 
 -- Built once the language is chosen (ns.OnLoad below), because this file loads before Tidy Pack
@@ -107,17 +107,6 @@ local function buildOptionMenus()
                         refresh()
                     end },
             },
-            -- At a banker: the game's own bank window, e.g. to buy a bank slot (Bank.lua). Always:
-            -- Forget a Character, for the counts on your other characters (Characters.lua).
-            extra = function(submenu)
-                if ns.IsAtBank and ns.IsAtBank() and ns.TakesOverBank and ns.TakesOverBank() then
-                    submenu:CreateCheckbox(L["Show the game's bank window"], ns.IsGameBankFrameShown,
-                        ns.ToggleGameBankFrame)
-                end
-                if ns.AddForgetCharacterMenu then
-                    ns.AddForgetCharacterMenu(submenu)
-                end
-            end,
         },
     }
 end
@@ -127,7 +116,7 @@ ns.OnLoad(function()
 end)
 
 ---------------------------------------------------------------------------
--- Open the options: the bags with the gear menu, or the page in the game's options
+-- Open the options: the page in the game's options
 ---------------------------------------------------------------------------
 
 local settingsCategory -- Tidy Pack's page in the game's options
@@ -139,37 +128,18 @@ function ns.OptionsHintText()
         GAMEMENU_OPTIONS or "Options", SETTINGS_TAB_ADDONS or "AddOns")
 end
 
--- Tidy Pack's page in the game's options. With a controller or in combat a line in the chat instead.
-local function openSettingsPage()
-    if InputUtil.IsGamepadUIEnabled() then
-        ns.Print(ns.OptionsHintText())
-    elseif settingsCategory and not InCombatLockdown() then
-        Settings.OpenToCategory(settingsCategory:GetID())
-    else
-        ns.Print(L["Open your bags, then use the gear button for Tidy Pack's options."])
-    end
-end
-
--- The gear menu when the bags are open, otherwise the page in the game's options (/tidypack, the
--- addon menu and the logo's right-click).
+-- Tidy Pack's page in the game's options (the gear, /tidypack, the addon menu and the logo's
+-- right-click). With a controller or in combat a line in the chat about where it is instead.
 -- ⚠️ The bags are never opened from here with OpenAllBags: opened from addon code, the game then
 -- blocks e.g. disenchanting the items in them (LogoButton.lua). A secure "Open Bags" button must not
 -- be on the page either: it makes the whole page protected in combat (issue #2) and can't be anchored
 -- to text lines. The logo opens the bags safely instead.
 function ns.OpenSettings()
-    if not ns.bagFrame then
-        return
+    if settingsCategory and not InputUtil.IsGamepadUIEnabled() and not InCombatLockdown() then
+        Settings.OpenToCategory(settingsCategory:GetID())
+    else
+        ns.Print(ns.OptionsHintText())
     end
-    if not ns.bagFrame:IsShown() then
-        openSettingsPage()
-        return
-    end
-    -- One frame later, when the window and the gear are shown.
-    C_Timer.After(0, function()
-        if ns.OpenGearMenu then
-            ns.OpenGearMenu()
-        end
-    end)
 end
 
 ---------------------------------------------------------------------------
@@ -178,9 +148,7 @@ end
 -- The game's own checkboxes and list (Settings.RegisterAddOnSetting). The game makes them through its
 -- secure path for addons (SettingsInbound in Blizzard_Settings_Shared) and saves the values straight in
 -- TidyPackDB, so they work with the mouse and with the controller's A like the game's own options.
--- The options come from ns.optionMenus, with the gear's small headings as headings. Only in the gear
--- menu: the junk list, the groups, the game's bank window at a banker and Forget a Character (it asks
--- with Tidy Pack's own question, outside the game's options).
+-- The options come from ns.optionMenus, with their small headings as headings.
 -- ⚠️ Not tried in the game (written 2026-11-28 from the game's code, build 1.60.1.71139).
 
 -- The setting's name in the game's list of all settings: unique, with the addon's name first.
@@ -205,8 +173,7 @@ end
 
 -- The language list and Reload Now under it. The choice is saved at once and shows after a reload;
 -- Reload Now can only be pressed while the chosen language doesn't show. As the list's child, the game
--- updates the button when the choice changes. (The gear menu asks with Tidy Pack's own question
--- instead, Marks.lua.)
+-- updates the button when the choice changes.
 local function addLanguage(category, layout)
     local setting = Settings.RegisterAddOnSetting(category, settingName("language"), "language", ns.db,
         Settings.VarType.String, L["Language"], ns.defaults.language)
@@ -241,9 +208,55 @@ local function addCheckbox(category, option)
     return Settings.CreateCheckbox(category, setting, option.tooltip)
 end
 
--- The page: the language at the top, then the options under the headings of the gear menu.
+-- Rows only for the mouse (see the top of the file). The game asks again each time the page shows.
+local function withMouse()
+    return not InputUtil.IsGamepadUIEnabled()
+end
+
+-- The junk list and the groups, at the top. They open in the bag window, which shows when the options
+-- close. Tidy Pack doesn't close the game's options itself: SettingsPanelMixin:Close saves every changed
+-- setting and the key bindings, which would then run in Tidy Pack's name.
+local function addLists(layout)
+    for _, list in ipairs({ { view = "junk", text = L["Junk List..."] }, { view = "groups", text = L["Groups..."] } }) do
+        local button = CreateSettingsButtonInitializer("", list.text, function()
+            if ns.OpenPanel then
+                ns.OpenPanel(list.view)
+            end
+            ns.Print(L["The list shows in your bag window. Close the options, and open your bags (B) if they're closed."])
+        end, nil, false)
+        button:AddShownPredicate(withMouse)
+        layout:AddInitializer(button)
+    end
+end
+
+-- Forget a Character, at the bottom: one row per other character, the one played most recently first,
+-- with Forget. It asks first (Characters.lua). Added at login, when Tidy Pack knows who you play.
+local function addForgetCharacters(layout)
+    local list = ns.GetOtherCharacters and ns.GetOtherCharacters() or {}
+    if #list == 0 then
+        return
+    end
+    local header = CreateSettingsListSectionHeaderInitializer(L["Forget a Character"])
+    header:AddShownPredicate(withMouse)
+    layout:AddInitializer(header)
+    for _, entry in ipairs(list) do
+        local row = CreateSettingsButtonInitializer(entry.label, L["Forget"], function()
+            ns.AskForgetCharacter(entry)
+        end, nil, false)
+        row:AddShownPredicate(function()
+            return withMouse() and ns.db.characters ~= nil and ns.db.characters[entry.key] ~= nil
+        end)
+        layout:AddInitializer(row)
+    end
+end
+
+local settingsLayout -- the page's list of rows, for Forget a Character at login
+
+-- The page: the lists and the language at the top, then the options under their headings.
 local function createSettingsPage()
     local category, layout = Settings.RegisterVerticalLayoutCategory(L["Tidy Pack"])
+    settingsLayout = layout
+    addLists(layout)
     if ns.LANGUAGES then
         addLanguage(category, layout)
     end
@@ -309,7 +322,7 @@ local function createAboutPage()
     how:SetText(ns.KeyText(table.concat({
         L["• Open your bags (B): your items are sorted into groups."],
         L["• Alt-click an item: favorite, junk list or group."],
-        L["• The gear button at the top of the bag window has every option, the junk list and your groups."],
+        L["• The gear button at the top of the bag window opens these options, with your junk list and your groups."],
         L["• The tabs above the bags: Bank (sorted at a banker) and Quests."],
     }, "\n")))
 
@@ -346,15 +359,9 @@ local function createAboutPage()
     -- No secure "Open Bags" button here: the game shows and moves this page in
     -- SettingsPanelMixin:DisplayLayout, and a secure button makes the whole page protected in combat
     -- (issue #2) and fails when anchored to text or to frames anchored to text.
-    local bagHint = page:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    bagHint:SetPoint("TOPLEFT", copyHint, "BOTTOMLEFT", 0, -20)
-    bagHint:SetPoint("RIGHT", page, "RIGHT", -20, 0)
-    bagHint:SetJustifyH("LEFT")
-    bagHint:SetText(L["Click the Tidy Pack logo or press B to open your bags, then use the gear button for options."])
-
     local tips = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
     tips:SetSize(150, 22)
-    tips:SetPoint("TOPLEFT", bagHint, "BOTTOMLEFT", 0, -14)
+    tips:SetPoint("TOPLEFT", copyHint, "BOTTOMLEFT", 0, -20)
     tips:SetText(L["Show Tips Again"])
     ns.FitButtonText(tips, 150)
     tips:SetScript("OnClick", function()
@@ -374,6 +381,10 @@ ns.OnLoad(function()
     settingsCategory = createSettingsPage()
     Settings.RegisterCanvasLayoutSubcategory(settingsCategory, createAboutPage(), L["About"])
     Settings.RegisterAddOnCategory(settingsCategory)
+    -- After Characters.lua's PLAYER_LOGIN (registered earlier), so it knows which character you play.
+    ns.RegisterEvent("PLAYER_LOGIN", function()
+        addForgetCharacters(settingsLayout)
+    end)
 end)
 
 ---------------------------------------------------------------------------

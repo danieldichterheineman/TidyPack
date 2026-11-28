@@ -50,7 +50,6 @@ end
 local function takesOverBank()
     return ns.db.bankTab ~= false and not InputUtil.IsGamepadUIEnabled()
 end
-ns.TakesOverBank = takesOverBank -- the gear menu (Marks.lua)
 
 -- WoW Forever's bank (Camelot/BankFrame.lua in the game's code): "tab" 1 is the main bank (28 slots),
 -- and tabs 2 to FetchMaxNumBankTabs are the bank's bag slots, bought one at a time. A bought slot is a
