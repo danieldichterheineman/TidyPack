@@ -99,6 +99,13 @@ controller. The rules below each come from a real problem.
    item per press; nothing runs between the click and the delete, and the panel hides when combat
    starts.
 10. **Texts are built when used, not when a file loads** (section 7, Languages).
+11. **With a controller the game's cursor code never reads or runs anything of Tidy Pack's.** No
+    fields for the cursor or the button hints on own buttons (`buttonContext`, `isBag`: with them
+    the game blocked `SetPreferredGamepadInteractTarget`, `Logs/taint.log` 2026-11-28). Never enable or
+    disable the button under the cursor (the cursor's `TrackButtonEnabledState` then runs in Tidy
+    Pack's name; selecting a tab disables it, so `Tabs.lua` waits until the cursor leaves the tabs).
+    No menu and no game window opened from Tidy Pack's code (a menu's close was blocked, Menu.lua).
+    Changes after the cursor's `SelectButton` wait a frame (`C_Timer.After(0)`).
 
 The hooks Tidy Pack uses:
 - `UpdateFrameSize`, `UpdateItemLayout`, `UpdateItems`, `UpdateName`, `UpdateCurrencyFrames` on the
@@ -108,7 +115,7 @@ The hooks Tidy Pack uses:
 - `OnHide`: the group New is forgotten.
 - `EventRegistry` callback `ContainerFrameItemButton.OnItemClicked` (the end of the game's click on
   an item): bag swaps (`BagSwap.lua`).
-- Each tab's `OnEnter` (`HookScript`): holding an item over a tab switches to it.
+- Each tab's `OnEnter` (`HookScript`): holding an item over a tab with the mouse switches to it.
 - Each item button's `OnClick` (`HookScript`, once per button): Alt-click opens the item menu.
 - `UpdateQuestItem` per button: hides the game's yellow quest border.
 - `UpdateContainerFrameAnchors`: moves the reagent bag window away.
@@ -117,7 +124,10 @@ The hooks Tidy Pack uses:
   `BagItemAutoSortButton:Show`, the money frame's border `Show`: hide the game's parts Tidy Pack
   replaces.
 - `TooltipDataProcessor.AddTooltipPostCall` (items): quest, lock, group and count lines.
-- `SmartNavigation:SetUseGridNavigation` and `SelectButton`: the controller cursor (`Gamepad.lua`).
+- `SmartNavigation:SetUseGridNavigation` and `SelectButton`: the controller cursor (`Gamepad.lua`);
+  after every `SelectButton` the tab under the cursor shows (`Tabs.lua`) and the Quests tab scrolls
+  (`QuestsView.lua`).
+- `OnShow` on the bag frame: a tab that waited is marked (`Tabs.lua`).
 
 ## 4. Features
 
@@ -167,20 +177,17 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
   item on the cursor: Add to Favorites / Junk List / Group ▸ / Add All "type" Items to Group ▸.
   Without: Junk List…, Groups…, Show ▸ (headings On items, In tooltips, In the window), Merchants and
   loot ▸, Bag and bank ▸, Language ▸, Show Tips Again. Checkboxes keep the menu open.
-- ⚠️ With a controller the gear opens the options panel instead (`OptionsPanel.lua`, owner's wish
-  2026-11-17, sketch `.design/sketch-options-panel.html`): the same content as the menu in a scrolling
-  list (no "Add All type" for a held item – favorite, junk list and groups only). No heading line,
-  icon or Done; the top buttons Junk List, Groups, Language (its own page; the button then says
-  Options and goes back) and Show Tips Again stand at the top; the options in two columns (Show left,
-  the rest right) or one when the texts don't fit (owner's wish 2026-11-17, sketch
-  `.design/sketch-options-panel-2.html`, B). The top buttons are centered. No own D-pad jumps: jumps set
-  with `SmartNavigation_AddJumpNavigationOverride` made the cursor the addon's, and X (Use) on an item
-  was then blocked (2026-11-17); the game's own 45-degree rule decides. Text sizes: headings GameFontNormal, options GameFontHighlight
-  (as the group rows), small headings GameFontDisableSmall; the junk list's checkboxes match.
+- ⚠️ With a controller the gear opens nothing: A only clicks items in the bag window, and a menu
+  Tidy Pack opens with a controller is blocked by the game. Its tooltip and a chat line say where the
+  options are: the game's menu → Options → AddOns → Tidy Pack (`ns.OptionsHintText`, with the game's
+  own words for its buttons). The junk list and the groups are for the mouse (2026-11-28). The
+  options panel for the controller (`OptionsPanel.lua`, 2026-11-17, sketches
+  `.design/sketch-options-panel*.html`) is removed; the junk list's checkboxes keep its text size
+  (GameFontHighlight, as the group rows).
 - ⚠️ Selected button with a controller, in the bag window: a yellow frame (`updateSelectionMarker` in
   `Gamepad.lua`) instead of the game's arrow (`SmartNavigation.Pointer` made invisible) and glow
   (`SetHighlightLocked(false)`); outside the bag window the game's own look (owner's wish
-  2026-11-17, not tried). The panel was tried 2026-11-17.
+  2026-11-17, not tried).
 - ✅ Alt-click (Option-click on a Mac) an item for the same menu; "..." on every item while Alt is
   held; a tooltip line says so.
 - ✅ Favorites and the junk list (per account, by item id). Junk list items get the game's junk coin,
@@ -239,7 +246,10 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
 - ⚠️ Quest items show "3/7" (green when done); the tooltip says which quest. Extra stacks beyond
   what a quest needs are normal items and can be sold.
 - ⚠️ Quests tab: ready quests first, then in progress, then other quest items; a heading or quest
-  opens with a click; scrolls with the mouse wheel; a dot on the tab when a quest is ready.
+  opens with a click; scrolls with the mouse wheel; a dot on the tab when a quest is ready. With a
+  controller everything is open (no plus or minus), and the list scrolls one part at a time when the
+  cursor reaches the last or first part that shows; the cursor stays on its quest
+  (`ns.OnCursorInQuests`, 2026-11-28, not tried).
 - ⚠️ "Quest items in Bags" off: the Bags tab shows one line with how many slots they use.
 - ⚠️ With Questie (QuestieDB, optional): a yellow exclamation mark on items that quests you can take
   now or within 5 levels will need, and "Needed later for: …". Without Questie: one chat line, once.
@@ -249,15 +259,20 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
 - ⚠️ Languages (section 7).
 - ✅ First-time guide (`Tour.lua`): four tips – Alt-click, the gear, the Bank tab, the Quests tab.
   Not shown with a controller or with the game's tips turned off. Gear → Show Tips Again.
-- ✅ Tidy Pack's page in Esc → Options → AddOns: logo, version, author, short help, a link to copy,
-  Show Tips Again.
+- ⚠️ Tidy Pack's page in Esc → Options → AddOns (2026-11-28, not tried): the language list with
+  Reload Now under it, then every option in `ns.optionMenus` as the game's own checkboxes
+  (`Settings.RegisterAddOnSetting`, saved straight in `TidyPackDB`) under the gear menu's headings;
+  "Other characters" is indented under "Bag and bank counts". Not on the page: the junk list, the
+  groups, the game's bank window and Forget a Character (gear menu only). Under it, About: logo,
+  version, author, short help, a link to copy, Show Tips Again. Works with a controller; Tidy Pack
+  never opens it with one (the game's menu does).
 - ⚠️ Controller cursor (`Gamepad.lua`): starts on the newest loot, LB/RB jump between groups, the
-  D-pad goes to the nearest item, never stays on a hidden button. A clicks Tidy Pack's own buttons
-  (tabs, gear, panels, Quests tab, bottom row, headings; no game menu may open from that click – the
-  gear menu opened so was blocked by the game 2026-11-17): they get `buttonContext =
-  "ButtonContext_OpenBagDropdownSettings"` and `isBag = true` (`ns.AddGamepadRoot`), because the bag
-  window's A works only on items and bags (2026-11-17, not tried). The drop area is hidden from the
-  cursor (`SmartNavigation_MarkFrameIgnored`). The Bank tab at a banker uses the game's window (issue #6).
+  D-pad goes to the nearest item, never stays on a hidden button. A works only on items and bags (the
+  game's own bindings). A tab shows when the cursor moves onto it, one frame later, with the tab
+  sound; the tab row marks it when the cursor leaves the tabs (`Tabs.lua`, 2026-11-28, not tried).
+  The A-marks on Tidy Pack's own buttons (`buttonContext`, `isBag`, `ns.AddGamepadRoot`, 2026-11-17)
+  are removed (rule 11). The drop area is hidden from the cursor (`SmartNavigation_MarkFrameIgnored`).
+  The Bank tab at a banker uses the game's window (issue #6).
 - Removed: the Sets tab (2026-11-14, the game's Equipment Manager does the job; old "TP" macros print
   a line), Tidy Pack's own Sell Junk button (2026-11-09).
 
@@ -300,7 +315,8 @@ with a default need no migration; a key that is removed or changes meaning needs
   (`ns.ApplySearchHighlights`). (1,600 lines; split 2026-11-17,
   section 10.)
 - `Tabs.lua` – the tabs Bags, Bank and Quests and the switch between views (`ns.SetView`,
-  `ns.GetView`); loads right after `Layout.lua`.
+  `ns.GetView`), and with a controller the tab under the cursor (`ns.OnCursorOnTab`); loads right
+  after `Layout.lua`.
 - `GameWindow.lua` – the game's own windows around the bags: the reagent bag's window put away,
   the bags' size at a banker (`ns.KeepBagScaleAtBank`), the sort button and bag menu hidden.
 - `BottomRow.lua` – the bottom row: "N free" and its tooltip (`ns.UpdateFreeText`), the taller money
@@ -309,24 +325,23 @@ with a default need no migration; a key that is removed or changes meaning needs
 - `ItemMarks.lua` – marks on the item buttons: item level, BoE, upgrade arrow, locks, the Alt "..."
   and empty-slot counts (`ns.UpdateItemMarks`, `ns.SetButtonLocked`); the tables `extras`,
   `lockedButtons` and `disabledButtons` are created in `Layout.lua` and shared in `ns.layout`.
-- `OptionsPanel.lua` – the options as a panel for the controller (the view "options" in `Panels.lua`):
-  everything in the gear menu, and a held item's favorite, junk and groups. The gear's `SetMenuOpen`
-  opens it with a controller (`Marks.lua`).
 - `Search.lua` – the search box in the title bar (`ns.WantSearchBox`, `ns.SyncSearchBox`,
   `ns.PositionSearchBox`); the glow on matches stays in `Layout.lua`.
 - `Bank.lua` – the Bank tab, saved bank, the bank's slots and bags, the game's bank window.
 - `Characters.lua` – counts in item tooltips, for this character and your other characters; the
   money's tooltip; Forget a Character.
-- `QuestsView.lua` – the Quests tab.
+- `QuestsView.lua` – the Quests tab; with a controller all open and scrolling with the cursor
+  (`ns.OnCursorInQuests`).
 - `Marks.lua` – favorites, junk list marks, Alt-click, the gear button and its menu, Language ▸.
 - `Panels.lua` – the junk list and own groups in the bag window.
 - `Tour.lua` – the first-time guide.
 - `LogoButton.lua` – the logo instead of the game's bag bar.
 - `Junk.lua` – what counts as junk (`ns.GetJunkKind`).
 - `MakeRoom.lua` – the delete questions (junk list loot, full bags).
-- `Options.lua` – the gear menu's options (`ns.optionMenus`), the options page, `/tidypack`, the
-  addon menu.
-- `Gamepad.lua` – the controller cursor, cursor locks, button icons in text.
+- `Options.lua` – the options (`ns.optionMenus`) for the gear menu and for Tidy Pack's page in the
+  game's options, the About page under it, `/tidypack`, the addon menu.
+- `Gamepad.lua` – the controller cursor and cursor locks; after every cursor move it calls
+  `Tabs.lua` and `QuestsView.lua`.
 - `Media/Logo.tga` – the logo in the game (made from `.design/logo.png`).
 - `.wow-check/` – patch-check baseline and watch list.
 - `.design/` – sketches (HTML and PNG), logo sources, CurseForge texts; never in the zip.
@@ -340,7 +355,9 @@ with a default need no migration; a key that is removed or changes meaning needs
   the interface, so choosing a language asks first (Tidy Pack's own dialog, `ns.ShowDialog`): "Reload
   Now" saves the choice and reloads (`C_UI.Reload`), "Cancel" changes nothing (the owner's wish
   2026-11-15). A choice that shows the same language is saved without asking. The dialog's buttons
-  and height follow the text, so long translations fit.
+  and height follow the text, so long translations fit. On Tidy Pack's page in the game's options the
+  choice is saved at once; a chat line says it shows after a reload, and Reload Now under the list
+  reloads (2026-11-28).
 - The English text is the key: `L["English text"]`. `L` looks up the translation every time a text
   is used. Never build texts when a file loads; `ns.groupNames` and `ns.optionMenus` are (re)built in
   `ns.OnLoad`, and `Core.lua` calls `ns.SetLanguage` before every `ns.OnLoad`.
@@ -457,27 +474,31 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
 **Guide and options page**
 29. Gear → Show Tips Again, reopen the bags: four tips – an item, the gear, the Bank tab, the Quests
     tab; Next goes on, Got it ends.
-30. Esc → Options → AddOns → Tidy Pack: logo, version, help, link (click, Cmd+C); opens in combat
-    without "Interface action failed". `/tidypack` with bags closed opens this page; with bags open,
-    the gear menu. An old "TP" set macro prints the Equipment Manager line.
+30. Esc → Options → AddOns → Tidy Pack: the language list and every option under the gear menu's
+    headings. Tick and untick a few (Item level and BoE, Search box, Show by bag): the bags change at
+    once, and the gear menu shows the same. "Other characters" greys out with "Bag and bank counts"
+    off; "Marks for later quests" is grey without Questie. Pick another language: a chat line, and
+    Reload Now under the list can be pressed and switches. Defaults resets everything. About (under
+    Tidy Pack): logo, version, help, link (click, Cmd+C), Show Tips Again; opens in combat without
+    "Interface action failed". `/tidypack` with bags closed opens the page; with bags open, the gear
+    menu. An old "TP" set macro prints the Equipment Manager line.
 
 **Controller**
 31. Loot and open the bags: the cursor is on the new item (else the first item), never on an empty or
     hidden spot. LB/RB jump between groups; the D-pad goes to the nearest item. Use, Equip, Sell,
-    Split work; after selling, the cursor is on the item that took its place. Pick up an item with A
-    and drop it on the gear (its tooltip shows A). At a merchant A and X do nothing on locked items.
-    No "Interface action failed". Keys show in Keys.
-    Move the cursor up to the tabs and press A: the tab changes. The gear: A opens the options panel
-    (no game menu, nothing blocked); A ticks options, the list scrolls with the cursor, Done goes back,
-    a language asks Reload Now/Cancel (does the cursor reach the question?), Forget asks too. Pick
-    up an item, A on the gear: the panel starts with the item (favorite, junk list, groups). The cursor
-    reaches every button and checkbox with the D-pad (the game's own rule; no own jumps). Everywhere in the bag window a yellow
-    frame shows where the cursor is, with no arrow and no glow; outside the bags the game's arrow. Language opens its
-    own page; the button then says Options and goes back. Close the bags or pick a tab to leave. Move around with the D-pad, then press X
-    (Use) and disenchant on items – nothing blocked. Junk list and groups: A on Done, rows and checkboxes. Quests tab: A
-    opens headings and quests. The bottom row: the cursor shows the bags' tooltips. The cursor never
-    stops on the empty background. After switching tabs with A: disenchant and use items – nothing
-    blocked (`/console taintLog 1`, then `Logs/taint.log` has no lines about TidyPack).
+    Split work; after selling, the cursor is on the item that took its place. At a merchant A and X
+    do nothing on locked items. No "Interface action failed". Keys show in Keys. A yellow frame shows
+    where the cursor is in the bag window, with no arrow and no glow; outside the bags the game's arrow.
+    Tabs: move the cursor up onto Bank, then Quests: each shows at once with the tab sound, and the
+    tab row marks it when the cursor goes down into it. Back to Bags the same way.
+    The gear: its tooltip says where the options are, and A does nothing. The game's menu → Options →
+    AddOns → Tidy Pack: the cursor reaches the language list, Reload Now and every checkbox, and A
+    changes them. `/tidypack` prints where the options are instead of opening anything.
+    Quests tab: every heading and quest is open, with no plus or minus. Move down past the last line
+    that shows: the list scrolls one part at a time and the cursor stays on its quest; the same up.
+    The bottom row: the cursor shows the bags' tooltips. The cursor never stops on the empty
+    background. With `/console taintLog 1`: move around, switch tabs, X (Use), Y (More), disenchant,
+    and use the options page; then `/reload` – `Logs/taint.log` has no lines about TidyPack.
 
 **Combat and performance**
 32. In combat (training dummy): use a potion from the bags; the window updates while looting; with a
@@ -514,8 +535,10 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
   (`.design/curseforge-page.md`) and Description (`README.md`), and add new images. CurseForge
   approved the file the same day.
 - **1.3.0** (2026-11-28) is prepared: the controller work from 2026-11-17 (logo on the controller's
-  bag button, "N free", A on own buttons, the options panel, the yellow frame, larger text; no own
-  D-pad jumps). The game's 1.60.1.71139 (checked 2026-11-28 with `check-game.mjs --fetch`) changed
+  bag button, "N free", the yellow frame, larger text) and from 2026-11-28 (tabs that change under the
+  cursor, the Quests tab open and scrolling, every option on Tidy Pack's page in the game's options;
+  no A-marks, no options panel and no menus with a controller). It waits for the owner's test with
+  the taint log (test 31). The game's 1.60.1.71139 (checked 2026-11-28 with `check-game.mjs --fetch`) changed
   `SmartNavigationMixin:SelectFirstButton` (now checks that the last or target button is valid) and
   removed `ContainerFrameCombinedBagsMixin:ApplySmartNavOverrideForLeftmostButton`; Tidy Pack calls
   neither, so nothing to change.
@@ -553,19 +576,28 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
 - 2026-11-09: Tabs like the spellbook (`TabSystemTemplate` + `TabSystemTopButtonTemplate`), above the
   window's top edge, all the same size; all tabs share one height (`sharedHeight`), set by Bags.
 - 2026-11-11: The logo replaces the game's bag bar; bags are swapped in the bag row.
-- 2026-11-12: All options in the gear menu; the game's options page only informs.
+- 2026-11-12: All options in the gear menu; the game's options page only informs (changed
+  2026-11-28: the page has every option too).
 - 2026-11-14: Solid window background; the Sets tab removed; the window opens on Bags.
 - 2026-11-15: Languages (section 7); Show ▸ with headings; the guide shows the Bank tab; the Bank
   tab's bottom row shows the bank's slots, and "+" sends you to the game's bank window to buy; counts
   on your other characters in item tooltips, with an option and Forget a Character (still no
   browsing of other characters' bags); the money's tooltip for all characters; the game's bank window
   is made invisible as soon as it shows (it flashed for a frame).
+- 2026-11-28: With a controller nothing of Tidy Pack's is read or run by the game's cursor code
+  (rule 11): no A on Tidy Pack's own buttons, the tabs change when the cursor moves onto them, the
+  options are on Tidy Pack's page in the game's options (the game's menu opens it), and the Quests
+  tab is open and scrolls with the cursor. The junk list and the groups are for the mouse for now;
+  the options panel in the bag window (2026-11-17) is removed. LB/RB for the tabs can't be done
+  safely (`EnableGamePadButton` is protected, own bindings are rejected, and the game's LB/RB work
+  only on items).
 
 **Open ideas** (proposed, not decided)
 - Counts on other characters: mail, worn items and the account bank too.
 - The account (warband) bank in the Bank tab – Forever has it (`Enum.BankType.Account` in
   `Camelot/BankFrame.lua`).
-- Controller access to the Bank tab and the panels (issue #6).
+- Controller access to the Bank tab, the junk list and the groups (issue #6), without A on own
+  buttons (rule 11).
 - Split `Layout.lua` into smaller files (owner's yes 2026-11-17), one step at a time, each tried
   in the game: 1 `Tabs.lua` (tried 2026-11-17), 2 `GameWindow.lua` (tried 2026-11-17), 3 `BottomRow.lua` (tried 2026-11-17),
   4 `ItemMarks.lua` (tried 2026-11-17), 5 `Search.lua` (tried 2026-11-17). Code moves unchanged; shared parts go through `ns.layout`.

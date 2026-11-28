@@ -34,13 +34,13 @@ an item – use, equip, sell, split, link – works as usual, also with a contro
   your other characters on the same realm have. Point at your money for everyone's money and the
   total.
 - **Locks:** quest items, items your quests ask for and items in the game's equipment sets can't
-  be sold by mistake at a merchant (can be turned off in the gear button's menu).
+  be sold by mistake at a merchant (can be turned off in the options).
 - **Junk list and full bags:** Tidy Pack asks before deleting anything, and only when you
   press Delete.
 - **Your bags at a glance:** the Tidy Pack logo replaces the game's bag buttons, and your bags
   are shown at the bottom of the bag window – drop a bigger bag on one to swap it.
-- **Favorites, upgrade arrows, item level and BoE, Questie hints and full controller support.**
-- **In the game's eleven languages**, following the game or picked in the gear button's menu
+- **Favorites, upgrade arrows, item level and BoE, Questie hints and controller support.**
+- **In the game's eleven languages**, following the game or picked in the options
   (machine-translated – corrections welcome).
 
 The complete list, usage and known limitations are in [README.md](../README.md), which is also

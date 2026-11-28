@@ -3,14 +3,19 @@
 ## 1.3.0 (2026-11-28)
 
 ### New
-- With a controller, the gear button opens Tidy Pack's options as a list in the bag window – all
-  options in two columns, the junk list, your groups, Forget a Character and the language (on its
-  own page). Hold an item on the cursor when you press the gear to favorite it, mark it as junk
-  or put it in your groups.
+- Every option is now also on Tidy Pack's page in the game's options (Esc → Options → AddOns →
+  Tidy Pack): all checkboxes, grouped as in the gear button's menu, and the language. The page about
+  Tidy Pack (version, guide, link and Show Tips Again) is right under it, as About.
+- With a controller, a tab opens as soon as you move the cursor onto it – no button needed.
+- With a controller, the Quests tab shows every quest open, and the list scrolls along with the
+  cursor.
 - With a controller, a yellow frame shows where the cursor is in the bag window, instead of the
   game's arrow and glow.
 
 ### Changed
+- With a controller, the gear button doesn't open a menu. Its tooltip says where the options are,
+  and the options page works with the controller. The junk list and your own groups are changed
+  with the mouse.
 - The junk list's checkboxes use the same text size as the rest of the panels.
 
 ### Fixed
@@ -18,11 +23,9 @@
   buttons are. It is on the controller's own bag button instead, which opens your bags as before.
 - With a controller, the free-slot count and your bags show at the bottom of the bag window too.
   With "Show by bag" there was no count at all.
-- With a controller, A now works on the tabs, the gear button, the junk list and groups, the Quests
-  tab and the row at the bottom, and the cursor no longer stops on the empty background.
-- With a controller, Tidy Pack never opens a menu (the game then blocked its own controller
-  functions when the menu closed): the gear, /tidypack and an item dropped on the gear open the
-  options panel instead.
+- With a controller, the cursor no longer stops on the empty background.
+- With a controller, Tidy Pack no longer makes the game block its own controller functions
+  ("TidyPack has been blocked from an action").
 
 ## 1.2.0 (2026-11-15)
 

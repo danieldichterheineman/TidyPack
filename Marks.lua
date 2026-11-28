@@ -9,8 +9,10 @@
 --   - Mouse: Alt-click an item for its menu (favorite, junk list, own groups). The game's click
 --     does nothing with Alt held (in Forever Alt is only bound to spells and equipment
 --     menus, see Bindings_Camelot.xml in the game's code).
---   - Mouse and controller: drop the item on the gear at the top right. The game's own menu
---     then asks whether it should be a favorite, go on the junk list or into an own group.
+--   - Mouse: drop the item on the gear at the top right. The game's own menu then asks whether
+--     it should be a favorite, go on the junk list or into an own group.
+--   - Not with a controller: A only clicks items in the bag window, and the game blocks menus
+--     that Tidy Pack opens with a controller (Gamepad.lua).
 --   - The junk list also has its own view in the bags (Panels.lua).
 -- The same choice again removes the mark. An item can't be both a favorite and on the junk
 -- list.
@@ -156,11 +158,11 @@ local function languageName(code)
     return code
 end
 
-ns.LanguageName = languageName -- also the options panel (OptionsPanel.lua)
+ns.LanguageName = languageName -- also the page in the game's options (Options.lua)
 
 -- Picks a language: saved at once if it shows the same language, otherwise only after Reload Now.
--- Returns true when the question was shown. Also used by the options panel (OptionsPanel.lua).
-function ns.ChooseLanguage(choice)
+-- Returns true when the question was shown.
+local function chooseLanguage(choice)
     local newLanguage = ns.ResolveLanguage(choice)
     if newLanguage == ns.language then
         ns.db.language = choice -- nothing to reload: the same language shows
@@ -181,7 +183,7 @@ local function addLanguageMenu(rootDescription)
         return (ns.db.language or "auto") == choice
     end
     local function setSelected(choice)
-        if ns.ChooseLanguage(choice) then
+        if chooseLanguage(choice) then
             return MenuResponse.CloseAll -- the menu closes, so the question shows
         end
         return MenuResponse.Refresh
@@ -274,18 +276,16 @@ showItemMenu = function(button, itemID)
     end)
 end
 
--- The tooltip follows how you play: with a controller there is no Alt-click, but there is the A
--- button (the game shows the symbol your controller has).
+-- The tooltip follows how you play: with a controller the gear opens nothing (see OpenMenu below), so
+-- the tooltip tells where the options are.
 local function showTooltip(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     -- The same style as Tidy Pack's other buttons: a title, a line about what it is, a line about how.
     GameTooltip_SetTitle(GameTooltip, L["Tidy Pack"])
-    GameTooltip_AddNormalLine(GameTooltip, L["Options, your junk list and your own groups."])
     if InputUtil.IsGamepadUIEnabled() then
-        local icon = ns.GamepadIcon and ns.GamepadIcon(GAMEPAD_FACE_BOTTOM) or ""
-        local text = L["Pick up an item and drop it here for its options."]
-        GameTooltip_AddInstructionLine(GameTooltip, icon ~= "" and (icon .. " " .. text) or text)
+        GameTooltip_AddNormalLine(GameTooltip, ns.OptionsHintText())
     else
+        GameTooltip_AddNormalLine(GameTooltip, L["Options, your junk list and your own groups."])
         GameTooltip_AddInstructionLine(GameTooltip, ns.KeyText(L["Drop an item here, or Alt-click one, for its options."]))
     end
     GameTooltip:Show()
@@ -308,17 +308,12 @@ ns.OnLoad(function()
         return
     end
 
-    -- The gear is Tidy Pack's only button in the window. It is the game's own menu button (DropdownButton), so the menu opens under it and works
-    -- with a controller like the game's own menus.
+    -- The gear is Tidy Pack's only button in the window. It is the game's own menu button (DropdownButton), so the menu opens under it.
     gearButton = CreateFrame("DropdownButton", nil, bagFrame)
     ns.gearButton = gearButton -- the guide in Tour.lua points at it
-    -- With a controller A clicks the gear (Gamepad.lua), and the gear then opens the options panel
-    -- (OptionsPanel.lua) instead of the game's menu: the menu opened from that click was blocked by the
-    -- game (2026-11-17), because the game hooks its cursor into a new menu with functions only its own
-    -- code may call. See SetMenuOpen below.
-    if ns.AddGamepadRoot then
-        ns.AddGamepadRoot(gearButton)
-    end
+    -- With a controller the gear opens nothing: A only clicks items in the bag window, and the game blocks
+    -- a menu Tidy Pack opens with a controller (Gamepad.lua). Its tooltip tells where the options are
+    -- (showTooltip above), and OpenMenu below says the same in the chat.
     gearButton:SetSize(BUTTON_SIZE, BUTTON_SIZE)
     -- The window header (title bar) is its own frame on top of the window; the gear must be above it,
     -- otherwise it hides behind the title bar.
@@ -359,14 +354,14 @@ ns.OnLoad(function()
     gearButton:SetupMenu(buildMenu)
     -- Every way the gear's menu opens goes through OpenMenu: a click (DropdownButtonMixin:SetMenuOpen),
     -- an item dropped on the gear, the logo's right-click, /tidypack and the addon menu
-    -- (ns.OpenGearMenu). With a controller the options panel opens instead: a menu Tidy Pack opened
-    -- with the controller made the game block its controller functions when the menu closed
-    -- (taint.log 2026-11-28: SetPreferredGamepadInteractTarget, from Menu.lua's close). With the
-    -- mouse the menu opens as before.
+    -- (ns.OpenGearMenu). With a controller no menu opens, only a line in the chat about where the
+    -- options are: a menu Tidy Pack opened with the controller made the game block its controller
+    -- functions when the menu closed (taint.log 2026-11-28: SetPreferredGamepadInteractTarget, from
+    -- Menu.lua's close). With the mouse the menu opens as before.
     local openMenu = gearButton.OpenMenu
     gearButton.OpenMenu = function(self, ...)
-        if InputUtil.IsGamepadUIEnabled() and ns.OpenOptionsPanel then
-            ns.OpenOptionsPanel()
+        if InputUtil.IsGamepadUIEnabled() then
+            ns.Print(ns.OptionsHintText())
             return
         end
         return openMenu(self, ...)

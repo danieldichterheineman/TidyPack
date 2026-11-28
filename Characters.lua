@@ -287,11 +287,9 @@ end)
 -- Gear → Bag and bank → Forget a Character
 ---------------------------------------------------------------------------
 
--- Adds the submenu to the gear menu's Bag and bank (Options.lua): your other characters, the one
--- played most recently first. A click asks before anything is removed.
 -- Your other characters, the one played most recently first: { key, name, label } where label has the
--- class color and when you last played. Also the options panel (OptionsPanel.lua).
-function ns.GetOtherCharacters()
+-- class color and when you last played.
+local function getOtherCharacters()
     local list = {}
     for key, character in pairs(ns.db.characters or {}) do
         if key ~= myKey then
@@ -311,28 +309,27 @@ function ns.GetOtherCharacters()
     return list
 end
 
--- Asks before a character is forgotten; onForgotten runs after Forget.
-function ns.AskForgetCharacter(entry, onForgotten)
+-- Asks before a character is forgotten.
+local function askForgetCharacter(entry)
     ns.ShowDialog(L["Forget %s? Tidy Pack stops showing the character's items until you log in with it again."]
         :format(entry.name), L["Forget"], false, nil, function()
             ns.db.characters[entry.key] = nil
-            if onForgotten then
-                onForgotten()
-            end
         end)
 end
 
+-- Adds the submenu to the gear menu's Bag and bank (Options.lua): your other characters, the one
+-- played most recently first. A click asks before anything is removed.
 function ns.AddForgetCharacterMenu(submenu)
     submenu:CreateDivider()
     local forget = submenu:CreateButton(L["Forget a Character"])
-    local list = ns.GetOtherCharacters()
+    local list = getOtherCharacters()
     if #list == 0 then
         forget:SetEnabled(false)
         return
     end
     for _, entry in ipairs(list) do
         forget:CreateButton(entry.label, function()
-            ns.AskForgetCharacter(entry)
+            askForgetCharacter(entry)
             return MenuResponse.CloseAll -- the menu closes, so the question shows
         end)
     end

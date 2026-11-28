@@ -57,32 +57,38 @@ you do with an item – use, equip, sell, split, link – works as usual, also w
 - **Questie support** (optional): items that quests you haven't taken yet will need get a
   yellow exclamation mark and are never suggested for deletion.
 - **Controller**: the cursor starts on your newest loot, LB and RB jump between groups, and
-  the D-pad moves to the nearest item. A yellow frame shows where you are, A works on Tidy Pack's
-  own buttons, and the gear opens all options as a list in the bag window. The Tidy Pack logo sits
-  on the controller's own bag button.
+  the D-pad moves to the nearest item. Move the cursor onto a tab to open it, and the Quests tab
+  shows every quest open and scrolls with the cursor. A yellow frame shows where you are, and the
+  Tidy Pack logo sits on the controller's own bag button.
 - **Your language**: Tidy Pack follows the game's language – English, Deutsch, Español,
   Français, Italiano, Português, Русский, 한국어, 简体中文 or 繁體中文 – or the one you pick under
-  the gear button → Language.
+  the gear button → Language or on the options page.
 
 ## How to use
 
 - **Item options**: hold Alt (Option on a Mac) to see a small "..." on every item, then
-  Alt-click one for a menu: favorite, junk list and your own groups. With a controller, pick the
-  item up and drop it on the gear button.
+  Alt-click one for a menu: favorite, junk list and your own groups, or drop the item on the gear
+  button.
 - **Gear button** (next to the close button): all options, in three menus (Show, Merchants and
-  loot, Bag and bank), plus your junk list and your own groups, which open in the bag window. With a
-  controller the gear opens the same options as a list in the bag window.
-- **Quests tab**: click a heading to open it, then a quest to see its items.
+  loot, Bag and bank), plus your junk list and your own groups, which open in the bag window.
+- **Options page**: Esc → Options → AddOns → Tidy Pack has the same options and the language, also
+  with a controller, and under it About with a short guide and a link to updates.
+- **Quests tab**: click a heading to open it, then a quest to see its items. With a controller
+  everything is open.
 - **Language**: gear button → Language. "Automatic" follows the game's language. Pick another, and
   Tidy Pack asks to reload the interface; "Reload Now" switches, "Cancel" keeps the language you had.
+  On the options page, pick it in the Language list and press Reload Now under it.
 - **Settings**: right-click the Tidy Pack logo, or use `/tidypack` or the minimap's addon menu
-  with your bags open, for the gear button's menu. With your bags closed, `/tidypack` opens
-  Esc → Options → AddOns → Tidy Pack, which has a short guide and a link to updates.
+  with your bags open, for the gear button's menu. With your bags closed, `/tidypack` opens the
+  options page. With a controller, open it from the game's menu: Options → AddOns → Tidy Pack.
 
 ## Known limitations
 
 - Locks and the controller cursor can't change during combat. They catch up as soon as combat
   ends.
+- With a controller, A works on items, not on Tidy Pack's own buttons (the game allows it only on
+  items in the bag window): the gear button opens nothing, and the junk list and your own groups are
+  changed with the mouse.
 - Quest locks match item names in the game's language.
 - The merchant's own "Sell All Junk" button sells every grey item. It doesn't know about
   Tidy Pack's locks or your junk list.

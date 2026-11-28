@@ -55,5 +55,4 @@ LogoButton.lua
 Junk.lua
 MakeRoom.lua
 Options.lua
-OptionsPanel.lua
 Gamepad.lua

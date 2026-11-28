@@ -33,6 +33,7 @@ MerchantFrame_OnSellAllJunkButtonClicked -- Tidy Pack has no Sell Junk button an
 Blizzard_GamepadSmartNavigation/ -- the controller cursor: which functions addons may call, and when
 GamepadFrameControlsManagerMixin:HandlePopupShown -- the delete question takes the controller cursor as a popup
 GamepadFrameControlsManagerMixin:HandlePopupHide -- gives the cursor back
+TabSystemButtonArtMixin:SetTabSelected -- the game disables the selected tab; with a controller Tabs.lua waits until the cursor has left the tabs
 
 # Secure clicks.
 SecureActionButton_OnClick -- the logo is a secure button of type "click"
@@ -45,8 +46,10 @@ HelpTipTemplateMixin:Init -- initializing the tip frame with text, button and ta
 HelpTip:Release -- closing a tip outside the pool relies on canFailToFindObject = true
 HelpTip:AreHelpTipsEnabled -- the guide is skipped when the game's tips are off (always with a controller)
 
-# The settings page (About Tidy Pack) and item tooltips.
+# The settings page (every option, and About under it) and item tooltips.
 SettingsPanelMixin:DisplayLayout -- shows Tidy Pack's page in the game's options
+Blizzard_Settings_Shared/Blizzard_SettingsInbound.lua -- the game's secure path for addon settings, used by Tidy Pack's checkboxes and language list (Options.lua)
+SettingsPanelMixin:OnShow -- with a controller it hooks the cursor into the window; why Tidy Pack never opens the page itself with one
 TooltipDataHandlerMixin:AddLineDataText -- upgrade arrows read leftColor from a tooltip line to see if you can use an item
 
 # Names the script can't find in the game's code.

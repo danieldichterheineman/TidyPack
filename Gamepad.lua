@@ -15,7 +15,8 @@
 --   3. The D-pad uses the game's free navigation: the nearest button in the direction you press,
 --      from where the buttons are right now. If the button under the cursor is hidden, the cursor
 --      moves to the nearest visible one.
--- Also, locked items at a merchant are blocked for the cursor (see ns.SetGamepadClickBlocked).
+-- Also, locked items at a merchant are blocked for the cursor (see ns.SetGamepadClickBlocked), a tab
+-- shows when the cursor is on it (Tabs.lua), and the Quests tab scrolls with the cursor (QuestsView.lua).
 --
 -- The game lets addons call exactly these functions (SetUseGridNavigation,
 -- SetTargetButtonForFrame and SmartNavigation_*), but only outside combat. Tidy Pack never
@@ -24,17 +25,20 @@
 -- ⚠️ In combat the game blocks the functions. Tidy Pack then waits until combat is over, and
 --    meanwhile the cursor works as without Tidy Pack.
 -- ⚠️ A only clicks in the bag window where the game's own bindings allow it (ContainerFrame.lua,
---    SetupGamepad): on items and bags (buttonContext "ButtonContext_ContainerFrameItemButton" or
---    "ButtonContext_OpenBagDropdownSettings", and the condition hasItem or isBag). Tidy Pack's own
---    buttons – the tabs, the gear, the panels, the Quests tab and the bottom row – had neither, so A
---    did nothing there (found by the owner 2026-11-17). They get buttonContext
---    "ButtonContext_OpenBagDropdownSettings" and isBag = true: then A is the game's own "Select"
---    (SmartNavigation.Click), and the other bindings for that context need HasBag, which they lack.
---    Only fields on Tidy Pack's own buttons are set, never on the game's. [källkod 1.60.1, not tried]
--- ⚠️ No game menu may open from such a click: a menu opened through it was blocked by the game
---    ("TidyPack has been blocked from an action", seen 2026-11-17), because the game hooks the controller
---    cursor into a new menu with functions only its own code may call (SmartNavigation, Blizzard_Menu).
---    So with a controller the gear opens Tidy Pack's options panel instead (OptionsPanel.lua).
+--    SetupGamepad): on items and bags. Tidy Pack's own buttons have no A, and Tidy Pack writes no
+--    fields for the cursor on them (removed 2026-11-28): the game's button hints and bindings read
+--    such fields (buttonContext, isBag), and with them the game blocked the controller's interact
+--    target (SetPreferredGamepadInteractTarget in Logs/taint.log, 2026-11-28). Instead the tabs change
+--    when the cursor moves onto them (Tabs.lua, ns.OnCursorOnTab), and the options are on Tidy Pack's
+--    page in the game's options, which the game's own menu opens (Options.lua).
+-- ⚠️ With a controller Tidy Pack opens no game menu and not the game's options: the game hooks its
+--    cursor into a new menu or window with functions only its own code may call. For a menu Tidy Pack
+--    opened they were blocked when it closed (taint.log 2026-11-28, Menu.lua). The gear's menu is for
+--    the mouse (Marks.lua).
+-- ⚠️ Tidy Pack never enables or disables the button under the cursor: the cursor reacts to OnEnable and
+--    OnDisable on that button (SmartNavigation:TrackButtonEnabledState), and the game's code then runs
+--    in Tidy Pack's name. The game disables the selected tab (TabSystem), so with a controller the tab
+--    row shows the new tab when the cursor has left the tabs (Tabs.lua).
 -- ⚠️ LB and RB build on the game's own bag counting. With the keyring on, LB does nothing
 --    on items in the backpack and RB nothing on keys – just as in the game's own window.
 
@@ -51,45 +55,6 @@ local updateSelectionMarker      -- further down: the yellow frame around the se
 -- Buttons the cursor may not click (locked items at a merchant).
 local blockedButtons = setmetatable({}, { __mode = "k" })
 
--- Tidy Pack's own frames in the bag window whose buttons A should click (see ⚠️ at the top).
-local CLICK_CONTEXT = "ButtonContext_OpenBagDropdownSettings"
-local gamepadRoots = {}
-local markedButtons = setmetatable({}, { __mode = "k" })
-
--- The files that build buttons in the bag window hand over their outer frame (Tabs.lua, Marks.lua,
--- BottomRow.lua, Layout.lua, Panels.lua, QuestsView.lua).
-function ns.AddGamepadRoot(frame)
-    if frame then
-        gamepadRoots[#gamepadRoots + 1] = frame
-    end
-end
-
-local function markClickable(frame)
-    -- Buttons, and frames the cursor treats as buttons because they have OnMouseUp (the headings).
-    if (frame:IsObjectType("Button") or frame:GetScript("OnMouseUp")) and not markedButtons[frame] then
-        frame.buttonContext = CLICK_CONTEXT
-        frame.isBag = true
-        markedButtons[frame] = true
-    end
-    for _, child in ipairs({ frame:GetChildren() }) do
-        markClickable(child)
-    end
-end
-
--- New buttons come when panels and lists are built, so this runs after every layout.
-local function markOwnButtons()
-    for _, root in ipairs(gamepadRoots) do
-        markClickable(root)
-    end
-end
-
--- No own jumps for the D-pad (removed 2026-11-17). Tidy Pack tried SmartNavigation_Add(Bidirectional)-
--- JumpNavigationOverride from the Quests tab to the gear, from the gear to Junk List and along the
--- options' top buttons. A jump an addon sets counts as the addon's (Utility.lua: "navOverride can
--- (expectedly) cause taint"), and the cursor stays the addon's when it goes on to an item: X (Use)
--- on an item was then blocked by the game. Navigation is the game's own; Tidy Pack only places its
--- buttons so that the game's 45-degree rule finds them.
-
 -- True when addons may call the cursor's functions. The same check as the game's code does
 -- (SecureHelper in Blizzard_GamepadSmartNavigation). In combat the game would block the call
 -- and show an error message.
@@ -103,19 +68,6 @@ ns.CanUseNavigation = canUseNavigation -- also used by MakeRoom.lua
 
 local function isGamepadMode()
     return SmartNavigation ~= nil and InputUtil.IsGamepadUIEnabled()
-end
-
--- The controller's button as an image in a text, e.g. A on an Xbox controller. The game picks
--- the image by the controller in use (InputIconTexture.lua in the game's code). Gives an empty
--- text if the image is missing.
-function ns.GamepadIcon(key, size)
-    local textures = InputIconTextureSetUtility and InputIconTextureSetUtility.GetActiveInputIconButtonTextures(key)
-    local atlas = textures and textures[1] -- 1 = InputIconTextureState.Normal in the game's code
-    if not atlas then
-        return ""
-    end
-    size = size or 16
-    return CreateAtlasMarkup(atlas, size, size)
 end
 
 -- The game's bag buttons for the controller are in GamepadBagBar, which Tidy Pack hides.
@@ -161,13 +113,11 @@ local function fixCursor()
         wantFreeNavigation = false
         return
     end
-    markOwnButtons() -- fields on Tidy Pack's own buttons only, so also in combat
     updateSelectionMarker(SmartNavigation:GetCurrentButton())
     if not canUseNavigation() then
         waitingForCombat = true
         return
     end
-
 
     -- The game's free navigation instead of the grid.
     if wantFreeNavigation then
@@ -236,6 +186,12 @@ end
 local function onButtonSelected(navigation)
     local current = navigation:GetCurrentButton()
     updateSelectionMarker(current)
+    if ns.OnCursorOnTab then
+        ns.OnCursorOnTab(current) -- a tab shows when the cursor is on it (Tabs.lua)
+    end
+    if ns.OnCursorInQuests then
+        ns.OnCursorInQuests(current) -- the Quests tab scrolls with the cursor (QuestsView.lua)
+    end
     local previous = previousButton
     previousButton = current
     if not current or current:IsVisible() or not isBagFrameButton(current) then

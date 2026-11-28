@@ -3,6 +3,8 @@
 -- panel views "junk" and "groups" (Panels.lua). Moved out of Layout.lua unchanged 2026-11-17 (the
 -- split of Layout.lua, step 1). Layout.lua reads the view with ns.GetView and lays it out in
 -- ns.Refresh; this file must load right after Layout.lua, so its start runs after the bag window's.
+-- With a controller a tab shows as soon as the cursor is on it (ns.OnCursorOnTab, 2026-11-28),
+-- because A only clicks items in the bag window (Gamepad.lua).
 
 local _, ns = ...
 local L = ns.L
@@ -14,19 +16,47 @@ local TAB_GAP = 2
 
 local view = "bags"
 local tabSystem
+local pendingTab -- with a controller: the tab to mark when the cursor has left the tabs (SetView)
 
 local TAB_OF = { bags = 1, bank = 2, quests = 3 }
 local VIEW_OF = { "bags", "bank", "quests" }
-local PANEL_VIEWS = { junk = true, groups = true, options = true }
+local PANEL_VIEWS = { junk = true, groups = true }
 
 -- The tab's button (1 Bags, 2 Bank, 3 Quests), for the guide in Tour.lua.
 function ns.GetTabButton(tabID)
     return tabSystem and tabSystem:GetTabButton(tabID)
 end
 
--- Which view shows: "bags", "bank", "quests", "junk", "groups" or "options".
+-- Which view shows: "bags", "bank", "quests", "junk" or "groups".
 function ns.GetView()
     return view
+end
+
+-- The view of a tab's button, or nil for any other button.
+local function tabViewOf(button)
+    if tabSystem and button then
+        for tabID, tabView in ipairs(VIEW_OF) do
+            if tabSystem:GetTabButton(tabID) == button then
+                return tabView
+            end
+        end
+    end
+    return nil
+end
+
+-- True when the controller's cursor is on one of the tabs.
+local function cursorOnTab()
+    return SmartNavigation ~= nil and InputUtil.IsGamepadUIEnabled()
+        and tabViewOf(SmartNavigation:GetCurrentButton()) ~= nil
+end
+
+-- Marks the tab that waited (see SetView).
+local function markPendingTab()
+    if pendingTab then
+        local tabID = pendingTab
+        pendingTab = nil
+        tabSystem:SetTabVisuallySelected(tabID)
+    end
 end
 
 -- The dot on the Quests tab lights up when at least one quest with items is ready to turn in.
@@ -52,10 +82,37 @@ function ns.SetView(newView, instant)
         end
     end
     if tabSystem then
-        tabSystem:SetTabVisuallySelected(TAB_OF[view] or 0)
+        -- The game disables the selected tab and enables the others (TabSystemButtonArtMixin:SetTabSelected),
+        -- and Tidy Pack must never enable or disable the button under the controller's cursor
+        -- (Gamepad.lua). So while the cursor is on a tab, the tab row waits until the cursor leaves it.
+        if cursorOnTab() then
+            pendingTab = TAB_OF[view] or 0
+        else
+            pendingTab = nil
+            tabSystem:SetTabVisuallySelected(TAB_OF[view] or 0)
+        end
     end
     if ns.Refresh then
         ns.Refresh()
+    end
+end
+
+-- Gamepad.lua calls this after every move of the controller's cursor, in every window. On a tab: that
+-- tab shows, one frame later and only if the cursor is still there, so the game's own code for the
+-- cursor has finished. Off the tabs: the tab row marks the tab that waited.
+function ns.OnCursorOnTab(button)
+    local tabView = tabViewOf(button)
+    if not tabView then
+        markPendingTab()
+        return
+    end
+    if tabView ~= view then
+        C_Timer.After(0, function()
+            if view ~= tabView and ns.bagFrame:IsShown() and SmartNavigation:GetCurrentButton() == button then
+                PlaySound(SOUNDKIT.IG_CHARACTER_INFO_TAB) -- the same sound as a click on a tab
+                ns.SetView(tabView)
+            end
+        end)
     end
 end
 
@@ -65,9 +122,6 @@ ns.OnLoad(function()
         return
     end
     tabSystem = CreateFrame("Frame", nil, bagFrame, "TabSystemTemplate")
-    if ns.AddGamepadRoot then
-        ns.AddGamepadRoot(tabSystem) -- A clicks the tabs with a controller (Gamepad.lua)
-    end
     tabSystem.tabTemplate = "TabSystemTopButtonTemplate"
     tabSystem.tabPool = CreateFramePool("BUTTON", tabSystem, tabSystem.tabTemplate)
     tabSystem.minTabWidth, tabSystem.maxTabWidth = TAB_WIDTH, TAB_WIDTH
@@ -87,15 +141,24 @@ ns.OnLoad(function()
     end
     tabSystem:SetTabVisuallySelected(1)
 
+    -- An item dragged over a tab with the mouse opens the tab. With a controller ns.OnCursorOnTab does
+    -- it for every move, with or without an item.
     for tabID, tabView in ipairs(VIEW_OF) do
         tabSystem:GetTabButton(tabID):HookScript("OnEnter", function()
             local kind = GetCursorInfo()
-            if view ~= tabView and kind == "item" then
+            if view ~= tabView and kind == "item" and not InputUtil.IsGamepadUIEnabled() then
                 ns.SetView(tabView)
             end
         end)
     end
 
+    -- A tab that waited is marked when the bags open again, e.g. after they closed with the cursor on a
+    -- tab, or when you have switched to the mouse.
+    bagFrame:HookScript("OnShow", function()
+        if not cursorOnTab() then
+            markPendingTab()
+        end
+    end)
     bagFrame:HookScript("OnHide", function()
         if view ~= "bags" then
             ns.SetView("bags")

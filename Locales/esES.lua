@@ -106,7 +106,6 @@ ns.translationEsES = {
     ["Show Tips Again"] = "Ver los consejos otra vez",
     ["The tips show the next time you open your bags."] = "Los consejos aparecerán la próxima vez que abras tus bolsas.",
     ["Options, your junk list and your own groups."] = "Opciones, tu lista de chatarra y tus propios grupos.",
-    ["Pick up an item and drop it here for its options."] = "Coge un objeto y suéltalo aquí para ver sus opciones.",
     ["Drop an item here, or Alt-click one, for its options."] = "Suelta un objeto aquí, o haz Alt-clic en uno, para ver sus opciones.",
     ["Alt-click: Tidy Pack options"] = "Alt-clic: opciones de Tidy Pack",
     ["Drop here for options"] = "Suelta aquí para ver opciones",
@@ -184,7 +183,6 @@ ns.translationEsES = {
     ["Your groups"] = "Tus grupos",
     ["%d of %d"] = "%d de %d",
     ["Done"] = "Hecho",
-    ["Options"] = "Opciones",
     ["Drop an item here to add it to your junk list."] = "Suelta un objeto aquí para añadirlo a tu lista de chatarra.",
     ["Your junk list is empty. Drop an item here, or Alt-click one in your bags."] = "Tu lista de chatarra está vacía. Suelta un objeto aquí o haz Alt-clic en uno de tus bolsas.",
     ["When you loot something on the list"] = "Cuando despojas algo de la lista",
@@ -207,6 +205,10 @@ ns.translationEsES = {
     ["The gear button has your junk list, your own groups and the settings."] = "El engranaje tiene tu lista de chatarra, tus propios grupos y los ajustes.",
     ["Bank: your bank, sorted the same way – also when you're away from a banker."] = "Banco: tu banco, ordenado de la misma forma, también lejos de un banquero.",
     ["Quests: see what your quests need and what is ready to turn in."] = "Misiones: mira lo que necesitan tus misiones y lo que puedes entregar.",
+    ["Tidy Pack's options are in the game's menu: %s > %s > Tidy Pack."] = "Las opciones de Tidy Pack están en el menú del juego: %s > %s > Tidy Pack.",
+    ["Tidy Pack shows in %s after the interface is reloaded."] = "Tidy Pack se mostrará en %s cuando se recargue la interfaz.",
+    ["Automatic follows the game's language. A new language shows after the interface is reloaded."] = "Automático sigue el idioma del juego. Un idioma nuevo se muestra al recargar la interfaz.",
+    ["About"] = "Acerca de",
 }
 
 ns.AddTranslation("esES", ns.translationEsES)

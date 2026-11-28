@@ -24,7 +24,6 @@ local overrides = {
     ["Add to Junk List"] = "Agregar a la lista de basura",
     ["Junk List..."] = "Lista de basura...",
     ["Options, your junk list and your own groups."] = "Opciones, tu lista de basura y tus propios grupos.",
-    ["Pick up an item and drop it here for its options."] = "Toma un objeto y suéltalo aquí para ver sus opciones.",
     ["Junk value in the header"] = "Valor de la basura en el título",
     ["What your junk sells for, next to the Junk header."] = "Lo que vale tu basura, junto al título Basura.",
     ["At merchants, items your quests need and items in your equipment sets get a lock and can't be clicked, so you can't sell them by mistake. The merchant's own Sell All Junk button doesn't know about these locks."] = "En los mercaderes, los objetos que necesitan tus misiones y los de tus conjuntos de equipo se bloquean y no se pueden presionar, para que no los vendas por error. El botón del mercader para vender toda la basura no conoce estos bloqueos.",

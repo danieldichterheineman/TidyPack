@@ -3,10 +3,10 @@
 -- .design/sketch-settings-in-bag.html, 3a and 3b), instead of own pages in the game's options.
 -- The gear menu opens them (Marks.lua): the window then shows the panel instead of the items.
 -- Done, or a tab, goes back.
--- Layout.lua puts the panel in place (ns.LayoutPanel) when the view is "junk", "groups" or "options"
--- (the options for the controller, OptionsPanel.lua).
+-- Layout.lua puts the panel in place (ns.LayoutPanel) when the view is "junk" or "groups".
 -- Long lists scroll with the mouse wheel (the game's ScrollFrameTemplate), so the window keeps its size.
--- ⚠️ Not tried in the game. With a controller the panel's buttons aren't hooked into the cursor yet.
+-- ⚠️ Not tried in the game. With a controller the panels are for the mouse: A only clicks items in the
+--    bag window, and the gear opens nothing (Gamepad.lua).
 
 local _, ns = ...
 local L = ns.L
@@ -527,10 +527,8 @@ refresh = function()
     local width = panel:GetWidth() - SCROLLBAR
     child:SetWidth(width)
     junkFoot:SetShown(which == "junk")
-    -- The options have no heading line (OptionsPanel.lua): their buttons stand at the top.
-    head:SetShown(which ~= "options")
     scroll:ClearAllPoints()
-    scroll:SetPoint("TOPLEFT", 0, which == "options" and 0 or -HEAD)
+    scroll:SetPoint("TOPLEFT", 0, -HEAD)
     scroll:SetPoint("BOTTOMRIGHT", -SCROLLBAR, which == "junk" and JUNK_FOOT or 0)
     for _, cell in ipairs(junkCells) do
         cell:SetShown(false)
@@ -541,10 +539,7 @@ refresh = function()
         row:Hide()
     end
     newRow:Hide()
-    if ns.HideOptionsRows then
-        ns.HideOptionsRows()
-    end
-    if which == "junk" or which == "options" then
+    if which == "junk" then
         for _, chip in ipairs(chips) do
             chip:Hide()
         end
@@ -553,12 +548,7 @@ refresh = function()
         end
         groupPlus:Hide()
         groupInputHolder:Hide()
-    end
-    if which == "junk" then
         buildJunk(width)
-    elseif which == "options" then
-        -- The options for the controller (OptionsPanel.lua).
-        child:SetHeight(ns.BuildOptionsRows(child, width))
     else
         buildGroups(width)
     end
@@ -567,7 +557,6 @@ end
 -- Marks.lua and Groups.lua call these when the junk list or the groups change.
 ns.RefreshJunkListPage = refresh
 ns.RefreshGroupsPage = refresh
-ns.RefreshOptionsPanel = refresh
 
 -- Layout.lua: show the panel for the view ("junk" or "groups") with width and height. place(panel)
 -- puts it in place in the window.
@@ -587,12 +576,6 @@ end
 
 function ns.HidePanel()
     which = nil
-    if ns.ForgetOptionsItem then
-        ns.ForgetOptionsItem()
-    end
-    if ns.HideOptionsRows then
-        ns.HideOptionsRows()
-    end
     if panel then
         panel:Hide()
         junkInput:ClearFocus()
@@ -617,9 +600,6 @@ ns.OnLoad(function()
         return
     end
     panel = CreateFrame("Frame", nil, bagFrame)
-    if ns.AddGamepadRoot then
-        ns.AddGamepadRoot(panel) -- A clicks the panels' buttons with a controller (Gamepad.lua)
-    end
     -- The panel itself takes dropped items (OnMouseUp), so the controller's cursor would count it as a
     -- button and could stop on its background. Only the panel is hidden from the cursor, not its buttons.
     if SmartNavigation_MarkFrameIgnored and not InCombatLockdown() then
@@ -705,7 +685,7 @@ ns.OnLoad(function()
         check:SetPoint("TOPLEFT", previous, "BOTTOMLEFT", previous == label and -4 or 0, previous == label and -2 or 2)
         check.key = option[1]
         check.Text:SetText(option[2])
-        -- The same size as the options (OptionsPanel.lua) and the group rows (the owner's wish 2026-11-17).
+        -- The same size as the group rows (the owner's wish 2026-11-17).
         check.Text:SetFontObject(GameFontHighlight)
         check:SetScript("OnClick", function(self)
             ns.db[self.key] = self:GetChecked() and true or false

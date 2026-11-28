@@ -1,10 +1,14 @@
 -- TidyPack – Options.lua
--- All options are under the gear button in the bag window (the owner's wish 2026-11-12, sketch
--- .design/sketch-settings-in-bag.html): ns.optionMenus below becomes the submenus Show, Merchants and loot
--- and Bag and bank (Marks.lua), and the junk list and the groups open in the bag window (Panels.lua).
--- The page in the game's options (Esc → Options → AddOns → Tidy Pack) has no options: it tells what
--- Tidy Pack is and who made it, how to use it and where to find it (CurseForge).
--- Right-click on the logo opens the gear menu; /tidypack and the addon menu do so when the bags are open.
+-- The options are in two places, with the same words: under the gear button in the bag window (the
+-- owner's wish 2026-11-12, sketch .design/sketch-settings-in-bag.html), and on Tidy Pack's page in the
+-- game's options (Esc → Options → AddOns → Tidy Pack, 2026-11-28), which also works with a controller.
+-- ns.optionMenus below becomes the gear's submenus Show, Merchants and loot and Bag and bank (Marks.lua)
+-- and the page's checkboxes. The junk list and the groups open in the bag window (Panels.lua). Under the
+-- page is a page about Tidy Pack: who made it, how to use it and where to find it (CurseForge).
+-- Right-click on the logo opens the gear menu; /tidypack and the addon menu do so when the bags are
+-- open, otherwise they open the page.
+-- ⚠️ With a controller Tidy Pack opens neither the gear menu nor the game's options (Gamepad.lua): a line
+--    in the chat and the gear's tooltip tell where the options are.
 
 local addonName, ns = ...
 local L = ns.L
@@ -23,6 +27,7 @@ end
 -- key is the key in ns.db (Core.lua has the defaults). onChange runs after a change.
 -- enabled (a function) greys out the line when it can't be changed. A line with only section is a
 -- small heading in the submenu (Show ▸ has eight options in three groups; review 2026-11-15).
+-- parent: on the page in the game's options the line is indented under that option and follows it.
 
 -- Built once the language is chosen (ns.OnLoad below), because this file loads before Tidy Pack
 -- knows which language the player picked (Locales.lua).
@@ -50,7 +55,7 @@ local function buildOptionMenus()
                 { section = L["In tooltips"] },
                 { key = "showCounts", name = L["Bag and bank counts"],
                     tooltip = L["Item tooltips show how many you have in your bags and in your bank, and the total. Only for items in your bank or on your other characters."] },
-                { key = "showOtherCharacters", name = L["Other characters"],
+                { key = "showOtherCharacters", name = L["Other characters"], parent = "showCounts",
                     tooltip = L["Item tooltips and the money's tooltip also show your other characters on this realm, as it was when you last played them. A character shows up after you log in with it once, and its bank after a visit to a banker."],
                     enabled = function()
                         return ns.db.showCounts ~= false
@@ -122,36 +127,41 @@ ns.OnLoad(function()
 end)
 
 ---------------------------------------------------------------------------
--- Open the options: the bags with the gear menu
+-- Open the options: the bags with the gear menu, or the page in the game's options
 ---------------------------------------------------------------------------
 
-local settingsCategory
+local settingsCategory -- Tidy Pack's page in the game's options
 
--- Tidy Pack's page in the game's options. Outside combat; in combat a line in the chat.
-local function openAboutPage()
-    if settingsCategory and not InCombatLockdown() then
+-- Where the options are, for the chat and the gear's tooltip with a controller. In the game's own words
+-- for its menu (GAMEMENU_OPTIONS and SETTINGS_TAB_ADDONS), so they match the buttons in every language.
+function ns.OptionsHintText()
+    return L["Tidy Pack's options are in the game's menu: %s > %s > Tidy Pack."]:format(
+        GAMEMENU_OPTIONS or "Options", SETTINGS_TAB_ADDONS or "AddOns")
+end
+
+-- Tidy Pack's page in the game's options. With a controller or in combat a line in the chat instead.
+local function openSettingsPage()
+    if InputUtil.IsGamepadUIEnabled() then
+        ns.Print(ns.OptionsHintText())
+    elseif settingsCategory and not InCombatLockdown() then
         Settings.OpenToCategory(settingsCategory:GetID())
     else
         ns.Print(L["Open your bags, then use the gear button for Tidy Pack's options."])
     end
 end
 
--- page = "junk" or "groups" opens that panel in the bags; without page the gear menu opens.
+-- The gear menu when the bags are open, otherwise the page in the game's options (/tidypack, the
+-- addon menu and the logo's right-click).
 -- ⚠️ The bags are never opened from here with OpenAllBags: opened from addon code, the game then
--- blocks e.g. disenchanting the items in them (LogoButton.lua). If the bags are closed (/tidypack,
--- the addon menu), Tidy Pack's page in the game's options opens instead. A secure "Open Bags"
--- button must not be on that page: it makes the whole page protected in combat (issue #2) and
--- can't be anchored to text lines. The logo opens the bags safely instead.
-function ns.OpenSettings(page)
+-- blocks e.g. disenchanting the items in them (LogoButton.lua). A secure "Open Bags" button must not
+-- be on the page either: it makes the whole page protected in combat (issue #2) and can't be anchored
+-- to text lines. The logo opens the bags safely instead.
+function ns.OpenSettings()
     if not ns.bagFrame then
         return
     end
     if not ns.bagFrame:IsShown() then
-        openAboutPage()
-        return
-    end
-    if page == "junk" or page == "groups" then
-        ns.OpenPanel(page)
+        openSettingsPage()
         return
     end
     -- One frame later, when the window and the gear are shown.
@@ -163,7 +173,101 @@ function ns.OpenSettings(page)
 end
 
 ---------------------------------------------------------------------------
--- The page in the game's options: about Tidy Pack
+-- The page in the game's options: every option and the language
+---------------------------------------------------------------------------
+-- The game's own checkboxes and list (Settings.RegisterAddOnSetting). The game makes them through its
+-- secure path for addons (SettingsInbound in Blizzard_Settings_Shared) and saves the values straight in
+-- TidyPackDB, so they work with the mouse and with the controller's A like the game's own options.
+-- The options come from ns.optionMenus, with the gear's small headings as headings. Only in the gear
+-- menu: the junk list, the groups, the game's bank window at a banker and Forget a Character (it asks
+-- with Tidy Pack's own question, outside the game's options).
+-- ⚠️ Not tried in the game (written 2026-11-28 from the game's code, build 1.60.1.71139).
+
+-- The setting's name in the game's list of all settings: unique, with the addon's name first.
+local function settingName(key)
+    return addonName .. "_" .. key
+end
+
+-- A new language shows only after the interface is reloaded (Locales.lua).
+local function reloadNeeded()
+    return ns.ResolveLanguage(ns.db.language) ~= ns.language
+end
+
+-- The languages: Automatic first, then the game's languages in their own names (Locales.lua).
+local function languageOptions()
+    local container = Settings.CreateControlTextContainer()
+    container:Add("auto", L["Automatic (%s)"]:format(ns.LanguageName(ns.ResolveLanguage("auto"))))
+    for _, language in ipairs(ns.LANGUAGES) do
+        container:Add(language.code, language.name)
+    end
+    return container:GetData()
+end
+
+-- The language list and Reload Now under it. The choice is saved at once and shows after a reload;
+-- Reload Now can only be pressed while the chosen language doesn't show. As the list's child, the game
+-- updates the button when the choice changes. (The gear menu asks with Tidy Pack's own question
+-- instead, Marks.lua.)
+local function addLanguage(category, layout)
+    local setting = Settings.RegisterAddOnSetting(category, settingName("language"), "language", ns.db,
+        Settings.VarType.String, L["Language"], ns.defaults.language)
+    setting:SetValueChangedCallback(function()
+        if reloadNeeded() then
+            ns.Print(L["Tidy Pack shows in %s after the interface is reloaded."]:format(
+                ns.LanguageName(ns.ResolveLanguage(ns.db.language))))
+        end
+    end)
+    local list = Settings.CreateDropdown(category, setting, languageOptions,
+        L["Automatic follows the game's language. A new language shows after the interface is reloaded."])
+    local reload = CreateSettingsButtonInitializer("", L["Reload Now"], function()
+        C_UI.Reload()
+    end, nil, false)
+    reload:SetParentInitializer(list, reloadNeeded)
+    layout:AddInitializer(reload)
+end
+
+-- A checkbox for an option in ns.optionMenus. onChange runs after every change, as in the gear menu.
+local function addCheckbox(category, option)
+    local setting = Settings.RegisterAddOnSetting(category, settingName(option.key), option.key, ns.db,
+        Settings.VarType.Boolean, option.name, ns.defaults[option.key] ~= false)
+    setting:SetValueChangedCallback(function()
+        if option.onChange then
+            option.onChange()
+        end
+    end)
+    return Settings.CreateCheckbox(category, setting, option.tooltip)
+end
+
+-- The page: the language at the top, then the options under the headings of the gear menu.
+local function createSettingsPage()
+    local category, layout = Settings.RegisterVerticalLayoutCategory(L["Tidy Pack"])
+    if ns.LANGUAGES then
+        addLanguage(category, layout)
+    end
+    local checkboxes = {} -- key → the checkbox, for the lines that follow another (parent)
+    for _, menu in ipairs(ns.optionMenus) do
+        -- The menu's title as the heading, unless the menu starts with small headings of its own (Show).
+        if not (menu.options[1] and menu.options[1].section) then
+            layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(menu.title))
+        end
+        for _, option in ipairs(menu.options) do
+            if option.section then
+                layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(option.section))
+            else
+                local checkbox = addCheckbox(category, option)
+                if option.parent and checkboxes[option.parent] then
+                    checkbox:SetParentInitializer(checkboxes[option.parent], option.enabled)
+                elseif option.enabled then
+                    checkbox:AddModifyPredicate(option.enabled)
+                end
+                checkboxes[option.key] = checkbox
+            end
+        end
+    end
+    return category
+end
+
+---------------------------------------------------------------------------
+-- The page about Tidy Pack, under Tidy Pack's page
 ---------------------------------------------------------------------------
 
 local function metadata(field)
@@ -263,7 +367,8 @@ local function createAboutPage()
 end
 
 ns.OnLoad(function()
-    settingsCategory = Settings.RegisterCanvasLayoutCategory(createAboutPage(), L["Tidy Pack"])
+    settingsCategory = createSettingsPage()
+    Settings.RegisterCanvasLayoutSubcategory(settingsCategory, createAboutPage(), L["About"])
     Settings.RegisterAddOnCategory(settingsCategory)
 end)
 
