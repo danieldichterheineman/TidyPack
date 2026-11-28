@@ -275,7 +275,7 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
   game's layout (sketch `.design/sketch-options-pages.html`, 2026-11-28): title 7 in and 22 down, line at 50,
   white headings 45 high (the main page starts with General), labels 37 in, controls 80 left of the middle. Works with a controller; Tidy Pack
   never opens it with one (the game's menu does).
-- ⚠️ Controller cursor (`Gamepad.lua`): starts on the newest loot, LB/RB jump between groups, the
+- ⚠️ Controller cursor (`Gamepad.lua`): starts on the newest loot, LB/RB do nothing (2026-11-28: the cursor goes back where it was), the
   D-pad goes by rows (2026-11-28, not tried; sketch `.design/sketch-dpad.html`): right/left to the
   next/previous slot in the row and on to the next/previous row, nothing past the last/first slot;
   down/up to the row below/above, the slot nearest across; up from the top row and down from the
@@ -502,7 +502,8 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
 
 **Controller**
 31. Loot and open the bags: the cursor is on the new item (else the first item), never on an empty or
-    hidden spot. LB/RB jump between groups. D-pad (sketch `.design/sketch-dpad.html`): right walks
+    hidden spot. LB/RB: the cursor stays where it is (no flicker you can see, no jump), also in Bank;
+    the D-pad still works afterwards. D-pad (sketch `.design/sketch-dpad.html`): right walks
     through every item row by row, also across groups on the same line, and stops on the last; left
     the same backwards; down/up always land on the row right below/above, never skip one, never get
     stuck; up from the top row reaches the tabs and the gear, right from the Bank tab goes to the gear, down from Bags or Bank goes to the first item (never a heading), down from the bottom row the bottom row.
@@ -597,6 +598,9 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
 - 2026-11-09: Blizzard's policy allows the game's templates, fonts and atlases but not copying its
   files or looking like Blizzard; panels are titled "Tidy Pack".
 - 2026-11-09: No own LB/RB bindings (the controller binding stack is shared and would taint).
+- 2026-11-28: LB/RB do nothing in the bag window (owner's test: the group jumps flickered and, in Bank,
+  left the cursor on a hidden bag button so the D-pad stopped). The game's bindings can't be removed, so
+  `Gamepad.lua` puts the cursor back on the button it came from one frame later.
 - 2026-11-09: Deleting only on the player's Delete press; the controller cursor never moves to Delete.
 - 2026-11-09: No own Sell Junk button; the game's "Sell All Junk" exists.
 - 2026-11-09: Tabs like the spellbook (`TabSystemTemplate` + `TabSystemTopButtonTemplate`), above the

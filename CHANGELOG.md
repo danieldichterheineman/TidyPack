@@ -23,7 +23,7 @@
 - With a controller, the D-pad goes by rows, like reading a page: right and left go to the next or
   previous item on the same row and on to the next row at the end, and down and up go to the row
   right below or above, to the item nearest under or over you. It no longer jumps diagonally, skips
-  a row or gets stuck. LB and RB still jump between groups.
+  a row or gets stuck.
 - With a controller, the Quests tab is hidden, and quest items always show in Bags. Quest counts
   ("3/7") and locks at merchants work as before. With the mouse, nothing changes.
 - With a controller, the gear button doesn't open a menu. Its tooltip says where the options are,
@@ -41,7 +41,9 @@
   middle of the row.
 - With a controller, the gear button sits in the top right corner, as far in from the edge as the
   search box is on the left, and the search box is as wide as the two tabs.
-- With a controller, LB and RB in the Bank tab away from a banker no longer cause an error.
+- With a controller, LB and RB do nothing in the bag window. Before, they jumped between groups, but
+  the items flickered, and in the Bank tab the cursor could get stuck until the bags were closed. Away
+  from a banker they caused an error.
 - With a controller, a stray button picture no longer shows above Favorites (the game's hint for
   the search box, left behind when Tidy Pack hides or moves the box).
 - With a controller, the gold glow around the bag window no longer shows a round corner beside the

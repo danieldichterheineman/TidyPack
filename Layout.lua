@@ -209,9 +209,8 @@ local extras = setmetatable({}, { __mode = "k" })
 ns.layout.lockedButtons, ns.layout.disabledButtons, ns.layout.extras = lockedButtons, disabledButtons, extras
 
 -- For the controller (Gamepad.lua): the first button of each group, in the order the groups
--- show, and which group each button belongs to.
+-- show.
 local groupFirst = {}                                    -- 1, 2, 3 … → the group's first button
-local groupOfButton = setmetatable({}, { __mode = "k" }) -- button → index in groupFirst
 local newGroupIndex                                      -- the group New, if it shows
 local startGroupIndex                                    -- the first group with a real item (not the empty slot)
 
@@ -644,7 +643,6 @@ local function flow(cols, apply, junkValue)
                     entry.x = left + ((index - 1) % cols) * CELL
                     entry.y = y + HEADER + math.floor((index - 1) / cols) * CELL
                     entry.placed = true
-                    groupOfButton[entry.button] = groupIndex
                 end
             end
         end
@@ -1033,7 +1031,6 @@ local function layoutQuestsView(atMerchant)
     end
     questNoteState = nil
     wipe(groupFirst)
-    wipe(groupOfButton)
     newGroupIndex, startGroupIndex = nil, nil
     -- Which buttons belong to which item (by name), and which are quest items without a quest.
     local byName, others = {}, {}
@@ -1073,7 +1070,6 @@ local function layoutQuestsView(atMerchant)
     end
     for index, first in ipairs(firsts) do
         groupFirst[index] = first
-        groupOfButton[first] = index
     end
     commit(atMerchant)
 end
@@ -1087,7 +1083,6 @@ local function layoutBankView(atMerchant, cols)
         divider:Hide()
     end
     wipe(groupFirst)
-    wipe(groupOfButton)
     newGroupIndex, startGroupIndex = nil, nil
     questNoteState = nil
 
@@ -1202,7 +1197,6 @@ local function relayout()
     -- 2. Choose the number of columns and lay out the groups (see flow).
     releaseHeaders()
     wipe(groupFirst)
-    wipe(groupOfButton)
     newGroupIndex, startGroupIndex = nil, nil
     questNoteState = nil
     local dividerY
@@ -1271,17 +1265,6 @@ end
 -- group that has a real item (not the empty slot "Add to bag", which comes second).
 function ns.GetStartButton()
     return groupFirst[newGroupIndex or startGroupIndex or 1]
-end
-
--- The first button in the group before (step = -1) or after (step = 1) the button's own group. After
--- the last group the first comes again.
-function ns.GetGroupJumpTarget(button, step)
-    local count = #groupFirst
-    local index = groupOfButton[button]
-    if count == 0 or not index then
-        return ns.GetStartButton()
-    end
-    return groupFirst[(index - 1 + step) % count + 1]
 end
 
 -- The rows of visible slots for the controller's D-pad (Gamepad.lua), top to bottom, each row left to

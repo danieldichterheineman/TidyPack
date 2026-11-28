@@ -12,7 +12,11 @@
 --      (the nearest button within 45°) jumped too: diagonally, up a row, over a row, or nowhere.
 -- Tidy Pack fixes it like this:
 --   1. The cursor starts on what you just got (the group New), otherwise on the first button.
---   2. LB and RB jump to the previous or next group.
+--   2. LB and RB do nothing in the bag window (the owner's wish 2026-11-28): the game still moves the
+--      cursor to a hidden bag button, and Tidy Pack puts it back where it was one frame later. Before,
+--      they jumped to the previous or next group, but the bag button lit up its bag's items for a moment,
+--      and when the group couldn't be shown (e.g. in the Bank tab) the cursor stayed on the hidden
+--      button and the D-pad stopped working until the bags were closed.
 --   3. The D-pad goes by rows, like reading a page (the owner's wish 2026-11-28, sketch
 --      .design/sketch-dpad.html). Right and left go to the next or previous slot in the same row, and
 --      at the end of a row on to the next row (back to the previous). Down and up go to the row right
@@ -50,15 +54,15 @@
 --    OnDisable on that button (SmartNavigation:TrackButtonEnabledState), and the game's code then runs
 --    in Tidy Pack's name. The game disables the selected tab (TabSystem), so with a controller the tab
 --    row shows the new tab when the cursor has left the tabs (Tabs.lua).
--- ⚠️ LB and RB build on the game's own bag counting. With the keyring on, LB does nothing
---    on items in the backpack and RB nothing on keys – just as in the game's own window.
+-- ⚠️ The game's LB and RB can't be turned off by an addon (its bindings in ContainerFrame.lua, SetupGamepad):
+--    for one frame the cursor stands on the hidden bag button.
 
 local _, ns = ...
 
 local bagFrame
 local fixScheduled = false
 local wantFreeNavigation = false -- the game has turned on its grid for the bag window
-local jumpFrom, jumpStep         -- LB/RB: the button the cursor came from, and 1 (RB) or -1 (LB)
+local jumpFrom                   -- LB/RB: the visible button the cursor came from
 local previousButton             -- the button the cursor was on before the last move
 local waitingForCombat = false   -- something had to wait until combat is over
 local updateSelectionMarker      -- further down: hides the game's arrow in the bag window
@@ -96,35 +100,29 @@ local function isBagFrameButton(button)
     return button:GetParent() == bagFrame or isBagBarButton(button)
 end
 
--- LB or RB? The game picks the bag after (RB) or before (LB) the one the item is in, with the
--- same wrap-around as in the game's code (Gamepad_SetCursorToBag in ContainerFrame.lua).
-local function jumpDirection(fromBagID, toBagID)
-    local nextBagID = fromBagID + 1
-    if nextBagID > ENDING_BAG_INDEX then
-        nextBagID = STARTING_BAG_INDEX
-    end
-    return toBagID == nextBagID and 1 or -1
-end
-
 -- The button the cursor should go to when it is on a button that isn't shown.
-local function chooseTarget(current, from, step)
+local function chooseTarget(current, from)
     if from and from:IsVisible() then
-        return ns.GetGroupJumpTarget(from, step) -- LB or RB
+        return from -- LB or RB: back where it was
     end
     if isBagBarButton(current) then
-        return ns.GetStartButton() -- the bags were opened
+        local start = ns.GetStartButton() -- the bags were opened
+        if start and start:IsVisible() then
+            return start
+        end
     end
     local x, y = current:GetCenter()
-    -- The button is hidden, e.g. when the item was sold: the nearest to where it was.
-    return x and ns.GetNearestShownButton(x, y) or ns.GetStartButton()
+    -- The button is hidden, e.g. when the item was sold: the nearest to where it was. Otherwise any shown
+    -- button, so the cursor never stays on a hidden one.
+    return (x and ns.GetNearestShownButton(x, y)) or ns.GetNearestShownButton(0, 0)
 end
 
 -- The fix itself. Runs one frame after something happened, so the game's and Tidy Pack's
 -- layout is done.
 local function fixCursor()
     fixScheduled = false
-    local from, step = jumpFrom, jumpStep
-    jumpFrom, jumpStep = nil, nil
+    local from = jumpFrom
+    jumpFrom = nil
     if not (bagFrame:IsShown() and isGamepadMode()) then
         wantFreeNavigation = false
         return
@@ -149,7 +147,7 @@ local function fixCursor()
     -- The cursor must never stand on a button that isn't shown.
     local current = SmartNavigation:GetCurrentButton()
     if current and isBagFrameButton(current) and not current:IsVisible() then
-        local target = chooseTarget(current, from, step)
+        local target = chooseTarget(current, from)
         if target and target:IsVisible() then
             -- Selects the button directly, because the bag window has the cursor.
             SmartNavigation:SetTargetButtonForFrame(bagFrame, target)
@@ -299,11 +297,10 @@ local function onButtonSelected(navigation)
     if not current or current:IsVisible() or not isBagFrameButton(current) then
         return
     end
-    -- If the cursor came from a visible item to a hidden bag button, it was LB or RB.
+    -- If the cursor came from a visible button in the bag window to a hidden bag button, it was LB or RB.
     if isBagBarButton(current) and previous and previous ~= current and previous:IsVisible()
-        and previous:GetParent() == bagFrame and previous.GetBagID and current.GetBagID then
+        and isInBagWindow(previous) and not isBagBarButton(previous) then
         jumpFrom = previous
-        jumpStep = jumpDirection(previous:GetBagID(), current:GetBagID())
     end
     scheduleFix()
 end

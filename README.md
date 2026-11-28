@@ -56,7 +56,7 @@ you do with an item – use, equip, sell, split, link – works as usual, also w
 - **Quick bag swaps**: right-click a bigger bag to replace your smallest one.
 - **Questie support** (optional): items that quests you haven't taken yet will need get a
   yellow exclamation mark and are never suggested for deletion.
-- **Controller**: the cursor starts on your newest loot, LB and RB jump between groups, and
+- **Controller**: the cursor starts on your newest loot, LB and RB do nothing in the bags, and
   the D-pad moves row by row, like reading a page. Move the cursor onto a tab to open it. The selected button
   glows as under the mouse, and the Tidy Pack logo sits on the controller's own bag button. The
   Quests tab is hidden with a controller; quest items show in Bags.
