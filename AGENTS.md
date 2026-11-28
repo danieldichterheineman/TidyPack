@@ -619,6 +619,12 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
   safely (`EnableGamePadButton` is protected, own bindings are rejected, and the game's LB/RB work
   only on items).
 
+**Next version (1.4.0, decided 2026-11-28)**
+- Remove the Quests tab everywhere (also with the mouse): `QuestsView.lua`, the tab, the option "Quest
+  items in Bags" and its line in Bags, `questOpen` in the saved data (migration), the guide's Quests
+  step and the texts. Quest counts ("3/7"), the quest tooltip and the locks at merchants stay.
+  Professions may take the tab's place later.
+
 **Open ideas** (proposed, not decided)
 - Counts on other characters: mail, worn items and the account bank too.
 - The account (warband) bank in the Bank tab – Forever has it (`Enum.BankType.Account` in
