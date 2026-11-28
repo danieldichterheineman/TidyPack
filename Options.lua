@@ -218,7 +218,11 @@ local function addLanguage(category, layout)
     end)
     local list = Settings.CreateDropdown(category, setting, languageOptions,
         L["Automatic follows the game's language. A new language shows after the interface is reloaded."])
-    local reload = CreateSettingsButtonInitializer("", L["Reload Now"], function()
+    -- The name " " (not "") puts the button in the controls' column, right under the language list, with an
+    -- empty label to its left (SettingsButtonControlMixin:Init; with "" it stood under the word Language,
+    -- the owner's wish 2026-11-28). The game's rows always have the label to the left of the control, so the
+    -- list itself can't stand under the word without a frame of Tidy Pack's own in the game's shared rows.
+    local reload = CreateSettingsButtonInitializer(" ", L["Reload Now"], function()
         C_UI.Reload()
     end, nil, false)
     reload:SetParentInitializer(list, reloadNeeded)

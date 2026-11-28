@@ -265,7 +265,7 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
 - ✅ First-time guide (`Tour.lua`): four tips – Alt-click, the gear, the Bank tab, the Quests tab.
   Not shown with a controller or with the game's tips turned off. Gear → Show Tips Again.
 - ⚠️ Tidy Pack's page in Esc → Options → AddOns (2026-11-28, not tried): the language list with
-  Reload Now under it, then every option in `ns.optionMenus` as the game's own checkboxes
+  Reload Now right under the list (name " ", the controls' column, 2026-11-28), then every option in `ns.optionMenus` as the game's own checkboxes
   (`Settings.RegisterAddOnSetting`, saved straight in `TidyPackDB`) under the gear menu's headings;
   "Other characters" is indented under "Bag and bank counts". Not on the page: the junk list, the
   groups, the game's bank window and Forget a Character (gear menu only). Under it, About: logo,
