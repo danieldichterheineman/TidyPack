@@ -184,10 +184,10 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
   options panel for the controller (`OptionsPanel.lua`, 2026-11-17, sketches
   `.design/sketch-options-panel*.html`) is removed; the junk list's checkboxes keep its text size
   (GameFontHighlight, as the group rows).
-- ⚠️ Selected button with a controller, in the bag window: a yellow frame (`updateSelectionMarker` in
-  `Gamepad.lua`) instead of the game's arrow (`SmartNavigation.Pointer` made invisible) and glow
-  (`SetHighlightLocked(false)`); outside the bag window the game's own look (owner's wish
-  2026-11-17, not tried).
+- ⚠️ Selected button with a controller, in the bag window: the game's own glow, as under the mouse,
+  and no arrow (`SmartNavigation.Pointer` made invisible, `updateSelectionMarker` in `Gamepad.lua`);
+  outside the bag window the game's own look (owner's wish 2026-11-28). The yellow frame of
+  2026-11-17 is removed: it turned off the glow, so the tabs didn't light up (owner's test 2026-11-28).
 - ✅ Alt-click (Option-click on a Mac) an item for the same menu; "..." on every item while Alt is
   held; a tooltip line says so.
 - ✅ Favorites and the junk list (per account, by item id). Junk list items get the game's junk coin,
@@ -246,10 +246,10 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
 - ⚠️ Quest items show "3/7" (green when done); the tooltip says which quest. Extra stacks beyond
   what a quest needs are normal items and can be sold.
 - ⚠️ Quests tab: ready quests first, then in progress, then other quest items; a heading or quest
-  opens with a click; scrolls with the mouse wheel; a dot on the tab when a quest is ready. With a
-  controller everything is open (no plus or minus), and the list scrolls one part at a time when the
-  cursor reaches the last or first part that shows; the cursor stays on its quest
-  (`ns.OnCursorInQuests`, 2026-11-28, not tried).
+  opens with a click; scrolls with the mouse wheel; a dot on the tab when a quest is ready. Hidden
+  with a controller (owner's choice 2026-11-28, `Tabs.lua`): an open-everything list that scrolled
+  with the cursor felt jumpy in the owner's test. Quest items then always show in Bags, even with
+  "Quest items in Bags" off (`Layout.lua`).
 - ⚠️ "Quest items in Bags" off: the Bags tab shows one line with how many slots they use.
 - ⚠️ With Questie (QuestieDB, optional): a yellow exclamation mark on items that quests you can take
   now or within 5 levels will need, and "Needed later for: …". Without Questie: one chat line, once.
@@ -330,8 +330,7 @@ with a default need no migration; a key that is removed or changes meaning needs
 - `Bank.lua` – the Bank tab, saved bank, the bank's slots and bags, the game's bank window.
 - `Characters.lua` – counts in item tooltips, for this character and your other characters; the
   money's tooltip; Forget a Character.
-- `QuestsView.lua` – the Quests tab; with a controller all open and scrolling with the cursor
-  (`ns.OnCursorInQuests`).
+- `QuestsView.lua` – the Quests tab (mouse only; hidden with a controller).
 - `Marks.lua` – favorites, junk list marks, Alt-click, the gear button and its menu, Language ▸.
 - `Panels.lua` – the junk list and own groups in the bag window.
 - `Tour.lua` – the first-time guide.
@@ -474,7 +473,7 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
 **Guide and options page**
 29. Gear → Show Tips Again, reopen the bags: four tips – an item, the gear, the Bank tab, the Quests
     tab; Next goes on, Got it ends.
-30. Esc → Options → AddOns → Tidy Pack: the language list and every option under the gear menu's
+30. Esc → Options → the AddOns tab at the top (not the AddOn list) → Tidy Pack: the language list and every option under the gear menu's
     headings. Tick and untick a few (Item level and BoE, Search box, Show by bag): the bags change at
     once, and the gear menu shows the same. "Other characters" greys out with "Bag and bank counts"
     off; "Marks for later quests" is grey without Questie. Pick another language: a chat line, and
@@ -487,15 +486,15 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
 31. Loot and open the bags: the cursor is on the new item (else the first item), never on an empty or
     hidden spot. LB/RB jump between groups; the D-pad goes to the nearest item. Use, Equip, Sell,
     Split work; after selling, the cursor is on the item that took its place. At a merchant A and X
-    do nothing on locked items. No "Interface action failed". Keys show in Keys. A yellow frame shows
-    where the cursor is in the bag window, with no arrow and no glow; outside the bags the game's arrow.
+    do nothing on locked items. No "Interface action failed". Keys show in Keys. The selected button glows
+    as under the mouse (the tabs in gold), with no arrow; outside the bags the game's arrow.
     Tabs: move the cursor up onto Bank, then Quests: each shows at once with the tab sound, and the
     tab row marks it when the cursor goes down into it. Back to Bags the same way.
     The gear: its tooltip says where the options are, and A does nothing. The game's menu → Options →
     AddOns → Tidy Pack: the cursor reaches the language list, Reload Now and every checkbox, and A
     changes them. `/tidypack` prints where the options are instead of opening anything.
-    Quests tab: every heading and quest is open, with no plus or minus. Move down past the last line
-    that shows: the list scrolls one part at a time and the cursor stays on its quest; the same up.
+    No Quests tab with a controller; quest items show in Bags, also with "Quest items in Bags" off.
+    Switch to the mouse in the game's settings: the Quests tab is back.
     The bottom row: the cursor shows the bags' tooltips. The cursor never stops on the empty
     background. With `/console taintLog 1`: move around, switch tabs, X (Use), Y (More), disenchant,
     and use the options page; then `/reload` – `Logs/taint.log` has no lines about TidyPack.
@@ -535,8 +534,8 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
   (`.design/curseforge-page.md`) and Description (`README.md`), and add new images. CurseForge
   approved the file the same day.
 - **1.3.0** (2026-11-28) is prepared: the controller work from 2026-11-17 (logo on the controller's
-  bag button, "N free", the yellow frame, larger text) and from 2026-11-28 (tabs that change under the
-  cursor, the Quests tab open and scrolling, every option on Tidy Pack's page in the game's options;
+  bag button, "N free", larger text) and from 2026-11-28 (tabs that change under the cursor, the
+  game's glow instead of a yellow frame, no Quests tab with a controller, every option on Tidy Pack's page in the game's options;
   no A-marks, no options panel and no menus with a controller). It waits for the owner's test with
   the taint log (test 31). The game's 1.60.1.71139 (checked 2026-11-28 with `check-game.mjs --fetch`) changed
   `SmartNavigationMixin:SelectFirstButton` (now checks that the last or target button is valid) and
@@ -587,7 +586,8 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
 - 2026-11-28: With a controller nothing of Tidy Pack's is read or run by the game's cursor code
   (rule 11): no A on Tidy Pack's own buttons, the tabs change when the cursor moves onto them, the
   options are on Tidy Pack's page in the game's options (the game's menu opens it), and the Quests
-  tab is open and scrolls with the cursor. The junk list and the groups are for the mouse for now;
+  tab is hidden (an open list that scrolled with the cursor felt jumpy; the owner may replace it with
+  professions later). The junk list and the groups are for the mouse for now;
   the options panel in the bag window (2026-11-17) is removed. LB/RB for the tabs can't be done
   safely (`EnableGamePadButton` is protected, own bindings are rejected, and the game's LB/RB work
   only on items).

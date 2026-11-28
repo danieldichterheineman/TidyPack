@@ -205,7 +205,7 @@ ns.AddTranslation("ptBR", {
     ["The gear button has your junk list, your own groups and the settings."] = "A engrenagem tem sua lista de sucata, seus próprios grupos e as configurações.",
     ["Bank: your bank, sorted the same way – also when you're away from a banker."] = "Banco: seu banco, organizado do mesmo jeito – também longe de um banqueiro.",
     ["Quests: see what your quests need and what is ready to turn in."] = "Missões: veja do que suas missões precisam e o que está pronto para entregar.",
-    ["Tidy Pack's options are in the game's menu: %s > %s > Tidy Pack."] = "As opções do Tidy Pack ficam no menu do jogo: %s > %s > Tidy Pack.",
+    ["Tidy Pack's options are in the game's menu: %s, then the %s tab at the top of that window, then Tidy Pack."] = "As opções do Tidy Pack ficam no menu do jogo: %s, depois a aba %s no topo dessa janela e depois Tidy Pack.",
     ["Tidy Pack shows in %s after the interface is reloaded."] = "O Tidy Pack será mostrado em %s depois que a interface for recarregada.",
     ["Automatic follows the game's language. A new language shows after the interface is reloaded."] = "Automático segue o idioma do jogo. Um novo idioma aparece depois que a interface é recarregada.",
     ["About"] = "Sobre",

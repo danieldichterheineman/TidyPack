@@ -205,7 +205,7 @@ ns.AddTranslation("ruRU", {
     ["The gear button has your junk list, your own groups and the settings."] = "Шестеренка содержит список хлама, ваши группы и настройки.",
     ["Bank: your bank, sorted the same way – also when you're away from a banker."] = "Банк: ваш банк, упорядоченный так же, – даже вдали от банкира.",
     ["Quests: see what your quests need and what is ready to turn in."] = "Задания: что нужно вашим заданиям и что уже можно сдать.",
-    ["Tidy Pack's options are in the game's menu: %s > %s > Tidy Pack."] = "Настройки Tidy Pack находятся в меню игры: %s > %s > Tidy Pack.",
+    ["Tidy Pack's options are in the game's menu: %s, then the %s tab at the top of that window, then Tidy Pack."] = "Настройки Tidy Pack находятся в меню игры: %s, затем вкладка %s вверху этого окна, затем Tidy Pack.",
     ["Tidy Pack shows in %s after the interface is reloaded."] = "Tidy Pack будет показан на языке %s после перезагрузки интерфейса.",
     ["Automatic follows the game's language. A new language shows after the interface is reloaded."] = "«Автоматически» — язык игры. Новый язык появится после перезагрузки интерфейса.",
     ["About"] = "Информация",

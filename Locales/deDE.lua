@@ -204,7 +204,7 @@ ns.AddTranslation("deDE", {
     ["The gear button has your junk list, your own groups and the settings."] = "Das Zahnrad hat deine Plunderliste, deine eigenen Gruppen und die Einstellungen.",
     ["Bank: your bank, sorted the same way – also when you're away from a banker."] = "Bank: deine Bank, genauso sortiert – auch wenn du nicht beim Bankier bist.",
     ["Quests: see what your quests need and what is ready to turn in."] = "Quests: sieh, was deine Quests brauchen und was abgegeben werden kann.",
-    ["Tidy Pack's options are in the game's menu: %s > %s > Tidy Pack."] = "Die Optionen von Tidy Pack findest du im Spielmenü: %s > %s > Tidy Pack.",
+    ["Tidy Pack's options are in the game's menu: %s, then the %s tab at the top of that window, then Tidy Pack."] = "Die Optionen von Tidy Pack findest du im Spielmenü: %s, dann oben in diesem Fenster der Reiter %s, dann Tidy Pack.",
     ["Tidy Pack shows in %s after the interface is reloaded."] = "Tidy Pack wird nach dem Neuladen der Oberfläche auf %s angezeigt.",
     ["Automatic follows the game's language. A new language shows after the interface is reloaded."] = "Automatisch folgt der Sprache des Spiels. Eine neue Sprache erscheint nach dem Neuladen der Oberfläche.",
     ["About"] = "Info",

@@ -135,7 +135,7 @@ local settingsCategory -- Tidy Pack's page in the game's options
 -- Where the options are, for the chat and the gear's tooltip with a controller. In the game's own words
 -- for its menu (GAMEMENU_OPTIONS and SETTINGS_TAB_ADDONS), so they match the buttons in every language.
 function ns.OptionsHintText()
-    return L["Tidy Pack's options are in the game's menu: %s > %s > Tidy Pack."]:format(
+    return L["Tidy Pack's options are in the game's menu: %s, then the %s tab at the top of that window, then Tidy Pack."]:format(
         GAMEMENU_OPTIONS or "Options", SETTINGS_TAB_ADDONS or "AddOns")
 end
 

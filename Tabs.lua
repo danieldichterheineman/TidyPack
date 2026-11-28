@@ -4,7 +4,7 @@
 -- split of Layout.lua, step 1). Layout.lua reads the view with ns.GetView and lays it out in
 -- ns.Refresh; this file must load right after Layout.lua, so its start runs after the bag window's.
 -- With a controller a tab shows as soon as the cursor is on it (ns.OnCursorOnTab, 2026-11-28),
--- because A only clicks items in the bag window (Gamepad.lua).
+-- because A only clicks items in the bag window (Gamepad.lua), and the Quests tab is hidden.
 
 local _, ns = ...
 local L = ns.L
@@ -116,6 +116,20 @@ function ns.OnCursorOnTab(button)
     end
 end
 
+-- With a controller the Quests tab is hidden (the owner's choice 2026-11-28): A can't open its parts,
+-- and the list can't scroll smoothly with the cursor. Quest items then always show in Bags (Layout.lua).
+local function updateQuestsTab()
+    local shown = not InputUtil.IsGamepadUIEnabled()
+    if tabSystem:GetTabButton(TAB_OF.quests):IsShown() ~= shown then
+        tabSystem:SetTabShown(TAB_OF.quests, shown)
+    end
+    if not shown and view == "quests" then
+        ns.SetView("bags")
+    elseif ns.Refresh then
+        ns.Refresh() -- the quest items move between Bags and Quests
+    end
+end
+
 ns.OnLoad(function()
     local bagFrame = ns.bagFrame
     if not bagFrame then
@@ -140,6 +154,13 @@ ns.OnLoad(function()
         tab:UpdateTabWidth()
     end
     tabSystem:SetTabVisuallySelected(1)
+    updateQuestsTab()
+    -- Mouse or controller changes in the game's settings (the same event as LogoButton.lua).
+    ns.RegisterEvent("CVAR_UPDATE", function(name)
+        if name == "InputDeviceInterfaceStyle" then
+            updateQuestsTab()
+        end
+    end)
 
     -- An item dragged over a tab with the mouse opens the tab. With a controller ns.OnCursorOnTab does
     -- it for every move, with or without an item.

@@ -16,7 +16,7 @@
 --      from where the buttons are right now. If the button under the cursor is hidden, the cursor
 --      moves to the nearest visible one.
 -- Also, locked items at a merchant are blocked for the cursor (see ns.SetGamepadClickBlocked), a tab
--- shows when the cursor is on it (Tabs.lua), and the Quests tab scrolls with the cursor (QuestsView.lua).
+-- shows when the cursor is on it (Tabs.lua), and the Quests tab is hidden (Tabs.lua).
 --
 -- The game lets addons call exactly these functions (SetUseGridNavigation,
 -- SetTargetButtonForFrame and SmartNavigation_*), but only outside combat. Tidy Pack never
@@ -50,7 +50,7 @@ local wantFreeNavigation = false -- the game has turned on its grid for the bag 
 local jumpFrom, jumpStep         -- LB/RB: the button the cursor came from, and 1 (RB) or -1 (LB)
 local previousButton             -- the button the cursor was on before the last move
 local waitingForCombat = false   -- something had to wait until combat is over
-local updateSelectionMarker      -- further down: the yellow frame around the selected button
+local updateSelectionMarker      -- further down: hides the game's arrow in the bag window
 
 -- Buttons the cursor may not click (locked items at a merchant).
 local blockedButtons = setmetatable({}, { __mode = "k" })
@@ -145,13 +145,12 @@ end
 
 -- Runs after every cursor move, in every window. Does something only when the cursor has landed on
 -- a hidden button in the bag window.
--- In the bag window the selected button gets a yellow frame instead of the game's arrow and glow
--- (the owner's wish 2026-11-17): the cursor locks the button's highlight (SetHighlightLocked in
--- SmartNavigation:SelectButton), and its arrow is SmartNavigation.Pointer. Tidy Pack unlocks the
--- highlight on the selected button, makes the arrow invisible while the cursor is in the bag window,
--- and draws its own frame. Outside the bag window the game's arrow and glow are as usual.
--- ⚠️ Changes only the look: the highlight and the arrow's alpha, never the cursor's data. [not tried]
-local selection
+-- In the bag window the game's arrow is hidden, and the selected button keeps only the game's own glow
+-- (the owner's wish 2026-11-28: the same look as under the mouse, the tabs light up in gold). The cursor
+-- locks the button's highlight itself (SetHighlightLocked in SmartNavigation:SelectButton); its arrow is
+-- SmartNavigation.Pointer. Outside the bag window the arrow shows as usual. (A yellow frame of Tidy
+-- Pack's own, 2026-11-17, is removed: it turned off the glow, so the tabs didn't light up.)
+-- ⚠️ Changes only the arrow's alpha, never the cursor's data.
 local function isInBagWindow(frame)
     while frame do
         if frame == bagFrame then
@@ -163,20 +162,8 @@ local function isInBagWindow(frame)
 end
 
 updateSelectionMarker = function(current)
-    if not selection then
-        return
-    end
     local inBags = current ~= nil and current:IsVisible() and bagFrame:IsShown() and isGamepadMode()
         and isInBagWindow(current)
-    if inBags then
-        current:SetHighlightLocked(false)
-        selection:ClearAllPoints()
-        selection:SetPoint("TOPLEFT", current, "TOPLEFT", -2, 2)
-        selection:SetPoint("BOTTOMRIGHT", current, "BOTTOMRIGHT", 2, -2)
-        selection:Show()
-    else
-        selection:Hide()
-    end
     local pointer = SmartNavigation and SmartNavigation.Pointer
     if pointer and not (pointer:IsProtected() and InCombatLockdown()) then
         pointer:SetAlpha(inBags and 0 or 1)
@@ -188,9 +175,6 @@ local function onButtonSelected(navigation)
     updateSelectionMarker(current)
     if ns.OnCursorOnTab then
         ns.OnCursorOnTab(current) -- a tab shows when the cursor is on it (Tabs.lua)
-    end
-    if ns.OnCursorInQuests then
-        ns.OnCursorInQuests(current) -- the Quests tab scrolls with the cursor (QuestsView.lua)
     end
     local previous = previousButton
     previousButton = current
@@ -273,25 +257,7 @@ ns.OnLoad(function()
 
     hooksecurefunc(SmartNavigation, "SelectButton", onButtonSelected)
 
-    -- The yellow frame around the selected button (see updateSelectionMarker): the same color as the
-    -- border while you hold an item over the bags (BottomRow.lua).
-    selection = CreateFrame("Frame", nil, UIParent)
-    selection:SetFrameStrata("DIALOG")
-    selection:Hide()
-    for _, edge in ipairs({
-        { "TOPLEFT", "TOPRIGHT", nil, 2 }, { "BOTTOMLEFT", "BOTTOMRIGHT", nil, 2 },
-        { "TOPLEFT", "BOTTOMLEFT", 2, nil }, { "TOPRIGHT", "BOTTOMRIGHT", 2, nil },
-    }) do
-        local line = selection:CreateTexture(nil, "OVERLAY")
-        line:SetColorTexture(1, 0.82, 0, 0.95)
-        line:SetPoint(edge[1])
-        line:SetPoint(edge[2])
-        if edge[3] then
-            line:SetWidth(edge[3])
-        else
-            line:SetHeight(edge[4])
-        end
-    end
+    -- The arrow shows again when the bags close.
     bagFrame:HookScript("OnHide", function()
         updateSelectionMarker(nil)
     end)

@@ -57,9 +57,9 @@ you do with an item – use, equip, sell, split, link – works as usual, also w
 - **Questie support** (optional): items that quests you haven't taken yet will need get a
   yellow exclamation mark and are never suggested for deletion.
 - **Controller**: the cursor starts on your newest loot, LB and RB jump between groups, and
-  the D-pad moves to the nearest item. Move the cursor onto a tab to open it, and the Quests tab
-  shows every quest open and scrolls with the cursor. A yellow frame shows where you are, and the
-  Tidy Pack logo sits on the controller's own bag button.
+  the D-pad moves to the nearest item. Move the cursor onto a tab to open it. The selected button
+  glows as under the mouse, and the Tidy Pack logo sits on the controller's own bag button. The
+  Quests tab is hidden with a controller; quest items show in Bags.
 - **Your language**: Tidy Pack follows the game's language – English, Deutsch, Español,
   Français, Italiano, Português, Русский, 한국어, 简体中文 or 繁體中文 – or the one you pick under
   the gear button → Language or on the options page.
@@ -71,10 +71,9 @@ you do with an item – use, equip, sell, split, link – works as usual, also w
   button.
 - **Gear button** (next to the close button): all options, in three menus (Show, Merchants and
   loot, Bag and bank), plus your junk list and your own groups, which open in the bag window.
-- **Options page**: Esc → Options → AddOns → Tidy Pack has the same options and the language, also
+- **Options page**: Esc → Options → the AddOns tab at the top → Tidy Pack has the same options and the language, also
   with a controller, and under it About with a short guide and a link to updates.
-- **Quests tab**: click a heading to open it, then a quest to see its items. With a controller
-  everything is open.
+- **Quests tab**: click a heading to open it, then a quest to see its items. Not with a controller.
 - **Language**: gear button → Language. "Automatic" follows the game's language. Pick another, and
   Tidy Pack asks to reload the interface; "Reload Now" switches, "Cancel" keeps the language you had.
   On the options page, pick it in the Language list and press Reload Now under it.

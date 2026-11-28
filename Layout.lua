@@ -580,8 +580,10 @@ local function flow(cols, apply, junkValue)
             return
         end
         -- If the quest items are hidden in the bags (the option), a line stands instead of the buttons. Not
-        -- in the bank: there they aren't in the Quests tab.
+        -- in the bank: there they aren't in the Quests tab. Not with a controller either: the Quests tab is
+        -- hidden then (Tabs.lua), so the items must show here.
         local hideQuests = group == "QuestItems" and ns.db.showQuestItemsInBags == false and not bankFlow
+            and not InputUtil.IsGamepadUIEnabled()
         measurer:SetText(text)
         local headerWidth = math.ceil(measurer:GetStringWidth())
         local groupWidth, height

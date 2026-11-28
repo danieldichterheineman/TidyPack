@@ -4,15 +4,15 @@
 
 ### New
 - Every option is now also on Tidy Pack's page in the game's options (Esc → Options → AddOns →
-  Tidy Pack): all checkboxes, grouped as in the gear button's menu, and the language. The page about
+  Tidy Pack, the AddOns tab at the top): all checkboxes, grouped as in the gear button's menu, and the language. The page about
   Tidy Pack (version, guide, link and Show Tips Again) is right under it, as About.
 - With a controller, a tab opens as soon as you move the cursor onto it – no button needed.
-- With a controller, the Quests tab shows every quest open, and the list scrolls along with the
-  cursor.
-- With a controller, a yellow frame shows where the cursor is in the bag window, instead of the
-  game's arrow and glow.
+- With a controller, the selected button in the bag window glows as under the mouse, without the
+  game's arrow.
 
 ### Changed
+- With a controller, the Quests tab is hidden, and quest items always show in Bags. Quest counts
+  ("3/7") and locks at merchants work as before. With the mouse, nothing changes.
 - With a controller, the gear button doesn't open a menu. Its tooltip says where the options are,
   and the options page works with the controller. The junk list and your own groups are changed
   with the mouse.

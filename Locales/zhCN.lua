@@ -204,7 +204,7 @@ ns.AddTranslation("zhCN", {
     ["The gear button has your junk list, your own groups and the settings."] = "齿轮按钮中有垃圾列表、你的分组和设置。",
     ["Bank: your bank, sorted the same way – also when you're away from a banker."] = "银行：用同样方式整理的银行 – 不在银行职员处也能查看。",
     ["Quests: see what your quests need and what is ready to turn in."] = "任务：查看任务需要什么，以及哪些可以交付。",
-    ["Tidy Pack's options are in the game's menu: %s > %s > Tidy Pack."] = "Tidy Pack 的选项位于游戏菜单：%s > %s > Tidy Pack。",
+    ["Tidy Pack's options are in the game's menu: %s, then the %s tab at the top of that window, then Tidy Pack."] = "Tidy Pack 的选项位于游戏菜单：%s，然后点该窗口顶部的%s标签，再选 Tidy Pack。",
     ["Tidy Pack shows in %s after the interface is reloaded."] = "重新载入界面后，Tidy Pack 将以%s显示。",
     ["Automatic follows the game's language. A new language shows after the interface is reloaded."] = "自动会跟随游戏语言。新语言在重新载入界面后显示。",
     ["About"] = "关于",

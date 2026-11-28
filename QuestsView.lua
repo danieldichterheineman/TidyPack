@@ -13,8 +13,8 @@
 -- ⚠️ Items are recognised by their name in the quest log's text, so in the game's language.
 -- ⚠️ The list never makes the window taller than the other tabs; it scrolls with the mouse wheel
 --    instead (ns.ScrollQuests).
--- With a controller everything is open, because A only clicks items in the bag window (Gamepad.lua), and
--- the list scrolls with the cursor (ns.OnCursorInQuests, 2026-11-28). [not tried]
+-- ⚠️ Not with a controller: the tab is hidden then (Tabs.lua), because A can't open the parts and the
+--    list can't scroll with the cursor in a smooth way (the owner's test 2026-11-28).
 
 local _, ns = ...
 local L = ns.L
@@ -29,9 +29,6 @@ local SCROLL_WIDTH = 4        -- the scroll bar's width
 local SCROLL_ROOM = 12        -- room to the right for the scroll bar
 local scrollOffset = 0        -- how many parts the list is scrolled
 local maxOffset = 0
-local unitOfFrame = {}        -- with a controller: a heading or item button → its part in the list
-local firstFrameUnit, lastFrameUnit -- the first and last part that shows a heading or an item
-local drawingUnit             -- the part being drawn now
 local track, thumb            -- the scroll bar
 local HEADER_HEIGHT = 26      -- a part's heading
 local SECTION_GAP = 6
@@ -88,12 +85,8 @@ local function acquireGhost()
     return ghost
 end
 
--- Is the part open? With a controller always, because A can't open it. Otherwise a saved choice first,
--- and without one: only "Ready to turn in" when a quest is ready.
+-- Is the part open? A saved choice first, otherwise: only "Ready to turn in" when a quest is ready.
 local function isOpen(key, defaultOpen)
-    if InputUtil.IsGamepadUIEnabled() then
-        return true
-    end
     local saved = ns.db and ns.db.questOpen and ns.db.questOpen[key]
     if saved == nil then
         return defaultOpen
@@ -128,9 +121,7 @@ local function acquireHeader(key, text, rightText, open, color, width, indent)
     end
     header.key, header.open = key, open
     header:SetWidth(width)
-    -- Plus or minus: a click opens or closes the part. Not with a controller, where everything is open.
-    local icon = InputUtil.IsGamepadUIEnabled() and ""
-        or ("|TInterface\\Buttons\\UI-%sButton-Up:14:14|t "):format(open and "Minus" or "Plus")
+    local icon = ("|TInterface\\Buttons\\UI-%sButton-Up:14:14|t "):format(open and "Minus" or "Plus")
     header.text:ClearAllPoints()
     header.text:SetPoint("LEFT", 4 + indent, 0)
     header.text:SetWidth(math.max(40, width - indent - 70))
@@ -158,35 +149,6 @@ function ns.HideQuestsView()
         thumb:Hide()
     end
     usedTexts, usedGhosts, usedHeaders = 0, 0, 0
-    wipe(unitOfFrame)
-    firstFrameUnit, lastFrameUnit = nil, nil
-end
-
--- Notes which part a heading or an item button belongs to (ns.OnCursorInQuests).
-local function remember(frame)
-    unitOfFrame[frame] = drawingUnit
-    firstFrameUnit = firstFrameUnit or drawingUnit
-    lastFrameUnit = drawingUnit
-end
-
--- The heading that shows the part with this key now, if it shows.
-local function findHeader(key)
-    for _, header in ipairs(headers) do
-        if header.key == key and header:IsShown() then
-            return header
-        end
-    end
-    return nil
-end
-
--- The key of a heading, or nil for an item button.
-local function headerKey(frame)
-    for _, header in ipairs(headers) do
-        if header == frame then
-            return header.key
-        end
-    end
-    return nil
 end
 
 local function progressText(have, need)
@@ -206,54 +168,6 @@ function ns.ScrollQuests(delta)
             ns.Refresh()
         end
     end
-end
-
--- Scrolls so that the cursor's part is no longer the last (delta -1) or first (delta 1) that shows,
--- part by part past gaps, and keeps the cursor on its part.
-local function scrollWithCursor(button, delta)
-    local key = headerKey(button) -- item buttons move along with their item; headings are reused in order
-    for _ = 1, 10 do
-        local before = scrollOffset
-        ns.ScrollQuests(delta) -- lays out again at once (ns.Refresh)
-        if scrollOffset == before then
-            break -- the end of the list
-        end
-        local current = button
-        if key then
-            current = findHeader(key) -- nil if the heading has scrolled out of view
-        end
-        local unit = current and unitOfFrame[current]
-        if not unit or unit ~= (delta < 0 and lastFrameUnit or firstFrameUnit) then
-            break -- the next part is in view
-        end
-    end
-    local header = key and findHeader(key)
-    if header and header ~= button and ns.CanUseNavigation() then
-        SmartNavigation:SetTargetButtonForFrame(ns.bagFrame, header)
-    end
-end
-
--- Gamepad.lua calls this after every move of the controller's cursor. On the last part that shows, the
--- list scrolls so the next part comes into view, and the same at the top, so the cursor can reach every
--- quest. One frame later, when the game's own code for the cursor has finished.
-function ns.OnCursorInQuests(button)
-    local unit = button and unitOfFrame[button]
-    if not unit or not InputUtil.IsGamepadUIEnabled() then
-        return
-    end
-    local delta
-    if unit == lastFrameUnit and scrollOffset < maxOffset then
-        delta = -1
-    elseif unit == firstFrameUnit and scrollOffset > 0 then
-        delta = 1
-    else
-        return
-    end
-    C_Timer.After(0, function()
-        if ns.GetView() == "quests" and ns.bagFrame:IsShown() and SmartNavigation:GetCurrentButton() == button then
-            scrollWithCursor(button, delta)
-        end
-    end)
 end
 
 -- Lays out the Quests tab.
@@ -283,7 +197,6 @@ function ns.BuildQuestsView(byName, others, width, maxHeight, placeEntry, placeR
     local function section(key, label, count, open, color)
         local header = acquireHeader(key, ("%s (%d)"):format(label, count), nil, open, color, rowWidth, 0)
         placeRegion(header, 0, y)
-        remember(header)
         y = y + HEADER_HEIGHT
     end
 
@@ -316,7 +229,6 @@ function ns.BuildQuestsView(byName, others, width, maxHeight, placeEntry, placeR
                         entry.scale = SMALL_ICON / ns.ITEM_BUTTON_SIZE
                         placeEntry(entry, INDENT + shown * SMALL_CELL, rowY + 2)
                         buttons[#buttons + 1] = entry.button
-                        remember(entry.button)
                         first = first or entry.button
                         shown = shown + 1
                     end
@@ -345,7 +257,6 @@ function ns.BuildQuestsView(byName, others, width, maxHeight, placeEntry, placeR
         local header = acquireHeader(key, mark .. prefix .. quest.title, questTotal(quest), open,
             NORMAL_FONT_COLOR, rowWidth, INDENT)
         placeRegion(header, 0, y)
-        remember(header)
         y = y + QUEST_HEIGHT
         if open then
             y = y + placeBody(quest) + 2
@@ -399,7 +310,6 @@ function ns.BuildQuestsView(byName, others, width, maxHeight, placeEntry, placeR
                         local entry = others[index]
                         placeEntry(entry, (index - rowStart) * ITEM_CELL, y)
                         buttons[#buttons + 1] = entry.button
-                        remember(entry.button)
                         if index == 1 then
                             firsts[#firsts + 1] = entry.button
                         end
@@ -442,7 +352,6 @@ function ns.BuildQuestsView(byName, others, width, maxHeight, placeEntry, placeR
         end
         local unitY = y
         if unit.draw then
-            drawingUnit = index
             unit.draw()
         end
         y = unitY + unit.height

@@ -204,7 +204,7 @@ ns.AddTranslation("koKR", {
     ["The gear button has your junk list, your own groups and the settings."] = "톱니바퀴 버튼에 잡동사니 목록, 나만의 그룹, 설정이 있습니다.",
     ["Bank: your bank, sorted the same way – also when you're away from a banker."] = "은행: 같은 방식으로 정리된 은행 – 은행원에게서 멀리 있어도 볼 수 있습니다.",
     ["Quests: see what your quests need and what is ready to turn in."] = "퀘스트: 퀘스트에 필요한 것과 완료할 수 있는 것을 확인하세요.",
-    ["Tidy Pack's options are in the game's menu: %s > %s > Tidy Pack."] = "Tidy Pack 설정은 게임 메뉴의 %s > %s > Tidy Pack에 있습니다.",
+    ["Tidy Pack's options are in the game's menu: %s, then the %s tab at the top of that window, then Tidy Pack."] = "Tidy Pack 설정은 게임 메뉴에서 %s, 그 창 위쪽의 %s 탭, 그다음 Tidy Pack에 있습니다.",
     ["Tidy Pack shows in %s after the interface is reloaded."] = "인터페이스를 다시 불러오면 Tidy Pack이 %s(으)로 표시됩니다.",
     ["Automatic follows the game's language. A new language shows after the interface is reloaded."] = "자동은 게임 언어를 따릅니다. 새 언어는 인터페이스를 다시 불러온 후에 표시됩니다.",
     ["About"] = "정보",
