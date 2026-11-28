@@ -1,5 +1,5 @@
 -- TidyPack – Search.lua
--- The search box (gear → Show → Search box, off by default): only in the Bags and Bank tabs, in the
+-- The search box (options page → Search box, off by default): only in the Bags and Bank tabs, in the
 -- window's title bar above the tabs. Moved out of Layout.lua unchanged 2026-11-17 (the split of
 -- Layout.lua, step 5). The glow on matching items stays in Layout.lua, which owns the item buttons
 -- (ns.ApplySearchHighlights); Layout.lua calls ns.SyncSearchBox and ns.PositionSearchBox here.
@@ -20,10 +20,13 @@ local function positionSearchBox(searchBox)
     if not (searchBox and bagFrame and wantSearchBox()) then
         return
     end
-    -- Three tabs (3 * 90 + 2 * 2 = 274 wide, from x = 14 to 288). SearchBoxTemplate has
-    -- its left edge texture 5 units left of the frame (-5), so x = 19 and width 269
-    -- make the search box start at the left edge of Bags (14) and end at the right edge of Quests (288).
-    searchBox:SetSize(269, 18)
+    -- As wide as the tabs that show: three (3 * 90 + 2 * 2 = 274, from x = 14 to 288), or two with a
+    -- controller, where Quests is hidden (182, to 196; the owner's screenshot 2026-11-28: the box reached
+    -- past Bank). SearchBoxTemplate has its left edge texture 5 units left of the frame (-5), so x = 19
+    -- and the width minus 5 make the box start at the left edge of Bags and end at the last tab's right edge.
+    local questsTab = ns.GetTabButton and ns.GetTabButton(3)
+    local tabs = (questsTab and not questsTab:IsShown()) and 2 or 3
+    searchBox:SetSize(tabs * 90 + (tabs - 1) * 2 - 5, 18)
     searchBox:SetFrameStrata(ns.gearButton and ns.gearButton:GetFrameStrata() or "HIGH")
     searchBox:SetFrameLevel(ns.gearButton and ns.gearButton:GetFrameLevel() or (bagFrame:GetFrameLevel() + 30))
     searchBox:ClearAllPoints()

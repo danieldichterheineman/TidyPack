@@ -4,9 +4,9 @@
 
 ### New
 - Every option is now on Tidy Pack's page in the game's options (Esc → Options → the AddOns tab at
-  the top → Tidy Pack): all checkboxes under their headings, the language, buttons for your junk list
-  and your own groups, and Forget a Character. The page about Tidy Pack (version, guide, link and
-  Show Tips Again) is right under it, as About.
+  the top → Tidy Pack): all checkboxes under their headings, the language and Forget a Character.
+  Under it are the pages Junk List, Groups and About (version, guide, link and Show Tips Again). The
+  junk list and your own groups no longer open in the bag window.
 - With a controller, a tab opens and lights up as soon as you move the cursor onto it – no button
   needed.
 - With a controller, the selected button in the bag window glows as under the mouse, without the
@@ -36,6 +36,9 @@
 - With a controller, the free-slot count and your bags show at the bottom of the bag window too.
   With "Show by bag" there was no count at all.
 - With a controller, the cursor no longer stops on the empty background.
+- Your bags in the bottom row sit in the middle of the row.
+- With a controller, the gear button sits in the corner where the close button is with the mouse, and
+  the search box is as wide as the two tabs.
 - With a controller, the gold glow around the bag window no longer shows a round corner beside the
   search box (it was shaped for the game's bag icon, which Tidy Pack removes).
 - With a controller, Tidy Pack no longer makes the game block its own controller functions

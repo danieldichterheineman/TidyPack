@@ -198,8 +198,8 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
 - ✅ Favorites and the junk list (per account, by item id). Junk list items get the game's junk coin,
   sort last in Junk and are suggested first when the bags are full.
 - ⚠️ Own groups (`Groups.lua`, up to 8 per account): single items or a whole type; managed in the
-  bag window (options page → Groups…).
-- ⚠️ Junk list panel in the bag window (options page → Junk List…): drop, type a name, link or number,
+  page Groups under Tidy Pack in the game's options (`Panels.lua`, mouse only).
+- ⚠️ Junk list page under Tidy Pack in the game's options (`Panels.lua`, mouse only): drop, type a name, link or number,
   remove with the red cross, and the two loot questions.
 
 **Merchants and loot**
@@ -265,13 +265,12 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
 - ⚠️ Languages (section 7).
 - ✅ First-time guide (`Tour.lua`): four tips – Alt-click, the gear, the Bank tab, the Quests tab.
   Not shown with a controller or with the game's tips turned off. About → Show Tips Again.
-- ⚠️ Tidy Pack's page in Esc → Options → AddOns (2026-11-28, not tried): Junk List… and Groups… at the
-  top (mouse only, `AddShownPredicate`; they set the view and a chat line says to close the options –
-  Tidy Pack doesn't close them itself, `SettingsPanelMixin:Close` commits all settings), the language list with
+- ⚠️ Tidy Pack's page in Esc → Options → AddOns (2026-11-28, not tried): the language list with
   Reload Now right under the list (name " ", the controls' column, 2026-11-28), then every option in `ns.optionMenus` as the game's own checkboxes
   (`Settings.RegisterAddOnSetting`, saved straight in `TidyPackDB`) under their headings;
   "Other characters" is indented under "Bag and bank counts". At the bottom, Forget a Character (mouse
-  only, added at `PLAYER_LOGIN`, one row per other character with Forget, which asks first). Under it, About: logo,
+  only, added at `PLAYER_LOGIN`, one row per other character with Forget, which asks first). Under it the pages Junk List and Groups
+  (`ns.CreatePanelPage`, 2026-11-28; with a controller only a line that they are for the mouse) and About: logo,
   version, author, short help, a link to copy, Show Tips Again. Works with a controller; Tidy Pack
   never opens it with one (the game's menu does).
 - ⚠️ Controller cursor (`Gamepad.lua`): starts on the newest loot, LB/RB jump between groups, the
@@ -351,7 +350,7 @@ with a default need no migration; a key that is removed or changes meaning needs
   money's tooltip; Forget a Character.
 - `QuestsView.lua` – the Quests tab (mouse only; hidden with a controller).
 - `Marks.lua` – favorites, junk list marks, Alt-click and the item's menu, the gear button.
-- `Panels.lua` – the junk list and own groups in the bag window.
+- `Panels.lua` – the Junk List and Groups pages in the game's options (one panel, moved to the page that shows).
 - `Tour.lua` – the first-time guide.
 - `LogoButton.lua` – the logo instead of the game's bag bar.
 - `Junk.lua` – what counts as junk (`ns.GetJunkKind`).
@@ -406,10 +405,10 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
 **Marks and menus**
 6. Hold Alt: "..." on items; Alt-click the Hearthstone → Add to Favorites (top) → again → Remove.
    On a Mac the tooltip says "Option-click".
-7. Junk list: Alt-click a white item → Add to Junk List (last in Junk, junk coin); options page → Junk List…, close the options:
+7. Junk list: Alt-click a white item → Add to Junk List (last in Junk, junk coin); Options → Tidy Pack → Junk List:
    add by dropping, name or shift-clicked link; remove with the cross; scroll a long list.
 8. Own groups: drop a potion on the gear → Add to Group ▸ New Group… "Potions"; drop another →
-   Add All "Potion" Items to Group ▸ Potions; tooltip "Tidy Pack group: Potions"; options page → Groups…:
+   Add All "Potion" Items to Group ▸ Potions; tooltip "Tidy Pack group: Potions"; Options → Tidy Pack → Groups:
    ▲▼, Rename, ✕, rules; 8 groups disables "New Group"; still there after `/reload`.
 9. Gear (mouse): a click opens Tidy Pack's page in the game's options; with an item on the cursor,
    the item's menu. Its tooltip says "Opens Tidy Pack's options."
@@ -490,7 +489,7 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
 **Guide and options page**
 29. About → Show Tips Again, reopen the bags: four tips – an item, the gear, the Bank tab, the Quests
     tab; Next goes on, Got it ends.
-30. Esc → Options → the AddOns tab at the top (not the AddOn list) → Tidy Pack: Junk List… and Groups… at the top, the language list and every
+30. Esc → Options → the AddOns tab at the top (not the AddOn list) → Tidy Pack: the language list and every
     option under its heading, Forget a Character at the bottom. Tick and untick a few (Item level and BoE, Search box, Show by bag): the bags change at
     once. "Other characters" greys out with "Bag and bank counts"
     off; "Marks for later quests" is grey without Questie. Pick another language: a chat line, and
@@ -517,6 +516,8 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
     No Quests tab with a controller; quest items show in Bags, also with "Quest items in Bags" off.
     Switch to the mouse in the game's settings: the Quests tab is back.
     The gold glow around the bag window follows its edge, with no round corner beside the search box.
+    The gear sits in the corner where the mouse's close button is; the search box (if on) is as wide as Bags
+    and Bank. Bottom row: the bag icons with their counts sit in the row's middle (also with the mouse).
     The bottom row: the cursor shows the bags' tooltips. The cursor never stops on the empty
     background. With `/console taintLog 1`: move around, switch tabs, X (Use), Y (More), disenchant,
     and use the options page; then `/reload` – `Logs/taint.log` has no lines about TidyPack.

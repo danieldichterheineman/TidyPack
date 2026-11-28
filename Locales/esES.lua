@@ -100,8 +100,6 @@ ns.translationEsES = {
     ["Add to Favorites"] = "Añadir a favoritos",
     ["Remove from Junk List"] = "Quitar de la lista de chatarra",
     ["Add to Junk List"] = "Añadir a la lista de chatarra",
-    ["Junk List..."] = "Lista de chatarra...",
-    ["Groups..."] = "Grupos...",
     ["Show Tips Again"] = "Ver los consejos otra vez",
     ["The tips show the next time you open your bags."] = "Los consejos aparecerán la próxima vez que abras tus bolsas.",
     ["Drop an item here, or Alt-click one, for its options."] = "Suelta un objeto aquí, o haz Alt-clic en uno, para ver sus opciones.",
@@ -176,7 +174,6 @@ ns.translationEsES = {
     ["+ New Group – click, or drop an item"] = "+ Nuevo grupo – haz clic o suelta un objeto",
     ["Your groups"] = "Tus grupos",
     ["%d of %d"] = "%d de %d",
-    ["Done"] = "Hecho",
     ["Drop an item here to add it to your junk list."] = "Suelta un objeto aquí para añadirlo a tu lista de chatarra.",
     ["Your junk list is empty. Drop an item here, or Alt-click one in your bags."] = "Tu lista de chatarra está vacía. Suelta un objeto aquí o haz Alt-clic en uno de tus bolsas.",
     ["When you loot something on the list"] = "Cuando despojas algo de la lista",
@@ -203,9 +200,9 @@ ns.translationEsES = {
     ["Automatic follows the game's language. A new language shows after the interface is reloaded."] = "Automático sigue el idioma del juego. Un idioma nuevo se muestra al recargar la interfaz.",
     ["About"] = "Acerca de",
     ["Opens Tidy Pack's options."] = "Abre las opciones de Tidy Pack.",
-    ["The list shows in your bag window. Close the options, and open your bags (B) if they're closed."] = "La lista aparece en tu ventana de bolsas. Cierra las opciones y abre tus bolsas (B) si están cerradas.",
     ["• The gear button at the top of the bag window opens these options, with your junk list and your groups."] = "• El engranaje de arriba en la ventana de bolsas abre estas opciones, con tu lista de basura y tus grupos.",
     ["The gear button opens Tidy Pack's options, with your junk list and your own groups."] = "El engranaje abre las opciones de Tidy Pack, con tu lista de basura y tus propios grupos.",
+    ["The junk list and your groups are changed with the mouse."] = "La lista de basura y tus grupos se cambian con el ratón.",
 }
 
 ns.AddTranslation("esES", ns.translationEsES)

@@ -1068,40 +1068,6 @@ local function layoutQuestsView(atMerchant)
     commit(atMerchant)
 end
 
--- The junk list or the own groups (Panels.lua) instead of the items.
-local function layoutPanelView(view)
-    releaseHeaders()
-    hideSectionLines()
-    if divider then
-        divider:Hide()
-    end
-    questNoteState = nil
-    questNote:Hide()
-    for _, button in bagFrame:EnumerateValidItems() do
-        if lockedButtons[button] or disabledButtons[button] then
-            ns.SetButtonLocked(button, false)
-        end
-        button:Hide()
-    end
-    wipe(shownButtons)
-    hideExtraButtons()
-    bankNote:Hide()
-    wipe(groupFirst)
-    wipe(groupOfButton)
-    newGroupIndex, startGroupIndex = nil, nil
-    -- As tall as the other tabs; the list scrolls if it is longer.
-    contentHeight = math.max(sharedHeight or 0, ns.PANEL_MIN_HEIGHT or 0)
-    if ns.LayoutPanel then
-        ns.LayoutPanel(view, function(region)
-            anchor(region, 0, 0)
-        end, gridWidth, contentHeight)
-    end
-    applySize()
-    if ns.OnLayoutChanged then
-        ns.OnLayoutChanged()
-    end
-end
-
 -- The Bank tab (Bank.lua): the bank's items in the same groups and parts as in Bags. At a banker the
 -- buttons are real; away, a line at the top says when the bank was saved, and the buttons only show the item.
 local function layoutBankView(atMerchant, cols)
@@ -1163,17 +1129,11 @@ local function layoutBankView(atMerchant, cols)
     end
 end
 
--- The window's title: empty on the three tabs (the tab shows where you are), a name only for the
--- panels that have no tab of their own.
+-- The window's title is empty: the tab shows where you are.
 local function updateTitle()
-    if not bagFrame then
-        return
+    if bagFrame then
+        bagFrame:SetTitle("")
     end
-    local titles = {
-        junk = L["Junk List"], groups = L["Groups"],
-    }
-    local view = ns.GetView and ns.GetView() or "bags"
-    bagFrame:SetTitle(titles[view] or "")
 end
 
 -- The whole pass: sort the items into groups, lay out the groups and give the window the right
@@ -1214,17 +1174,6 @@ local function relayout()
     if view ~= "bank" then
         bankNote:Hide()
     end
-    if view == "junk" or view == "groups" then
-        if ns.HideQuestsView then
-            ns.HideQuestsView()
-        end
-        layoutPanelView(view)
-        return
-    end
-    if ns.HidePanel then
-        ns.HidePanel()
-    end
-
     if view == "bank" then
         if ns.HideQuestsView then
             ns.HideQuestsView()

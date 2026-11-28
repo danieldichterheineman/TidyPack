@@ -2,13 +2,12 @@
 -- The options are on Tidy Pack's page in the game's options (Esc → Options → AddOns → Tidy Pack), which
 -- also works with a controller. Since 2026-11-28 the bag window has no options of its own (the owner's
 -- wish: cleaner); with the mouse the gear opens this page (Marks.lua), as do a right-click on the logo,
--- /tidypack and the addon menu. ns.optionMenus below becomes the page's checkboxes under its headings.
--- At the top of the page: the junk list and the groups, which open in the bag window (Panels.lua); at the
--- bottom: Forget a Character. Under the page is a page about Tidy Pack: who made it, how to use it and
--- where to find it (CurseForge).
+-- /tidypack and the addon menu. ns.optionMenus below becomes the page's checkboxes under its headings;
+-- at the bottom: Forget a Character. Under the page: Junk List and Groups (Panels.lua) and About, a page
+-- about Tidy Pack: who made it, how to use it and where to find it (CurseForge).
 -- ⚠️ With a controller Tidy Pack doesn't open the game's options (Gamepad.lua): a line in the chat and the
---    gear's tooltip tell where they are. The junk list, the groups and Forget a Character don't show on the
---    page then: the lists are for the mouse, and Forget asks with Tidy Pack's own question.
+--    gear's tooltip tell where they are. Forget a Character doesn't show on the page then, and the Junk
+--    List and Groups pages only say they are for the mouse: they ask with Tidy Pack's own question box.
 
 local addonName, ns = ...
 local L = ns.L
@@ -213,22 +212,6 @@ local function withMouse()
     return not InputUtil.IsGamepadUIEnabled()
 end
 
--- The junk list and the groups, at the top. They open in the bag window, which shows when the options
--- close. Tidy Pack doesn't close the game's options itself: SettingsPanelMixin:Close saves every changed
--- setting and the key bindings, which would then run in Tidy Pack's name.
-local function addLists(layout)
-    for _, list in ipairs({ { view = "junk", text = L["Junk List..."] }, { view = "groups", text = L["Groups..."] } }) do
-        local button = CreateSettingsButtonInitializer("", list.text, function()
-            if ns.OpenPanel then
-                ns.OpenPanel(list.view)
-            end
-            ns.Print(L["The list shows in your bag window. Close the options, and open your bags (B) if they're closed."])
-        end, nil, false)
-        button:AddShownPredicate(withMouse)
-        layout:AddInitializer(button)
-    end
-end
-
 -- Forget a Character, at the bottom: one row per other character, the one played most recently first,
 -- with Forget. It asks first (Characters.lua). Added at login, when Tidy Pack knows who you play.
 local function addForgetCharacters(layout)
@@ -252,11 +235,10 @@ end
 
 local settingsLayout -- the page's list of rows, for Forget a Character at login
 
--- The page: the lists and the language at the top, then the options under their headings.
+-- The page: the language at the top, then the options under their headings, then Forget a Character.
 local function createSettingsPage()
     local category, layout = Settings.RegisterVerticalLayoutCategory(L["Tidy Pack"])
     settingsLayout = layout
-    addLists(layout)
     if ns.LANGUAGES then
         addLanguage(category, layout)
     end
@@ -379,6 +361,8 @@ end
 
 ns.OnLoad(function()
     settingsCategory = createSettingsPage()
+    Settings.RegisterCanvasLayoutSubcategory(settingsCategory, ns.CreatePanelPage("junk"), L["Junk List"])
+    Settings.RegisterCanvasLayoutSubcategory(settingsCategory, ns.CreatePanelPage("groups"), L["Groups"])
     Settings.RegisterCanvasLayoutSubcategory(settingsCategory, createAboutPage(), L["About"])
     Settings.RegisterAddOnCategory(settingsCategory)
     -- After Characters.lua's PLAYER_LOGIN (registered earlier), so it knows which character you play.

@@ -1,24 +1,24 @@
 -- TidyPack – Panels.lua
--- The junk list and the own groups in the bag window itself (the owner's wish 2026-11-12, sketch
--- .design/sketch-settings-in-bag.html, 3a and 3b), instead of own pages in the game's options.
--- The gear menu opens them (Marks.lua): the window then shows the panel instead of the items.
--- Done, or a tab, goes back.
--- Layout.lua puts the panel in place (ns.LayoutPanel) when the view is "junk" or "groups".
--- Long lists scroll with the mouse wheel (the game's ScrollFrameTemplate), so the window keeps its size.
--- ⚠️ Not tried in the game. With a controller the panels are for the mouse: A only clicks items in the
---    bag window, and the gear opens nothing (Gamepad.lua).
+-- The junk list and the own groups, as two pages under Tidy Pack in the game's options (Junk List and
+-- Groups, Options.lua), like everything else (the owner's wish 2026-11-28; from 2026-11-12 they were
+-- panels in the bag window, sketch .design/sketch-settings-in-bag.html, 3a and 3b). One panel serves
+-- both pages: a page that shows takes the panel (ns.CreatePanelPage).
+-- Long lists scroll with the mouse wheel (the game's ScrollFrameTemplate).
+-- ⚠️ Not tried in the game. With a controller the pages only say that the lists are changed with the
+--    mouse: adding takes a dropped item or typing, and New Group and Rename ask in Tidy Pack's own
+--    question box, which the controller's cursor doesn't reach from the game's options.
 
 local _, ns = ...
 local L = ns.L
 
-local HEAD = 40          -- the top line: icon, title, count and Done
+local HEAD = 40          -- the top line: icon, title and count
 local CELL = 42          -- a slot (37) and the gap to the next (5), as in the bags
 local SMALL = 26         -- small slots for the items in a group
 local SMALL_CELL = SMALL + 4
 local ROW = 34           -- a group's line
 local JUNK_FOOT = 122    -- the input box, the explanation and the two checkboxes under the junk list
 local SCROLLBAR = 18     -- room for the scroll bar on the right
-ns.PANEL_MIN_HEIGHT = HEAD + 2 * CELL + JUNK_FOOT
+local INSET = 16         -- space around the panel on its page in the game's options
 
 local panel, head, scroll, child, junkFoot
 local which              -- "junk", "groups" or nil
@@ -558,54 +558,52 @@ end
 ns.RefreshJunkListPage = refresh
 ns.RefreshGroupsPage = refresh
 
--- Layout.lua: show the panel for the view ("junk" or "groups") with width and height. place(panel)
--- puts it in place in the window.
-function ns.LayoutPanel(view, place, width, height)
-    if not panel then
-        return
-    end
-    if which ~= view then
-        scroll:SetVerticalScroll(0)
-    end
-    which = view
-    panel:SetSize(width, height)
-    place(panel)
-    panel:Show()
-    refresh()
-end
-
-function ns.HidePanel()
-    which = nil
-    if panel then
-        panel:Hide()
-        junkInput:ClearFocus()
-        groupInput:ClearFocus()
-    end
-end
-
--- The options page (Options.lua): open the junk list or the groups in the bags. The bags are never opened
--- from addon code (see LogoButton.lua); if they are closed, the list shows when you open them.
-function ns.OpenPanel(view)
-    if not ns.bagFrame then
-        return
-    end
-    if ns.SetView then
-        ns.SetView(view)
-    end
+-- A page for the game's options (Options.lua, Settings.RegisterCanvasLayoutSubcategory) that shows the
+-- panel for view ("junk" or "groups"). The game sizes the page to its window; the panel fills it.
+function ns.CreatePanelPage(view)
+    local page = CreateFrame("Frame")
+    -- With a controller: a line instead of the list (see the top of the file).
+    local mouseOnly = page:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
+    mouseOnly:SetPoint("TOPLEFT", INSET, -INSET)
+    mouseOnly:SetPoint("RIGHT", -INSET, 0)
+    mouseOnly:SetJustifyH("LEFT")
+    mouseOnly:SetText(L["The junk list and your groups are changed with the mouse."])
+    page:SetScript("OnShow", function(self)
+        local gamepad = InputUtil.IsGamepadUIEnabled()
+        mouseOnly:SetShown(gamepad)
+        if gamepad or not panel then
+            return
+        end
+        if which ~= view then
+            scroll:SetVerticalScroll(0)
+        end
+        which = view
+        panel:SetParent(self)
+        panel:ClearAllPoints()
+        panel:SetPoint("TOPLEFT", INSET, -INSET)
+        panel:SetPoint("BOTTOMRIGHT", -INSET, INSET)
+        panel:SetFrameLevel(self:GetFrameLevel() + 5)
+        panel:Show()
+        refresh()
+    end)
+    page:SetScript("OnHide", function()
+        if panel and which == view then
+            which = nil
+            panel:Hide()
+            junkInput:ClearFocus()
+            groupInput:ClearFocus()
+        end
+    end)
+    return page
 end
 
 ns.OnLoad(function()
-    local bagFrame = ns.bagFrame
-    if not bagFrame then
-        return
-    end
-    panel = CreateFrame("Frame", nil, bagFrame)
+    panel = CreateFrame("Frame", nil, UIParent)
     -- The panel itself takes dropped items (OnMouseUp), so the controller's cursor would count it as a
     -- button and could stop on its background. Only the panel is hidden from the cursor, not its buttons.
     if SmartNavigation_MarkFrameIgnored and not InCombatLockdown() then
         SmartNavigation_MarkFrameIgnored(panel, true)
     end
-    panel:SetFrameLevel(bagFrame:GetFrameLevel() + 15) -- above the background and the item buttons
     panel:EnableMouse(true)
     panel:Hide()
     -- An item dropped on the panel goes on the junk list, or into the opened group.
@@ -619,7 +617,11 @@ ns.OnLoad(function()
     panel:SetScript("OnReceiveDrag", dropOnPanel)
     panel:SetScript("OnMouseUp", dropOnPanel)
 
-    -- The top line: icon, title, count and Done.
+    -- The top line: icon, title and count. The width is known only once the page shows, so the list is
+    -- laid out again when the size changes.
+    panel:SetScript("OnSizeChanged", function()
+        refresh()
+    end)
     head = CreateFrame("Frame", nil, panel)
     head:SetPoint("TOPLEFT")
     head:SetPoint("TOPRIGHT")
@@ -632,14 +634,6 @@ ns.OnLoad(function()
     head.count = head:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
     head.count:SetPoint("LEFT", head.title, "RIGHT", 8, 0)
     head.count:SetTextColor(GRAY_FONT_COLOR:GetRGB())
-    head.done = CreateFrame("Button", nil, head, "UIPanelButtonTemplate")
-    head.done:SetSize(80, 22)
-    head.done:SetPoint("RIGHT", -2, 0)
-    head.done:SetText(L["Done"])
-    ns.FitButtonText(head.done, 80)
-    head.done:SetScript("OnClick", function()
-        ns.SetView("bags")
-    end)
     local line = head:CreateTexture(nil, "ARTWORK")
     line:SetColorTexture(1, 0.82, 0, 0.18)
     line:SetHeight(1)

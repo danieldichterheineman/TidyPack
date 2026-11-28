@@ -223,12 +223,26 @@ ns.OnLoad(function()
     -- higher layer (strata) to be sure to show on top of it.
     gearButton:SetFrameStrata("HIGH")
     gearButton:SetFrameLevel(bagFrame:GetFrameLevel() + 30)
-    -- Sits in the window header, left of the close button (if there is none: near the corner).
-    if bagFrame.CloseButton then
-        gearButton:SetPoint("RIGHT", bagFrame.CloseButton, "LEFT", -2, 0)
-    else
-        gearButton:SetPoint("TOPRIGHT", bagFrame, "TOPRIGHT", -30, -3)
+    -- Sits in the window header, left of the close button. With a controller the game hides the close
+    -- button (B closes the bags), so the gear takes its place in the corner (the owner's wish 2026-11-28:
+    -- the corner looked empty). If there is no close button at all: near the corner.
+    local closeButton = bagFrame.CloseButton
+    local function placeGear()
+        gearButton:ClearAllPoints()
+        if closeButton and closeButton:IsShown() then
+            gearButton:SetPoint("RIGHT", closeButton, "LEFT", -2, 0)
+        elseif closeButton then
+            gearButton:SetPoint("CENTER", closeButton, "CENTER", 0, 0)
+        else
+            gearButton:SetPoint("TOPRIGHT", bagFrame, "TOPRIGHT", -30, -3)
+        end
     end
+    placeGear()
+    if closeButton then
+        closeButton:HookScript("OnShow", placeGear)
+        closeButton:HookScript("OnHide", placeGear)
+    end
+    bagFrame:HookScript("OnShow", placeGear)
     gearButton:SetNormalAtlas(BUTTON_ATLAS)
     gearButton:SetHighlightAtlas(BUTTON_ATLAS, "ADD")
     -- The image a little smaller than the button, so the gear doesn't blur.

@@ -70,9 +70,8 @@ you do with an item – use, equip, sell, split, link – works as usual, also w
   Alt-click one for a menu: favorite, junk list and your own groups, or drop the item on the gear
   button.
 - **Options page**: click the gear button (next to the close button), or Esc → Options → the AddOns
-  tab at the top → Tidy Pack. It has every option and the language, buttons for your junk list and
-  your own groups (they open in the bag window), and Forget a Character. Under it, About has a short
-  guide and a link to updates. With a controller, open it from the game's menu.
+  tab at the top → Tidy Pack. It has every option and the language, and Forget a Character. Under
+  it are the pages Junk List and Groups, and About with a short guide and a link to updates. With a controller, open it from the game's menu.
 - **Quests tab**: click a heading to open it, then a quest to see its items. Not with a controller.
 - **Language**: on the options page, pick it in the Language list and press Reload Now under it.
   "Automatic" follows the game's language.

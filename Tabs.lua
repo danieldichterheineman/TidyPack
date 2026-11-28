@@ -1,6 +1,5 @@
 -- TidyPack – Tabs.lua
--- The tabs above the bag window (Bags, Bank, Quests) and the switch between the views, also the
--- panel views "junk" and "groups" (Panels.lua). Moved out of Layout.lua unchanged 2026-11-17 (the
+-- The tabs above the bag window (Bags, Bank, Quests) and the switch between the views. Moved out of Layout.lua unchanged 2026-11-17 (the
 -- split of Layout.lua, step 1). Layout.lua reads the view with ns.GetView and lays it out in
 -- ns.Refresh; this file must load right after Layout.lua, so its start runs after the bag window's.
 -- With a controller a tab shows as soon as the cursor is on it (ns.OnCursorOnTab, 2026-11-28),
@@ -20,14 +19,13 @@ local pendingTab -- with a controller: the tab to mark when the cursor has left 
 
 local TAB_OF = { bags = 1, bank = 2, quests = 3 }
 local VIEW_OF = { "bags", "bank", "quests" }
-local PANEL_VIEWS = { junk = true, groups = true }
 
 -- The tab's button (1 Bags, 2 Bank, 3 Quests), for the guide in Tour.lua.
 function ns.GetTabButton(tabID)
     return tabSystem and tabSystem:GetTabButton(tabID)
 end
 
--- Which view shows: "bags", "bank", "quests", "junk" or "groups".
+-- Which view shows: "bags", "bank" or "quests".
 function ns.GetView()
     return view
 end
@@ -96,17 +94,12 @@ function ns.UpdateQuestsNotice()
     end
 end
 
--- Switches between "bags", "bank" and "quests", or the panel views "junk" and "groups".
+-- Switches between "bags", "bank" and "quests".
 -- instant: no fade between the tabs (the Bank tab when the bank opens, Bank.lua).
 function ns.SetView(newView, instant)
     local oldView = view
-    view = (TAB_OF[newView] or PANEL_VIEWS[newView]) and newView or "bags"
+    view = TAB_OF[newView] and newView or "bags"
     if view ~= oldView then
-        if PANEL_VIEWS[view] and not PANEL_VIEWS[oldView] then
-            PlaySound(SOUNDKIT.IG_CHARACTER_INFO_OPEN)
-        elseif PANEL_VIEWS[oldView] and not PANEL_VIEWS[view] then
-            PlaySound(SOUNDKIT.IG_CHARACTER_INFO_CLOSE)
-        end
         if ns.PlayViewTransition and not instant then
             ns.PlayViewTransition()
         end
