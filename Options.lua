@@ -195,7 +195,7 @@ local function addLanguage(category, layout)
     layout:AddInitializer(reload)
 end
 
--- A checkbox for an option in ns.optionMenus. onChange runs after every change, as in the gear menu.
+-- A checkbox for an option in ns.optionMenus. onChange runs after every change.
 local function addCheckbox(category, option)
     local setting = Settings.RegisterAddOnSetting(category, settingName(option.key), option.key, ns.db,
         Settings.VarType.Boolean, option.name, ns.defaults[option.key] ~= false)
@@ -295,9 +295,11 @@ local function createAboutPage()
     local line = page:CreateTexture(nil, "ARTWORK")
     line:SetAtlas("Options_HorizontalDivider", true)
     line:SetPoint("TOP", 0, -50)
+    -- The logo on the title's row, above the line, at the same right edge as the Defaults button on the main
+    -- page (the owner's wish 2026-11-28).
     local logo = page:CreateTexture(nil, "ARTWORK")
-    logo:SetSize(56, 56)
-    logo:SetPoint("TOPRIGHT", -36, -64)
+    logo:SetSize(32, 32)
+    logo:SetPoint("TOPRIGHT", -36, -13)
     logo:SetTexture("Interface\\AddOns\\" .. addonName .. "\\Media\\Logo")
 
     -- A heading in the game's style, 16 down in its 45 high row: under the line, or under a text or label
@@ -323,7 +325,7 @@ local function createAboutPage()
     local howTitle = heading(L["How to use it"])
     local how = page:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
     how:SetPoint("TOPLEFT", howTitle, "BOTTOMLEFT", LEFT - 7, -(SECTION_GAP))
-    how:SetPoint("RIGHT", page, "RIGHT", -100, 0)
+    how:SetPoint("RIGHT", page, "RIGHT", -36, 0)
     how:SetJustifyH("LEFT")
     how:SetSpacing(4)
     how:SetText(ns.KeyText(table.concat({

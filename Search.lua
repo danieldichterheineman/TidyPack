@@ -70,7 +70,7 @@ ns.OnLoad(function()
     if not bagFrame then
         return
     end
-    -- The search box is off by default but can be turned on under the gear → Show → Search box,
+    -- The search box is off by default but can be turned on on the options page (Search box),
     -- and then shows only in the Bags and Bank tabs (in the title bar).
     -- With a controller the game shows a button picture (the "View" button, which jumps to the search box)
     -- to the left of the search box (SearchBoxIcon in ContainerFrame.xml). Tidy Pack hides or moves the

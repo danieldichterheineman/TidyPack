@@ -271,7 +271,7 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
   "Other characters" is indented under "Bag and bank counts". At the bottom, Forget a Character (mouse
   only, added at `PLAYER_LOGIN`, one row per other character with Forget, which asks first). Under it the pages Junk List and Groups
   (`ns.CreatePanelPage`, 2026-11-28; with a controller only a line that they are for the mouse) and About: title,
-  version and author, logo at the top right, How to use it, Link, Show Tips Again. All four pages have the
+  version and author, a small logo on the title's row above the line, How to use it, Link, Show Tips Again. All four pages have the
   game's layout (sketch `.design/sketch-options-pages.html`, 2026-11-28): title 7 in and 22 down, line at 50,
   white headings 45 high (the main page starts with General), labels 37 in, controls 80 left of the middle. Works with a controller; Tidy Pack
   never opens it with one (the game's menu does).

@@ -11,7 +11,7 @@
 -- class color, at most MAX_LINES lines and then "+N more characters", and a total. When no other
 -- character has the item, the single line from before shows ("Bags 12 · Bank 40 · Total 52"), and
 -- only when the item is in the bank. Options: showCounts (all of it) and showOtherCharacters.
--- Gear → Bag and bank → Forget a Character removes a character you deleted or don't play.
+-- Forget a Character on the options page removes a character you deleted or don't play.
 --
 -- Money (the owner's wish 2026-11-15, sketch .design/sketch-money.html): each character also saves its
 -- money, and pointing at the money in the bag window shows Money, the total in gold, each character on
@@ -284,7 +284,7 @@ ns.OnLoad(function()
 end)
 
 ---------------------------------------------------------------------------
--- Gear → Bag and bank → Forget a Character
+-- Forget a Character (the options page, Options.lua)
 ---------------------------------------------------------------------------
 
 -- Your other characters, the one played most recently first: { key, name, label } where label has the

@@ -20,9 +20,13 @@ local SECTION = 45       -- a heading's height
 local LINE = 26          -- a row's height
 local RIGHT = 20         -- space on the right, inside the room for the scroll bar
 local CELL = 42          -- a slot (37) and the gap to the next (5), as in the bags
-local SMALL = 26         -- small slots for the items in a group
-local SMALL_CELL = SMALL + 4
-local ROW = 34           -- a group's line
+-- The groups page has more room than the panel in the bag window had (the owner's wish 2026-11-28: it felt
+-- cramped): taller rows, bigger small slots, and space around an opened group.
+local SMALL = 30         -- small slots for the items in a group
+local SMALL_CELL = SMALL + 5
+local ROW = 40           -- a group's line
+local INDENT = 32        -- the group's name and its opened content, in from the row's left edge
+local GAP = 12           -- space above and below an opened group's content
 local SCROLLBAR = 18     -- room for the scroll bar on the right
 
 local panel, scroll, child
@@ -368,7 +372,7 @@ local function createGroupRow()
     end)
     -- Up and down, on top of each other (the same buttons as the game's scroll bars).
     row.up = CreateFrame("Button", nil, row, "UIPanelScrollUpButtonTemplate")
-    row.up:SetPoint("TOPLEFT", 4, -1)
+    row.up:SetPoint("TOPLEFT", 4, -3)
     row.up:SetScript("OnClick", function(self)
         local index = self:GetParent().index
         local moved = ns.MoveGroup(index, -1)
@@ -378,7 +382,7 @@ local function createGroupRow()
         refresh()
     end)
     row.down = CreateFrame("Button", nil, row, "UIPanelScrollDownButtonTemplate")
-    row.down:SetPoint("BOTTOMLEFT", 4, 1)
+    row.down:SetPoint("BOTTOMLEFT", 4, 3)
     row.down:SetScript("OnClick", function(self)
         local index = self:GetParent().index
         local moved = ns.MoveGroup(index, 1)
@@ -388,15 +392,15 @@ local function createGroupRow()
         refresh()
     end)
     row.name = row:CreateFontString(nil, "ARTWORK", "GameFontHighlight")
-    row.name:SetPoint("LEFT", 30, 0)
+    row.name:SetPoint("LEFT", INDENT, 0)
     row.name:SetJustifyH("LEFT")
     row.name:SetWordWrap(false)
     row.meta = row:CreateFontString(nil, "ARTWORK", "GameFontHighlightSmall")
-    row.meta:SetPoint("LEFT", row.name, "RIGHT", 8, 0)
+    row.meta:SetPoint("LEFT", row.name, "RIGHT", 12, 0)
     row.meta:SetJustifyH("LEFT")
     row.meta:SetWordWrap(false)
     row.remove = createRemoveButton(row, 20)
-    row.remove:SetPoint("RIGHT", -6, 0)
+    row.remove:SetPoint("RIGHT", -8, 0)
     row.remove:SetScript("OnClick", function(self)
         ns.AskDeleteGroup(self:GetParent().index)
     end)
@@ -407,10 +411,10 @@ local function createGroupRow()
     end)
     row.remove:SetScript("OnLeave", GameTooltip_Hide)
     row.rename = CreateFrame("Button", nil, row, "UIPanelButtonTemplate")
-    row.rename:SetSize(70, 20)
-    row.rename:SetPoint("RIGHT", row.remove, "LEFT", -6, 0)
+    row.rename:SetSize(80, 22)
+    row.rename:SetPoint("RIGHT", row.remove, "LEFT", -8, 0)
     row.rename:SetText(L["Rename"])
-    ns.FitButtonText(row.rename, 70)
+    ns.FitButtonText(row.rename, 80)
     row.rename:SetScript("OnClick", function(self)
         ns.AskRenameGroup(self:GetParent().index)
     end)
@@ -421,7 +425,7 @@ end
 -- A rule ("All "Potion" items") with a red cross.
 local function createChip()
     local chip = CreateFrame("Frame", nil, child)
-    chip:SetHeight(20)
+    chip:SetHeight(22)
     chip.bg = chip:CreateTexture(nil, "BACKGROUND")
     chip.bg:SetAllPoints()
     chip.bg:SetColorTexture(1, 1, 1, 0.06)
@@ -475,7 +479,7 @@ local function buildGroups(width)
 
         -- The opened group: the rules, the items as small slots, "+" and an input box.
         if index == openGroup then
-            local x, top = LEFT + 30, y + 6
+            local x, top = LEFT + INDENT, y + GAP
             local keys = {}
             for key in pairs(group.types) do
                 keys[#keys + 1] = key
@@ -491,24 +495,24 @@ local function buildGroups(width)
                 chip.groupIndex, chip.classID, chip.subClassID = index, classID, subClassID
                 chip.text:SetText(L["All \"%s\" items"]:format(ns.GetTypeName(classID, subClassID)))
                 local chipWidth = chip.text:GetStringWidth() + 36
-                if x > LEFT + 30 and x + chipWidth > LEFT + rowWidth then
-                    x, top = LEFT + 30, top + 24
+                if x > LEFT + INDENT and x + chipWidth > LEFT + rowWidth then
+                    x, top = LEFT + INDENT, top + 28
                 end
                 chip:SetWidth(chipWidth)
                 chip:ClearAllPoints()
                 chip:SetPoint("TOPLEFT", x, -top)
                 chip:Show()
-                x = x + chipWidth + 6
+                x = x + chipWidth + 8
             end
             if #keys > 0 then
-                top = top + 26
+                top = top + 22 + 10
             end
             local ids = {}
             for itemID in pairs(group.items) do
                 ids[#ids + 1] = itemID
             end
             sortByName(ids)
-            local cols = math.max(1, math.floor((rowWidth - 30) / SMALL_CELL))
+            local cols = math.max(1, math.floor((rowWidth - INDENT) / SMALL_CELL))
             for cellIndex, itemID in ipairs(ids) do
                 local cell = groupCells[cellIndex]
                 if not cell then
@@ -528,20 +532,20 @@ local function buildGroups(width)
                 -- The slot is scaled, so its place is counted in its own units.
                 local scale = SMALL / 37
                 cell:ClearAllPoints()
-                cell:SetPoint("TOPLEFT", (LEFT + 30 + ((cellIndex - 1) % cols) * SMALL_CELL) / scale,
+                cell:SetPoint("TOPLEFT", (LEFT + INDENT + ((cellIndex - 1) % cols) * SMALL_CELL) / scale,
                     -(top + math.floor((cellIndex - 1) / cols) * SMALL_CELL) / scale)
                 cell:Show()
             end
             local plusIndex = #ids
             groupPlus:ClearAllPoints()
-            groupPlus:SetPoint("TOPLEFT", LEFT + 30 + (plusIndex % cols) * SMALL_CELL, -(top + math.floor(plusIndex / cols) * SMALL_CELL))
+            groupPlus:SetPoint("TOPLEFT", LEFT + INDENT + (plusIndex % cols) * SMALL_CELL, -(top + math.floor(plusIndex / cols) * SMALL_CELL))
             groupPlus:Show()
-            top = top + (math.floor(plusIndex / cols) + 1) * SMALL_CELL + 4
+            top = top + (math.floor(plusIndex / cols) + 1) * SMALL_CELL + 6
             groupInputHolder:ClearAllPoints()
-            groupInputHolder:SetPoint("TOPLEFT", LEFT + 34, -top)
-            groupInputHolder:SetWidth(rowWidth - 40)
+            groupInputHolder:SetPoint("TOPLEFT", LEFT + INDENT + 5, -top)
+            groupInputHolder:SetWidth(rowWidth - INDENT - 5)
             groupInputHolder:Show()
-            y = top + 44
+            y = top + 40 + GAP
         end
     end
     for index = #list + 1, #groupRows do
@@ -549,6 +553,7 @@ local function buildGroups(width)
     end
     -- "+ New Group": click, or drop an item (it goes into the new group).
     newRow:ClearAllPoints()
+    y = y + 8
     newRow:SetPoint("TOPLEFT", LEFT, -y)
     newRow:SetWidth(rowWidth)
     local full = #list >= (ns.MAX_GROUPS or 8)
@@ -742,7 +747,7 @@ ns.OnLoad(function()
     newRow:SetHeight(ROW)
     newRow:SetHighlightAtlas("Options_List_Hover", "ADD")
     newRow.text = newRow:CreateFontString(nil, "ARTWORK", "GameFontNormal")
-    newRow.text:SetPoint("LEFT", 30, 0)
+    newRow.text:SetPoint("LEFT", INDENT, 0)
     newRow:SetScript("OnClick", function()
         local itemID = cursorItemID()
         if itemID then

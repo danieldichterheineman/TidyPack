@@ -2,14 +2,14 @@
 -- Own groups: groups with a name the player creates, e.g. "Potions". At most MAX_GROUPS,
 -- saved per account in TidyPackDB.groups (like favorites and the junk list).
 -- What goes into a group is decided two ways:
---   - single items (itemID), through the gear menu "Add to Group"
+--   - single items (itemID), through the item's menu "Add to Group" (Alt-click, or drop on the gear)
 --   - whole kinds (class and subclass, e.g. all potions), through "Add All ... Items to Group"
 -- An item or kind is in at most one group, so it is always clear where it belongs.
 -- Comes before the game's normal kinds (Categories.lua), but after Favorites, New, Quest Items and
 -- Junk. Among the own groups a single item comes before a kind rule, and then the group
 -- highest up. The groups come after Favorites and "Add to bag" (Layout.lua reads
 -- ns.groupOrder, which RebuildGroupOrder rebuilds).
--- The groups are managed in the bags (Panels.lua), which the gear menu opens.
+-- The groups are managed on the Groups page in the game's options (Panels.lua).
 -- The game's dialogs (StaticPopup) aren't used; the name is asked in Tidy Pack's own dialog
 -- (ns.ShowDialog below).
 
@@ -379,7 +379,7 @@ function ns.AskDeleteGroup(index)
 end
 
 ---------------------------------------------------------------------------
--- The gear menu (Marks.lua calls it with an item on the cursor)
+-- The item's menu (Marks.lua calls it with the item)
 ---------------------------------------------------------------------------
 
 -- A submenu with a checkbox per group and "New Group...". isSelected(index) and
@@ -438,7 +438,7 @@ end
 
 -- A line in the item's tooltip with the own group, if the item is in one.
 TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, function(tooltip, data)
-    -- The option "Group line" (the gear menu's Show ▸ In tooltips).
+    -- The option "Group line" (the options page, In tooltips).
     if not data or type(data.id) ~= "number" or ns.db == nil or ns.db.tooltipLines == false then
         return
     end

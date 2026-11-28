@@ -13,7 +13,7 @@
 -- The game's bank window (BankFrame) must not be hidden: its OnHide closes the bank (BankFrameBaseMixin:
 -- OnHide → C_Bank.CloseBankFrame, Mainline/BankFrameTemplates.lua). Instead it is made invisible and
 -- very small (SetAlpha and SetScale) while Tidy Pack shows the bank, and restored when the bank closes.
--- The gear menu can show the game's window again, e.g. to buy a bank slot.
+-- The "+" slot in the bank's bottom row (BottomRow.lua) shows the game's window again, to buy a bank slot.
 --
 -- Away from the bank: what you had last, saved per character (TidyPackCharDB.bank). Only images and
 -- tooltips; nothing can be moved.
@@ -28,7 +28,7 @@ local BANK_TYPE = Enum.BankType and Enum.BankType.Character
 
 local atBank = false
 local gameFrameHidden = false  -- the game's bank window is invisible (Tidy Pack shows the bank)
-local showGameFrame = false    -- the player asked for the game's window (the gear menu)
+local showGameFrame = false    -- the player asked for the game's window (the "+" slot)
 local holders = {}             -- bank tab number → invisible frame with SetID(number)
 local liveButtons = {}         -- bank tab number → slot → button
 local offlineButtons = {}      -- buttons for saved items, in order
@@ -506,8 +506,7 @@ function ns.SetBankLayoutOk(ok)
     updateGameBankFrame()
 end
 
--- The gear menu: show the game's bank window again (e.g. to buy a bank slot or swap a bag in the
--- bank), or hide it.
+-- The "+" slot in the bottom row: show the game's bank window again (to buy a bank slot), or hide it.
 function ns.IsGameBankFrameShown()
     return not gameFrameHidden
 end

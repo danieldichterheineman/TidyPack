@@ -29,7 +29,7 @@ ns.defaults = {
     -- (see QuestHints.lua).
     questieNoticeShown = false,
 
-    -- The options in the gear menu (Options.lua). Everything is on from the start except the
+    -- The options on Tidy Pack's page in the game's options (Options.lua). Everything is on from the start except the
     -- search box and "Show by bag" above.
     suggestOnLoot = true,     -- ask when an item from the junk list is looted (MakeRoom.lua)
     suggestWhenFull = true,   -- suggest an item to delete when the bags are full (MakeRoom.lua)

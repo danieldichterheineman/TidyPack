@@ -26,10 +26,9 @@
   a row or gets stuck.
 - With a controller, the Quests tab is hidden, and quest items always show in Bags. Quest counts
   ("3/7") and locks at merchants work as before. With the mouse, nothing changes.
-- With a controller, the gear button doesn't open a menu. Its tooltip says where the options are,
-  and the options page works with the controller. The junk list and your own groups are changed
-  with the mouse.
-- The junk list's checkboxes use the same text size as the rest of the panels.
+- With a controller, the gear button opens nothing: its tooltip says where the options are, and the
+  options page works with the controller. The junk list and your own groups are changed with the
+  mouse.
 
 ### Fixed
 - With a controller, the Tidy Pack logo no longer shows at the bottom right where the mouse's bag
