@@ -3,6 +3,8 @@
 ## 1.3.0 (2026-11-28)
 
 ### New
+- Move the bag window: drag its title bar with the mouse, and it stays where you put it, also
+  when it grows. "Bag window position" → Reset on the options page puts it back.
 - Every option is now on Tidy Pack's page in the game's options (Esc → Options → the AddOns tab at
   the top → Tidy Pack): all checkboxes under their headings, the language and Forget a Character.
   Under it are the pages Junk List, Groups and About (version, guide, link and Show Tips Again), all

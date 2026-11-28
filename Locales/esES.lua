@@ -209,6 +209,10 @@ ns.translationEsES = {
     ["Name, link or number"] = "Nombre, enlace o número",
     ["Tidy Pack asks to delete these when you loot them, and suggests them first when your bags are full."] = "Tidy Pack pregunta si quieres borrarlos cuando los despojas y los sugiere primero cuando tus bolsas están llenas.",
     ["Your own groups show at the top of your bags, in this order."] = "Tus propios grupos aparecen arriba en tus bolsas, en este orden.",
+    ["Bag window position"] = "Posición de la ventana de bolsas",
+    ["Reset"] = "Restablecer",
+    ["The bag window goes back to its place the next time you open your bags."] = "La ventana de bolsas vuelve a su sitio la próxima vez que abras tus bolsas.",
+    ["Drag the bag window by its title bar to move it. Reset puts it back where the game places it."] = "Arrastra la ventana de bolsas por su barra de título para moverla. Restablecer la devuelve adonde la coloca el juego.",
 }
 
 ns.AddTranslation("esES", ns.translationEsES)

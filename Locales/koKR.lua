@@ -208,4 +208,8 @@ ns.AddTranslation("koKR", {
     ["Name, link or number"] = "이름, 링크 또는 번호",
     ["Tidy Pack asks to delete these when you loot them, and suggests them first when your bags are full."] = "Tidy Pack은 이 아이템을 획득하면 삭제할지 묻고, 가방이 가득 차면 가장 먼저 삭제를 제안합니다.",
     ["Your own groups show at the top of your bags, in this order."] = "직접 만든 그룹은 이 순서대로 가방 맨 위에 표시됩니다.",
+    ["Bag window position"] = "가방 창 위치",
+    ["Reset"] = "초기화",
+    ["The bag window goes back to its place the next time you open your bags."] = "다음에 가방을 열면 가방 창이 원래 자리로 돌아갑니다.",
+    ["Drag the bag window by its title bar to move it. Reset puts it back where the game places it."] = "가방 창의 제목 표시줄을 끌어서 옮길 수 있습니다. 초기화를 누르면 게임이 정한 위치로 돌아갑니다.",
 })

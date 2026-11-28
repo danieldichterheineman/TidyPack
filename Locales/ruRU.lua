@@ -209,4 +209,8 @@ ns.AddTranslation("ruRU", {
     ["Name, link or number"] = "Название, ссылка или номер",
     ["Tidy Pack asks to delete these when you loot them, and suggests them first when your bags are full."] = "Tidy Pack спрашивает, удалить ли эти предметы, когда вы их добываете, и предлагает их первыми, когда сумки полны.",
     ["Your own groups show at the top of your bags, in this order."] = "Ваши группы показываются вверху сумок в этом порядке.",
+    ["Bag window position"] = "Положение окна сумок",
+    ["Reset"] = "Сбросить",
+    ["The bag window goes back to its place the next time you open your bags."] = "Окно сумок вернётся на место, когда вы в следующий раз откроете сумки.",
+    ["Drag the bag window by its title bar to move it. Reset puts it back where the game places it."] = "Перетащите окно сумок за заголовок, чтобы переместить его. «Сбросить» вернёт его туда, где его ставит игра.",
 })

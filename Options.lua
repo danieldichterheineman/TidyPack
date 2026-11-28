@@ -244,6 +244,14 @@ local function createSettingsPage()
         layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(L["General"]))
         addLanguage(category, layout)
     end
+    -- The bag window's place (GameWindow.lua): moved by dragging its title bar, put back here. Like Forget,
+    -- the label on the left and the button in the controls' column.
+    layout:AddInitializer(CreateSettingsButtonInitializer(L["Bag window position"], L["Reset"], function()
+        if ns.ResetWindowPosition then
+            ns.ResetWindowPosition()
+            ns.Print(L["The bag window goes back to its place the next time you open your bags."])
+        end
+    end, L["Drag the bag window by its title bar to move it. Reset puts it back where the game places it."], true))
     local checkboxes = {} -- key → the checkbox, for the lines that follow another (parent)
     for _, menu in ipairs(ns.optionMenus) do
         -- The menu's title as the heading, unless the menu starts with small headings of its own (Show).

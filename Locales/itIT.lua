@@ -208,4 +208,8 @@ ns.AddTranslation("itIT", {
     ["Name, link or number"] = "Nome, link o numero",
     ["Tidy Pack asks to delete these when you loot them, and suggests them first when your bags are full."] = "Tidy Pack chiede se eliminarli quando li raccogli e li propone per primi quando le borse sono piene.",
     ["Your own groups show at the top of your bags, in this order."] = "I tuoi gruppi compaiono in cima alle borse, in quest'ordine.",
+    ["Bag window position"] = "Posizione della finestra delle borse",
+    ["Reset"] = "Ripristina",
+    ["The bag window goes back to its place the next time you open your bags."] = "La finestra delle borse torna al suo posto la prossima volta che apri le borse.",
+    ["Drag the bag window by its title bar to move it. Reset puts it back where the game places it."] = "Trascina la finestra delle borse dalla barra del titolo per spostarla. Ripristina la riporta dove la mette il gioco.",
 })

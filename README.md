@@ -75,6 +75,8 @@ you do with an item – use, equip, sell, split, link – works as usual, also w
 - **Quests tab**: click a heading to open it, then a quest to see its items. Not with a controller.
 - **Language**: on the options page, pick it in the Language list and press Reload Now under it.
   "Automatic" follows the game's language.
+- **Move the window**: drag the bag window's title bar with the mouse. It stays where you put it;
+  Reset under "Bag window position" on the options page puts it back.
 - **Settings**: the gear button, a right-click on the Tidy Pack logo, `/tidypack` and the minimap's
   addon menu all open the options page. With a controller, open it from the game's menu: Options →
   AddOns → Tidy Pack.

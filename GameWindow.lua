@@ -1,7 +1,7 @@
 -- TidyPack – GameWindow.lua
 -- What Tidy Pack changes in the game's own windows around the bag window: the reagent bag's separate
--- window is put away, the bags keep their size at a banker, and the game's sort button and bag menu
--- are hidden. Moved out of Layout.lua unchanged 2026-11-17 (the split of Layout.lua, step 2). Layout.lua
+-- window is put away, the bags keep their size at a banker, the game's sort button and bag menu
+-- are hidden, and the bag window can be moved by its title bar (2026-11-28). Moved out of Layout.lua unchanged 2026-11-17 (the split of Layout.lua, step 2). Layout.lua
 -- calls ns.HideReagentBagFrame and ns.KeepBagScaleAtBank after each size change; this file loads after
 -- Layout.lua, so its start runs after the bag window's.
 
@@ -70,14 +70,74 @@ ns.OnLoad(function()
             bagFrame:SetPoint(point, relativeTo, relativePoint, x * old / wanted, y * old / wanted)
         end
     end
+    -- Moving the window (the owner's wish 2026-11-28: it can cover action bars). Drag the title bar with the
+    -- mouse. The game puts the bags at the bottom right every time it places them (UpdateContainerFrameAnchors),
+    -- so Tidy Pack puts the window back at the saved place right after. The place is saved as the window's
+    -- bottom right corner, measured from the screen's bottom right in the screen's units (UIParent), so it
+    -- stays right when the window changes size or scale; the window grows up and to the left, as the
+    -- game's. Saved per account in TidyPackDB.windowPosition = { right, bottom }; nil is the game's place.
+    -- Reset on the options page (Options.lua). With a controller the window can't be dragged, but it
+    -- stays where it was put.
+    -- ⚠️ The bag window isn't a protected frame, so moving it is allowed in combat too; Tidy Pack only
+    --    changes its place, never the game's tables (SetUserPlaced(false) keeps the game from saving it).
+    local function screenUnits()
+        return bagFrame:GetEffectiveScale() / UIParent:GetEffectiveScale()
+    end
+    local function applyPosition()
+        local saved = ns.db and ns.db.windowPosition
+        if not (saved and saved.right and saved.bottom) or (bagFrame:IsProtected() and InCombatLockdown()) then
+            return
+        end
+        local units = screenUnits()
+        bagFrame:ClearAllPoints()
+        bagFrame:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -saved.right / units, saved.bottom / units)
+    end
+    local function savePosition()
+        local right, bottom = bagFrame:GetRight(), bagFrame:GetBottom()
+        if not (right and bottom) then
+            return
+        end
+        local units = screenUnits()
+        ns.db.windowPosition = { right = UIParent:GetRight() - right * units, bottom = bottom * units }
+    end
+    -- Back to the game's place: the game places the bags again the next time it updates them.
+    function ns.ResetWindowPosition()
+        ns.db.windowPosition = nil
+    end
+
     ns.HideReagentBagFrame = hideReagentBagFrame
     ns.KeepBagScaleAtBank = keepBagScaleAtBank
     if UpdateContainerFrameAnchors then
         hooksecurefunc("UpdateContainerFrameAnchors", function()
             hideReagentBagFrame()
             keepBagScaleAtBank()
+            applyPosition()
         end)
     end
+
+    -- The handle: an invisible frame over the title bar, under the gear and the search box (which are
+    -- higher in the same layer), that starts and stops the move. The window stays on the screen.
+    bagFrame:SetClampedToScreen(true)
+    local handle = CreateFrame("Frame", nil, bagFrame)
+    handle:SetFrameStrata("HIGH")
+    handle:SetFrameLevel(bagFrame:GetFrameLevel() + 20)
+    handle:SetPoint("TOPLEFT", bagFrame, "TOPLEFT", 0, 0)
+    handle:SetPoint("TOPRIGHT", bagFrame, "TOPRIGHT", 0, 0)
+    handle:SetHeight(22)
+    handle:EnableMouse(true)
+    handle:RegisterForDrag("LeftButton")
+    -- The handle has no OnMouseUp, so the controller's cursor doesn't count it as a button.
+    handle:SetScript("OnDragStart", function()
+        if bagFrame:IsMovable() and not (bagFrame:IsProtected() and InCombatLockdown()) then
+            bagFrame:StartMoving()
+        end
+    end)
+    handle:SetScript("OnDragStop", function()
+        bagFrame:StopMovingOrSizing()
+        bagFrame:SetUserPlaced(false)
+        savePosition()
+        applyPosition()
+    end)
 
     -- The game's button for tidying the bags isn't needed: the items are always shown grouped.
     -- The game shows it again every time the window updates, so it is hidden right after.

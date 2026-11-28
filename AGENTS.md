@@ -170,6 +170,13 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
 - ✅ The game's sort button, portrait menu and bag count are hidden (nobody can turn off "Combined
   Bags" by mistake). Tidy Pack turns on "Combined Bags" once, at the first login.
 
+**Window**
+- ⚠️ Movable (`GameWindow.lua`, owner's wish 2026-11-28, not tried): drag the title bar (an invisible
+  handle under the gear and search box); saved as the bottom right corner in UIParent units
+  (`windowPosition`) and put back after the game's `UpdateContainerFrameAnchors`; clamped to the screen;
+  `SetUserPlaced(false)`. Reset on the options page (General → Bag window position). With a controller
+  it can't be dragged but keeps its place.
+
 **Logo**
 - ✅ The Tidy Pack logo replaces the game's bag buttons (`replaceBagBar`). Click opens and closes the
   bags, right-click opens Tidy Pack's page in the game's options, a dropped item goes into the bags. No count on the logo.
@@ -301,7 +308,8 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
 `Core.lua` has the defaults and the migrations (`DATA_VERSION = 2`, `CHAR_DATA_VERSION = 2`). New keys
 with a default need no migration; a key that is removed or changes meaning needs one.
 
-- `TidyPackDB` (account): `favorites` and `junk` (item id → true); `groups` (list of
+- `TidyPackDB` (account): `windowPosition` (`{ right, bottom }` in UIParent units, nil = the game's
+  place, no default); `favorites` and `junk` (item id → true); `groups` (list of
   `{ id, name, items = { [itemID] = true }, types = { ["class:subclass"] = true } }`) and
   `nextGroupID`; `questOpen` (open headings in the Quests tab); `tourDone`; `questieNoticeShown`;
   `combinedBagsTurnedOn`; `language` (`"auto"` or a language code); the options `itemLevelAndBoE`,
@@ -429,6 +437,12 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
 16. Large bags: the window gets wider (up to 20 columns) instead of taller than the screen; tabs,
     gear and money stay reachable; the window doesn't change size when switching tabs.
 17. Upgrade arrow on wearable gear better than what you wear; none on items you can't use.
+
+**Window**
+32. Drag the title bar: the window follows, stays on the screen, and keeps its place after closing and
+    opening, `/reload`, looting (it grows up and left), a banker and switching tabs. Options → General →
+    Bag window position → Reset, reopen: the game's place again. Clicks on the gear, search box and tabs
+    still work.
 
 **Logo**
 18. Click the logo: bags open and close. Right-click: Tidy Pack's page in the game's options. Drop

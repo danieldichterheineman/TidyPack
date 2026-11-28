@@ -208,4 +208,8 @@ ns.AddTranslation("zhTW", {
     ["Name, link or number"] = "名稱、連結或編號",
     ["Tidy Pack asks to delete these when you loot them, and suggests them first when your bags are full."] = "拾取這些物品時，Tidy Pack 會詢問是否刪除；背包滿時會優先建議刪除它們。",
     ["Your own groups show at the top of your bags, in this order."] = "你的自訂分組會依此順序顯示在背包頂端。",
+    ["Bag window position"] = "背包視窗位置",
+    ["Reset"] = "重置",
+    ["The bag window goes back to its place the next time you open your bags."] = "下次開啟背包時，背包視窗會回到原本的位置。",
+    ["Drag the bag window by its title bar to move it. Reset puts it back where the game places it."] = "拖曳背包視窗的標題列即可移動它。重置會把它放回遊戲預設的位置。",
 })
