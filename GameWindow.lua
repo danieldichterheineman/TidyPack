@@ -115,14 +115,16 @@ ns.OnLoad(function()
         end)
     end
 
-    -- The handle: an invisible frame over the title bar, under the gear and the search box (which are
-    -- higher in the same layer), that starts and stops the move. The window stays on the screen.
+    -- The handle: an invisible frame over the title bar, under the search box (which is higher in the same
+    -- layer), that starts and stops the move. The window stays on the screen.
     bagFrame:SetClampedToScreen(true)
     local handle = CreateFrame("Frame", nil, bagFrame)
     handle:SetFrameStrata("HIGH")
     handle:SetFrameLevel(bagFrame:GetFrameLevel() + 20)
+    -- It stops before the gear and the close button: covering the whole bar took the close button's clicks
+    -- (the owner's test 2026-11-28). 52 leaves room for both (gear 20, close button about 24, the gaps).
     handle:SetPoint("TOPLEFT", bagFrame, "TOPLEFT", 0, 0)
-    handle:SetPoint("TOPRIGHT", bagFrame, "TOPRIGHT", 0, 0)
+    handle:SetPoint("TOPRIGHT", bagFrame, "TOPRIGHT", -52, 0)
     handle:SetHeight(22)
     handle:EnableMouse(true)
     handle:RegisterForDrag("LeftButton")

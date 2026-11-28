@@ -171,8 +171,8 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
   Bags" by mistake). Tidy Pack turns on "Combined Bags" once, at the first login.
 
 **Window**
-- ⚠️ Movable (`GameWindow.lua`, owner's wish 2026-11-28, not tried): drag the title bar (an invisible
-  handle under the gear and search box); saved as the bottom right corner in UIParent units
+- ⚠️ Movable (`GameWindow.lua`, owner's wish 2026-11-28, not tried): drag the title bar (an invisible handle that stops 52 before the right edge, so the close button and gear keep their clicks;
+  under the search box); saved as the bottom right corner in UIParent units
   (`windowPosition`) and put back after the game's `UpdateContainerFrameAnchors`; clamped to the screen;
   `SetUserPlaced(false)`. Reset on the options page (General → Bag window position). With a controller
   it can't be dragged but keeps its place.
@@ -441,7 +441,7 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
 **Window**
 32. Drag the title bar: the window follows, stays on the screen, and keeps its place after closing and
     opening, `/reload`, looting (it grows up and left), a banker and switching tabs. Options → General →
-    Bag window position → Reset, reopen: the game's place again. Clicks on the gear, search box and tabs
+    Bag window position → Reset, reopen: the game's place again. Clicks on the close button, the gear, the search box and the tabs
     still work.
 
 **Logo**
