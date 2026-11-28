@@ -516,8 +516,10 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
     No Quests tab with a controller; quest items show in Bags, also with "Quest items in Bags" off.
     Switch to the mouse in the game's settings: the Quests tab is back.
     The gold glow around the bag window follows its edge, with no round corner beside the search box.
-    The gear sits in the corner where the mouse's close button is; the search box (if on) is as wide as Bags
-    and Bank. Bottom row: the bag icons with their counts sit in the row's middle (also with the mouse).
+    The gear sits in the top right corner, as far in from the right as the search box from the left; the
+    search box (if on) is as wide as Bags and Bank. LB/RB in Bank away from a banker: no error (nothing
+    happens; the saved bank's buttons have no `GetBagID`). Bottom row: bag icons, "N free" and the money
+    at the same height in the row's middle (also with the mouse; `MONEY_LIFT` in Layout.lua).
     The bottom row: the cursor shows the bags' tooltips. The cursor never stops on the empty
     background. With `/console taintLog 1`: move around, switch tabs, X (Use), Y (More), disenchant,
     and use the options page; then `/reload` – `Logs/taint.log` has no lines about TidyPack.

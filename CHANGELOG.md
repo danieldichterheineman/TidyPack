@@ -36,9 +36,11 @@
 - With a controller, the free-slot count and your bags show at the bottom of the bag window too.
   With "Show by bag" there was no count at all.
 - With a controller, the cursor no longer stops on the empty background.
-- Your bags in the bottom row sit in the middle of the row.
-- With a controller, the gear button sits in the corner where the close button is with the mouse, and
-  the search box is as wide as the two tabs.
+- In the bottom row, your bags, the free-slot count and the money are at the same height, in the
+  middle of the row.
+- With a controller, the gear button sits in the top right corner, as far in from the edge as the
+  search box is on the left, and the search box is as wide as the two tabs.
+- With a controller, LB and RB in the Bank tab away from a banker no longer cause an error.
 - With a controller, the gold glow around the bag window no longer shows a round corner beside the
   search box (it was shaped for the game's bag icon, which Tidy Pack removes).
 - With a controller, Tidy Pack no longer makes the game block its own controller functions

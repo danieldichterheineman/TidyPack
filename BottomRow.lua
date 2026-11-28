@@ -11,7 +11,7 @@ local _, ns = ...
 local L = ns.L
 
 local layout = ns.layout
-local BUTTON, MONEY_RAISE, LOW_SPACE = layout.BUTTON, layout.MONEY_RAISE, layout.LOW_SPACE
+local BUTTON, MONEY_RAISE, MONEY_LIFT, LOW_SPACE = layout.BUTTON, layout.MONEY_RAISE, layout.MONEY_LIFT, layout.LOW_SPACE
 local BAG_GLOW_ATLAS, BAG_GLOW_COLOR = layout.BAG_GLOW_ATLAS, layout.BAG_GLOW_COLOR
 local NUM_BAGS, REAGENT_BAG, LAST_BAG = layout.NUM_BAGS, layout.REAGENT_BAG, layout.LAST_BAG
 -- The money row is made taller, with "17 free" and the bag row on its left and the money on its
@@ -136,8 +136,8 @@ ns.OnLoad(function()
         moneyRaised = relativeTo == bagFrame
         if moneyRaised then
             money:ClearAllPoints()
-            money:SetPoint("BOTTOMLEFT", bagFrame, "BOTTOMLEFT", 8, 8 + MONEY_RAISE)
-            money:SetPoint("BOTTOMRIGHT", bagFrame, "BOTTOMRIGHT", -8, 8 + MONEY_RAISE)
+            money:SetPoint("BOTTOMLEFT", bagFrame, "BOTTOMLEFT", 8, 8 + MONEY_RAISE + MONEY_LIFT)
+            money:SetPoint("BOTTOMRIGHT", bagFrame, "BOTTOMRIGHT", -8, 8 + MONEY_RAISE + MONEY_LIFT)
         end
         bar:SetShown(moneyRaised)
         if border then
@@ -148,9 +148,9 @@ ns.OnLoad(function()
         hooksecurefunc(bagFrame, "UpdateCurrencyFrames", placeMoney)
     end
     placeMoney()
-    -- 2 lower than the row's middle: the money's digits are bigger and reach further down, and this
-    -- puts the two at the same height (the owner's screenshot 2026-11-15: the money looked lower).
-    freeText:SetPoint("LEFT", bar, "LEFT", 10, -2)
+    -- 1 above the row's middle, the same height as the bag icons and the money (the owner's wish
+    -- 2026-11-28; it was 2 below the middle, at the money's old height).
+    freeText:SetPoint("LEFT", bar, "LEFT", 10, 1)
     freeText:Hide()
 
     -- The bag row: the backpack and the four bag slots as small icons after the free-slot count
@@ -159,10 +159,9 @@ ns.OnLoad(function()
     -- on a slot replaces the bag there (the game moves the items); a normal item goes into that bag.
     -- The same functions as the game's own bag bar: PutItemInBag and PutItemInBackpack.
     local BAG_ICON = 22
-    -- The bag icons stand 3 above the free-slot text's middle, which is 2 under the row's middle (above):
-    -- the count under each icon reaches 2 below it, so icon and count together sit in the row's middle
-    -- (the owner's screenshot 2026-11-28: the bags looked low).
-    local BAG_RAISE = 3
+    -- The bag icons stand at the free-slot text's middle, 1 above the row's middle: the count under each
+    -- icon reaches 2 below it, so icon and count together sit in the row's middle (the owner's screenshot
+    -- 2026-11-28: the bags looked low).
     local bagButtons = {}
     -- The blue glow on a bag's items is drawn by Layout.lua, which owns the item buttons (ns.DimBag).
     local function dimOthers(bagID, inBank)
@@ -207,7 +206,7 @@ ns.OnLoad(function()
         button.bagID = bagID
         button:SetSize(BAG_ICON, BAG_ICON)
         if bagID == 0 then
-            button:SetPoint("LEFT", freeText, "RIGHT", 12, BAG_RAISE)
+            button:SetPoint("LEFT", freeText, "RIGHT", 12, 0)
         else
             button:SetPoint("LEFT", bagButtons[bagID - 1], "RIGHT", 5, 0)
         end
@@ -237,7 +236,7 @@ ns.OnLoad(function()
         end)
         bagButtons[bagID] = button
     end
-    label:SetPoint("LEFT", bagButtons[#bagButtons], "RIGHT", 10, -BAG_RAISE)
+    label:SetPoint("LEFT", bagButtons[#bagButtons], "RIGHT", 10, 0)
 
     -- The bank's row (the owner's wish 2026-11-15, sketch .design/sketch-bank-slots.html): in the Bank
     -- tab the row shows the bank's own slots instead of your bags – the main bank, then the bank's bag
@@ -305,7 +304,7 @@ ns.OnLoad(function()
         button = CreateFrame("Button", nil, freeHolder)
         button:SetSize(BAG_ICON, BAG_ICON)
         if index == 1 then
-            button:SetPoint("LEFT", freeText, "RIGHT", 12, BAG_RAISE)
+            button:SetPoint("LEFT", freeText, "RIGHT", 12, 0)
         else
             button:SetPoint("LEFT", bankButtons[index - 1], "RIGHT", 5, 0)
         end
@@ -387,7 +386,7 @@ ns.OnLoad(function()
         end
         -- The line "Drop anywhere ..." stands after the last button in the row.
         label:ClearAllPoints()
-        label:SetPoint("LEFT", isBank and bankButtons[#slots] or bagButtons[#bagButtons], "RIGHT", 10, -BAG_RAISE)
+        label:SetPoint("LEFT", isBank and bankButtons[#slots] or bagButtons[#bagButtons], "RIGHT", 10, 0)
     end
 
     -- Point at the free count: how full each bag is, and in the Bank tab the bank's whole picture (how

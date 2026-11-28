@@ -49,6 +49,11 @@ local PADDING_TOP = 20       -- between the title bar and the first heading (6 t
 -- The game puts the money 8 from the bottom (UpdateCurrencyFrames). It is moved up this much, so it
 -- sits in the middle of the taller row: (6 + 46 / 2) - (8 + 16 / 2) = 13. The window gets as much taller.
 local MONEY_RAISE = 13
+-- The money is lifted 3 more inside the taller row, to the height of the bag icons and the free-slot
+-- count (BottomRow.lua, the owner's wish 2026-11-28). The slots are placed from the money's top edge, so
+-- they count 3 less from it (moneyGap below) and stay where they were; the window's height is unchanged
+-- (MONEY_RAISE + MONEY_LIFT up, MONEY_GAP - MONEY_LIFT down).
+local MONEY_LIFT = 3
 local BAG_ROW = 17          -- space between the background and the taller row
 local MONEY_GAP = 16 + BAG_ROW -- between the last line of slots and the money row
 local TARGET_SCALE = 0.85    -- how much the game may shrink the window to make it fit
@@ -81,7 +86,7 @@ local BAG_GLOW_COLOR = { 0.25, 0.6, 1 }
 
 -- Shared with the files that were split out of this one (BottomRow.lua).
 ns.layout = {
-    BUTTON = BUTTON, MONEY_RAISE = MONEY_RAISE, LOW_SPACE = LOW_SPACE, BAG_GLOW_ATLAS = BAG_GLOW_ATLAS,
+    BUTTON = BUTTON, MONEY_RAISE = MONEY_RAISE, MONEY_LIFT = MONEY_LIFT, LOW_SPACE = LOW_SPACE, BAG_GLOW_ATLAS = BAG_GLOW_ATLAS,
     BAG_GLOW_COLOR = BAG_GLOW_COLOR, NUM_BAGS = NUM_BAGS, REAGENT_BAG = REAGENT_BAG, LAST_BAG = LAST_BAG,
 }
 
@@ -332,12 +337,17 @@ local headerX, headerY = {}, {}
 -- wish 2026-11-11: the background was closer to the left edge than the right). Measured in measureShift.
 local contentShift = 0
 
+-- From the money's top edge to the bottom of the slots (see MONEY_LIFT).
+local function moneyGap()
+    return MONEY_GAP - ((ns.IsMoneyRaised and ns.IsMoneyRaised()) and MONEY_LIFT or 0)
+end
+
 -- If the button has another scale (the Quests tab shows small slots), the distance counts in its own units.
 local function anchor(region, x, y, scale)
     scale = scale or 1
     region:ClearAllPoints()
     region:SetPoint("TOPLEFT", bagFrame.MoneyFrame, "TOPRIGHT", (x - gridWidth - PADDING_SIDE + contentShift) / scale,
-        (MONEY_GAP + contentHeight - y) / scale)
+        (moneyGap() + contentHeight - y) / scale)
 end
 
 local hoveredBagID -- the bag the mouse points at in the bag row, otherwise nil
@@ -439,9 +449,9 @@ local function applySize()
     if inset then
         inset:ClearAllPoints()
         inset:SetPoint("TOPLEFT", bagFrame.MoneyFrame, "TOPRIGHT", -gridWidth - PADDING_SIDE - INSET_PAD_X + contentShift,
-            MONEY_GAP + contentHeight + INSET_PAD)
+            moneyGap() + contentHeight + INSET_PAD)
         inset:SetPoint("BOTTOMRIGHT", bagFrame.MoneyFrame, "TOPRIGHT", -PADDING_SIDE + INSET_PAD_X + contentShift,
-            MONEY_GAP - INSET_PAD)
+            moneyGap() - INSET_PAD)
         inset:Show()
     end
     NineSliceUtil.UpdateCornerCropping(bagFrame, height)

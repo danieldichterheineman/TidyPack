@@ -224,17 +224,29 @@ ns.OnLoad(function()
     gearButton:SetFrameStrata("HIGH")
     gearButton:SetFrameLevel(bagFrame:GetFrameLevel() + 30)
     -- Sits in the window header, left of the close button. With a controller the game hides the close
-    -- button (B closes the bags), so the gear takes its place in the corner (the owner's wish 2026-11-28:
-    -- the corner looked empty). If there is no close button at all: near the corner.
+    -- button (B closes the bags), so the gear moves into the corner (the owner's wish 2026-11-28: the
+    -- corner looked empty), as far in from the right as the search box is from the left: the search box's
+    -- left edge is 14 in from the window's left edge (Search.lua), measured here against the dark background
+    -- (inset), which sits in the middle of the window. The gear's image is 2.5 in from the button's edge, and
+    -- its middle is at the search box's middle (12 down). Worked out again when the background changes.
     local closeButton = bagFrame.CloseButton
+    local inset = ns.layout and ns.layout.inset
+    local SEARCH_LEFT, SEARCH_MIDDLE = 14, -12
     local function placeGear()
         gearButton:ClearAllPoints()
         if closeButton and closeButton:IsShown() then
             gearButton:SetPoint("RIGHT", closeButton, "LEFT", -2, 0)
-        elseif closeButton then
-            gearButton:SetPoint("CENTER", closeButton, "CENTER", 0, 0)
+            return
+        end
+        local frameLeft, frameRight = bagFrame:GetLeft(), bagFrame:GetRight()
+        local insetLeft, insetRight = inset and inset:GetLeft(), inset and inset:GetRight()
+        if frameLeft and frameRight and insetLeft and insetRight then
+            local fromBackground = frameLeft + SEARCH_LEFT - insetLeft
+            local iconRight = insetRight - fromBackground
+            gearButton:SetPoint("RIGHT", bagFrame, "TOPRIGHT", iconRight + (BUTTON_SIZE - ICON_SIZE) / 2 - frameRight,
+                SEARCH_MIDDLE)
         else
-            gearButton:SetPoint("TOPRIGHT", bagFrame, "TOPRIGHT", -30, -3)
+            gearButton:SetPoint("RIGHT", bagFrame, "TOPRIGHT", -14, SEARCH_MIDDLE)
         end
     end
     placeGear()
@@ -242,7 +254,12 @@ ns.OnLoad(function()
         closeButton:HookScript("OnShow", placeGear)
         closeButton:HookScript("OnHide", placeGear)
     end
-    bagFrame:HookScript("OnShow", placeGear)
+    bagFrame:HookScript("OnShow", function()
+        C_Timer.After(0, placeGear) -- when the window has its size and place
+    end)
+    if inset then
+        inset:HookScript("OnSizeChanged", placeGear)
+    end
     gearButton:SetNormalAtlas(BUTTON_ATLAS)
     gearButton:SetHighlightAtlas(BUTTON_ATLAS, "ADD")
     -- The image a little smaller than the button, so the gear doesn't blur.

@@ -177,6 +177,13 @@ local function offlineButtonFor(index)
     if not button then
         -- The type ItemButton has image, count and quality border itself (Blizzard_ItemButton/Shared).
         button = CreateFrame("ItemButton", nil, ns.bagFrame)
+        -- No bag number: the game's LB and RB in the bag window (Gamepad_SetCursorToBag in ContainerFrame.lua)
+        -- add 1 to the bag number of the button under the cursor, if it has GetBagID. These buttons only
+        -- show an item and have none, so the game's code stopped with "attempt to perform arithmetic on a
+        -- nil value" (the owner's test 2026-11-28, LB in the Bank tab away from a banker). Without the
+        -- function the game's code returns at once. The game calls GetBagID on these buttons nowhere else:
+        -- its other controller actions need the item button's context, which they don't have.
+        button.GetBagID = nil
         button:SetSize(ns.ITEM_BUTTON_SIZE or 37, ns.ITEM_BUTTON_SIZE or 37)
         button:SetFrameLevel(10) -- like the game's bag buttons
         button:RegisterForClicks("LeftButtonUp")
