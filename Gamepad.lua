@@ -18,7 +18,8 @@
 --      at the end of a row on to the next row (back to the previous). Down and up go to the row right
 --      below or above, to the slot nearest across. Right on the very last slot and left on the very
 --      first do nothing. Up from the top row and down from the bottom row are left to the game's free
---      navigation, which reaches the tabs, the gear and the buttons at the bottom. Tidy Pack tells the
+--      navigation, which reaches the tabs, the gear and the buttons at the bottom. Right from the Bank
+--      tab goes to the gear. Tidy Pack tells the
 --      game each slot's neighbours with the game's own function for that
 --      (SmartNavigation_AddJumpNavigationOverride, also used by the game's quest tracker and mailbox),
 --      after every layout. If the button under the cursor is hidden, the cursor moves to the nearest
@@ -215,6 +216,15 @@ applyRowNavigation = function()
             neighbours.up = above and nearestInRow(above, centerX, centerX[button]) or nil
             wantedNeighbours[button] = neighbours
         end
+    end
+    -- Right from the last tab goes to the gear (the owner's wish 2026-11-28): the game's free navigation
+    -- found an item first, since the gear is far to the right. With a controller the Quests tab is hidden
+    -- (Tabs.lua), so Bank is the last tab.
+    local bankTab = ns.GetTabButton and ns.GetTabButton(2)
+    if bankTab and ns.gearButton and ns.gearButton:IsVisible() then
+        local neighbours = table.remove(spareTables) or {}
+        neighbours.right = ns.gearButton
+        wantedNeighbours[bankTab] = neighbours
     end
     -- Buttons that had neighbours but aren't in the rows any more (hidden, or a panel shows) get theirs
     -- removed, so no old jump stays behind.

@@ -275,7 +275,8 @@ Status: ✅ tried in the game · ⚠️ built, not tried in the game yet.
   D-pad goes by rows (2026-11-28, not tried; sketch `.design/sketch-dpad.html`): right/left to the
   next/previous slot in the row and on to the next/previous row, nothing past the last/first slot;
   down/up to the row below/above, the slot nearest across; up from the top row and down from the
-  bottom row are the game's free navigation (tabs, gear, bottom row). The rows come from
+  bottom row are the game's free navigation (tabs, gear, bottom row). Right from the Bank tab goes to
+  the gear (owner's wish 2026-11-28; free navigation found an item first). The rows come from
   `ns.GetNavigationRows` (`Layout.lua`) after every layout and are sent to the game as jump overrides
   (only what changed). ⚠️ Not in combat: after a layout in combat the old rows stay until it ends.
   Never stays on a hidden button. A works only on items and bags (the
@@ -500,7 +501,7 @@ otherwise `/reload`. Have `/console scriptErrors 1` and `/console taintLog 1` on
     hidden spot. LB/RB jump between groups. D-pad (sketch `.design/sketch-dpad.html`): right walks
     through every item row by row, also across groups on the same line, and stops on the last; left
     the same backwards; down/up always land on the row right below/above, never skip one, never get
-    stuck; up from the top row reaches the tabs and the gear, down from the bottom row the bottom row.
+    stuck; up from the top row reaches the tabs and the gear, right from the Bank tab goes to the gear, down from the bottom row the bottom row.
     The same in the Bank tab. Sell an item and loot one: the rows follow. Use, Equip, Sell,
     Split work; after selling, the cursor is on the item that took its place. At a merchant A and X
     do nothing on locked items. No "Interface action failed". Keys show in Keys. The selected button glows
