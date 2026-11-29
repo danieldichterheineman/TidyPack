@@ -1,5 +1,10 @@
 # Tidy Pack
 
+[![CurseForge downloads](https://img.shields.io/curseforge/dt/1794643?logo=curseforge&label=CurseForge&color=f16436)](https://www.curseforge.com/wow/addons/tidy-pack)
+[![Latest release](https://img.shields.io/github/v/release/danieldichterheineman/TidyPack?label=release)](https://github.com/danieldichterheineman/TidyPack/releases/latest)
+[![Game version](https://img.shields.io/curseforge/game-versions/1794643?label=WoW)](https://www.curseforge.com/wow/addons/tidy-pack/files)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
 Tidy Pack sorts the game's own bag window into clear groups, so you find what you need at a
 glance – made for WoW Forever, with mouse or controller.
 
